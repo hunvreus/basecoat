@@ -89,6 +89,44 @@ async function contextMenu(page) {
   await page.keyboard.press('Escape');
 }
 
+async function menubar(page) {
+  await load(page, `<input id="before"><div class="menubar" role="menubar">${['File', 'Missing', 'Edit'].map(name => `
+    <div role="none"><button role="menuitem" aria-controls="${name}" ${name === 'Missing' ? 'disabled' : ''}>${name}</button>
+    <div data-popover role="menu" id="${name}"><div role="menuitemcheckbox" aria-checked="false" id="${name}-item">Wrap</div></div></div>`).join('')}</div><input id="after">`, 'menubar');
+  const root = page.locator('.menubar');
+  const file = root.getByRole('menuitem', { name: 'File', exact: true });
+  const edit = root.getByRole('menuitem', { name: 'Edit', exact: true });
+  for (const dir of ['ltr', 'rtl']) {
+    await root.evaluate((el, dir) => { el.dir = dir; }, dir);
+    await file.focus();
+    await page.keyboard.press(dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+    assert.ok(await edit.evaluate(el => el === document.activeElement));
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.locator('#Edit').getAttribute('aria-activedescendant'), 'Edit-item');
+    await page.keyboard.press(dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
+    assert.ok(await page.locator('#File').evaluate(el => el === document.activeElement));
+    assert.equal(await expanded(edit), 'false');
+    await page.keyboard.press('Escape');
+    assert.ok(await file.evaluate(el => el === document.activeElement));
+  }
+  await file.click();
+  assert.equal(await page.locator('#File').getAttribute('aria-activedescendant'), null);
+  await edit.hover();
+  assert.equal(await expanded(edit), 'true');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  assert.equal(await page.locator('#Edit-item').getAttribute('aria-checked'), 'true');
+  for (const [key, id] of [['Tab', 'after'], ['Shift+Tab', 'before']]) {
+    await edit.press('Enter');
+    await page.keyboard.press(key);
+    assert.equal(await page.evaluate(() => document.activeElement.id), id);
+  }
+  await edit.press('Enter');
+  await edit.evaluate(el => { el.disabled = true; });
+  assert.equal(await expanded(edit), 'false');
+  assert.equal(await file.getAttribute('tabindex'), '0');
+}
+
 async function combobox(page) {
   await load(page, `<div class="combobox"><div class="input-group">
     <input role="combobox" aria-expanded="false"><button aria-haspopup="listbox">Toggle</button></div>
@@ -275,7 +313,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
+    for (const check of [dropdown, contextMenu, menubar, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

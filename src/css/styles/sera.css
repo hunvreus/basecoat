@@ -705,13 +705,23 @@
     @apply top-4 end-4 bg-secondary;
   }
 
+  /* Menubar */
+  .menubar {
+    @apply h-10 rounded-none border p-1;
+  }
+
+  .menubar > [role='none'] > button {
+    @apply hover:bg-muted aria-expanded:bg-muted rounded-none px-2 py-0.75 text-sm font-medium;
+  }
+
   /* Dropdown Menu */
   .dropdown-menu > [data-popover],
-  .context-menu > [role='menu'] {
+  .context-menu > [role='menu'],
+  .menubar > [role='none'] > [data-popover] {
     @apply bg-popover text-popover-foreground ring-foreground/10 min-w-48 gap-0 overflow-x-hidden overflow-y-auto rounded-none p-1.5 shadow-md ring-1 duration-100;
   }
 
-  :is(.dropdown-menu, .context-menu > :where([role='menu'])) {
+  :is(.dropdown-menu, .context-menu > :where([role='menu']), .menubar :where([role='menu'])) {
     & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
       @apply gap-2.5 rounded-none px-3 py-2 text-xs font-medium tracking-wider uppercase focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
     }

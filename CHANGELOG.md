@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added Menubar with keyboard navigation between top-level menus.
 - Added Context Menu with pointer and keyboard invocation.
 - Added Hover Card and single-level Navigation Menu components.
 - Added a copyable prompt and an installable Basecoat skill for building interfaces from the component docs.

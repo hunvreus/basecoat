@@ -1,7 +1,7 @@
 import { buildSync } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
-export const menuEntries = ['dropdown-menu.js', 'context-menu.js'];
+export const menuEntries = ['dropdown-menu.js', 'context-menu.js', 'menubar.js'];
 
 export function bundleMenus(entries) {
   const result = buildSync({

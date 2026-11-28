@@ -1,0 +1,17 @@
+@layer components {
+  .menubar {
+    @apply flex w-fit items-center;
+  }
+
+  .menubar > [role='none'] {
+    @apply relative;
+  }
+
+  .menubar > [role='none'] > button {
+    @apply inline-flex items-center whitespace-nowrap disabled:opacity-50 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring;
+  }
+
+  .menubar > [role='none'] > [role='menu'] {
+    @apply min-w-36 outline-hidden;
+  }
+}

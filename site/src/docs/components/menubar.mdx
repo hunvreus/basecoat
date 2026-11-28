@@ -1,0 +1,65 @@
+# Menubar
+
+A row of application menus with a single Tab stop.
+
+<Preview>
+<div class="menubar" role="menubar" aria-label="Editor">
+  <div role="none">
+    <button type="button" role="menuitem" id="edit" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu">Edit</button>
+    <div id="edit-menu" role="menu" aria-labelledby="edit" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="true">Word wrap</div>
+      <div role="menuitemcheckbox" aria-checked="false">Show line numbers</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" tabindex="-1" id="help" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu">Help</button>
+    <div id="help-menu" role="menu" aria-labelledby="help" data-popover aria-hidden="true" inert>
+      <a role="menuitem" tabindex="-1" href="/installation">Installation</a>
+    </div>
+  </div>
+</div>
+</Preview>
+
+## Usage
+
+Load the runtime and `menubar.js`, or the full JavaScript bundle. For selective CSS imports, include Dropdown Menu, Popover, Menubar, and your style pack. Give the bar a name and each trigger its own flat menu.
+
+```html
+<div class="menubar" role="menubar" aria-label="Editor">
+  <div role="none">
+    <button type="button" role="menuitem" id="edit" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu">Edit</button>
+    <div id="edit-menu" role="menu" aria-labelledby="edit" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="true">Word wrap</div>
+      <div role="menuitemcheckbox" aria-checked="false">Show line numbers</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" tabindex="-1" id="help" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu">Help</button>
+    <div id="help-menu" role="menu" aria-labelledby="help" data-popover aria-hidden="true" inert>
+      <a role="menuitem" tabindex="-1" href="/installation">Installation</a>
+    </div>
+  </div>
+</div>
+```
+
+### HTML structure
+
+Each presentational wrapper contains a menu button followed by its labelled panel. Set `aria-controls` to that panel’s ID. Use `tabindex="-1"` for links and buttons inside panels. Use Navigation Menu for ordinary website navigation.
+
+Left and Right move between enabled triggers and switch an open panel. The direction follows the document in RTL. Down, Enter, or Space opens on the first enabled item. Up opens on the last. Home and End jump within the bar or the open menu. Escape returns focus to the trigger. Tab and Shift+Tab leave the bar. Hover switches menus once a menu is open. Nested submenus are deferred.
+
+### JavaScript API
+
+Call `close()` on the root to dismiss the open panel or `refresh()` to reconcile the bar after changing its contents.
+
+## Examples
+
+### Template menu items
+
+Jinja and Nunjucks can render application menu choices from a list inside the panel. Enable HTML autoescaping.
+
+```html
+{% for option in options %}
+<div role="menuitemcheckbox" aria-checked="{{ 'true' if option.checked else 'false' }}">{{ option.label }}</div>
+{% endfor %}
+```

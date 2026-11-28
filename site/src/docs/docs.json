@@ -111,6 +111,7 @@
         "components/kbd",
         "components/label",
         { "type": "item", "slug": "components/marker", "badge": "New" },
+        "components/menubar",
         { "type": "item", "slug": "components/message", "badge": "New" },
         "components/native-select",
         { "type": "item", "slug": "components/navigation-menu", "badge": "New" },
