@@ -47,6 +47,15 @@ async function dropdown(page) {
   await page.evaluate(() => basecoat.init('dropdown-menu', { force: true }));
   await trigger.click();
   assert.equal(await expanded(trigger), 'true');
+  await menu.evaluate(el => {
+    const dialog = document.createElement('dialog');
+    dialog.innerHTML = '<button>Inside</button>';
+    el.append(dialog);
+    dialog.showModal();
+  });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('dialog').open);
+  assert.equal(await expanded(trigger), 'true');
   await page.evaluate(() => basecoat.start());
   const root = await page.locator('.dropdown-menu').elementHandle();
   await root.evaluate(el => el.remove());
@@ -64,6 +73,15 @@ async function contextMenu(page) {
   await target.click({ button: 'right' });
   assert.equal(await menu.getAttribute('aria-activedescendant'), null);
   assert.ok(await menu.evaluate(el => el.matches(':popover-open')));
+  await target.dispatchEvent('contextmenu', {
+    clientX: await page.evaluate(() => innerWidth - 2),
+    clientY: await page.evaluate(() => innerHeight - 2),
+  });
+  assert.ok(await menu.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return r.right <= innerWidth && r.bottom <= innerHeight &&
+      el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }));
   await page.keyboard.press('ArrowDown');
   assert.equal(await menu.getAttribute('aria-activedescendant'), 'item');
   await page.keyboard.press('Enter');
@@ -161,6 +179,46 @@ async function resizable(page) {
   assert.equal(await value(), 10);
   await handle.press('ArrowDown');
   assert.equal(await value(), 11);
+}
+
+async function combinedControls(page) {
+  for (const bundle of ['all.js', 'all.min.js']) {
+    await page.goto('about:blank');
+    await page.setContent('<main></main>');
+    await page.addStyleTag({ path: asset('basecoat-vega.cdn.min.css') });
+    await page.addScriptTag({ path: asset(`js/${bundle}`) });
+    await page.evaluate(() => {
+      basecoat.start();
+      document.querySelector('main').innerHTML = `<div class="context-menu"><button>Actions</button>
+        <div role="menu" popover="manual" hidden><div role="menuitem">One</div></div></div>
+        <div class="menubar" role="menubar"><div role="none"><button role="menuitem" aria-controls="list">Tools</button>
+        <div id="list" role="menu" data-popover></div></div></div>
+        <div class="resizable" style="width:400px;height:100px"><section>First</section><div role="separator"></div><section>Last</section></div>`;
+    });
+    const group = page.locator('.resizable');
+    const handle = group.getByRole('separator');
+    await page.locator('.context-menu button').press('Shift+F10');
+    await page.keyboard.press('Escape');
+    await page.getByRole('menuitem', { name: 'Tools' }).press('ArrowDown');
+    assert.ok(await page.locator('#list').evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Escape');
+    assert.equal(await handle.getAttribute('aria-valuenow'), '50');
+    if (page.context().browser().browserType().name() === 'chromium') {
+      const session = await page.context().newCDPSession(page);
+      const box = await handle.boundingBox();
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + 50 }] });
+      assert.ok(Number(await handle.getAttribute('aria-valuenow')) > 50);
+      await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      await session.detach();
+      await handle.press('Home');
+      assert.equal(await handle.getAttribute('aria-valuenow'), '10');
+    }
+    const detached = await page.locator('main').elementHandle();
+    await detached.evaluate(el => el.remove());
+    assert.ok(await detached.evaluate(el => !el.querySelector('[data-basecoat-component]')));
+  }
 }
 
 async function combobox(page) {
@@ -349,7 +407,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, menubar, resizable, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
+    for (const check of [dropdown, contextMenu, menubar, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

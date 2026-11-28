@@ -12,6 +12,7 @@
   }
 
   .menubar > [role='none'] > [role='menu'] {
-    @apply min-w-36 outline-hidden;
+    /* The menu must become focusable on the keydown that opens it. */
+    @apply min-w-36 outline-hidden transition-[opacity,scale,translate];
   }
 }

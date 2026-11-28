@@ -53,8 +53,10 @@ function init(root) {
     }
     const visible = [...panels.keys()].filter(available);
     // A bar initialized inside a closed dialog still needs an entry point when it becomes visible.
-    const first = visible[0] ?? [...panels.keys()].find(el => !isDisabled(el) && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
-    select(visible.includes(current) ? current : first);
+    const eligible = available(root) ? visible : [...panels.keys()].filter(trigger =>
+      !isDisabled(trigger) && [trigger, trigger.parentElement].every(el =>
+        !el.matches('[hidden], [inert], [aria-hidden="true"]') && getComputedStyle(el).display !== 'none'));
+    select(eligible.includes(current) ? current : eligible[0]);
     if (lostOpen && needsFocus) current?.focus({ preventScroll: true });
     session?.refresh();
   }
