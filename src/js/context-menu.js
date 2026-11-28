@@ -31,6 +31,9 @@ function init(root) {
     invoker = source;
     document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
     target.setAttribute('aria-expanded', 'true');
+    // Clear the previous geometry before the first style flush: `auto` to a length never
+    // transitions, so a style pack's transition cannot animate the panel from its old spot.
+    menu.style.left = menu.style.top = menu.style.transformOrigin = '';
     menu.hidden = false;
     if (nativePopover) menu.showPopover();
     const anchor = source.getBoundingClientRect();
@@ -43,13 +46,21 @@ function init(root) {
     let left = rtl ? x - width : x;
     if (left + width > bounds.clientWidth - 4) left = x - width;
     else if (left < 4) left = x;
-    const top = y + height > bounds.clientHeight - 4 ? (point?.y ?? anchor.top) - height : y;
-    // Measuring the zero position also handles the legacy absolute-positioned fallback.
-    menu.style.left = '0px';
-    menu.style.top = '0px';
-    const origin = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(4, Math.min(left, bounds.clientWidth - width - 4)) - origin.left}px`;
-    menu.style.top = `${Math.max(4, Math.min(top, bounds.clientHeight - height - 4)) - origin.top}px`;
+    let top = y + height > bounds.clientHeight - 4 ? (point?.y ?? anchor.top) - height : y;
+    left = Math.max(4, Math.min(left, bounds.clientWidth - width - 4));
+    top = Math.max(4, Math.min(top, bounds.clientHeight - height - 4));
+    // A top-layer panel is fixed to the viewport. The legacy fallback is absolute within the
+    // relatively positioned root, so offset by its padding box instead of probing the panel.
+    let originX = 0;
+    let originY = 0;
+    if (!(nativePopover && menu.matches(':popover-open'))) {
+      const rect = root.getBoundingClientRect();
+      originX = rect.left + root.clientLeft;
+      originY = rect.top + root.clientTop;
+    }
+    menu.style.left = `${left - originX}px`;
+    menu.style.top = `${top - originY}px`;
+    menu.style.transformOrigin = `${Math.max(0, Math.min(width, x - left))}px ${Math.max(0, Math.min(height, y - top))}px`;
     session = activatePanel(menu, () => close(), point ? null : 'first');
     openListeners = new AbortController();
     const options = { signal: openListeners.signal };
@@ -81,7 +92,9 @@ function init(root) {
     }
     if (!accepts(event)) return;
     event.preventDefault();
-    if (!keyboardInvocation) open(event.target.closest('button, a[href], [tabindex]') || target, { x: event.clientX, y: event.clientY });
+    if (keyboardInvocation) return;
+    const focusable = event.target.closest('button, a[href], [tabindex]');
+    open(focusable && target.contains(focusable) ? focusable : target, { x: event.clientX, y: event.clientY });
   }, { signal });
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented) return;

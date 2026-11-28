@@ -122,6 +122,75 @@ async function contextMenu(page) {
   await page.keyboard.press('Escape');
 }
 
+// Geometry with motion enabled: style packs give the panel a duration, which once made a
+// zero-position probe read a mid-transition rect and left the panel at 0,0 on reopen.
+async function contextMenuPosition(page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  try {
+    await load(page, `<!doctype html><div class="context-menu"><div id="area" tabindex="0" aria-haspopup="menu" aria-controls="motion-menu"
+      style="width:600px;height:400px;margin:20px">Area</div><div role="menu" id="motion-menu" popover="manual" hidden>
+      <div role="menuitem">One</div><div role="menuitem">Two</div></div></div>`, 'context-menu');
+    const menu = page.locator('#motion-menu');
+    const area = page.locator('#area');
+    const chromium = page.context().browser().browserType().name() === 'chromium';
+    const settle = () => menu.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const geometry = () => menu.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return { x: r.left, y: r.top, right: r.right, height:r.height, windowHeight:innerHeight, left: s.left, top: s.top, inlineLeft: el.style.left, inlineTop: el.style.top };
+    });
+    const near = (a, b) => Math.abs(a - b) <= 1;
+    await menu.evaluate(el => el.addEventListener('transitionrun', () => { el.dataset.ran = 'true'; }));
+    const transitions = [['style pack', ''], ['transition all', '.context-menu > [role=menu] { transition: all 200ms linear; }']];
+    for (const [label, css] of transitions) {
+      const tag = css ? await page.addStyleTag({ content: css }) : null;
+      // Reopen while open at a new point, then after Escape at the same point.
+      for (const [x, y, escape] of [[60, 50], [400, 300], [60, 50, true], [60, 50], [400, 300, true], [400, 300]]) {
+        const wasClosed = await menu.evaluate(el => { delete el.dataset.ran; return el.hidden; });
+        await page.mouse.click(x, y, { button: 'right' });
+        const now = await geometry();
+        assert.equal(now.left, now.inlineLeft, `${label}: left must not transition`);
+        assert.equal(now.top, now.inlineTop, `${label}: top must not transition`);
+        assert.deepEqual([now.inlineLeft, now.inlineTop], [`${x}px`, `${y}px`], `${label}: style at ${x},${y}`);
+        // Confirms the check runs with the style pack's entry transition active.
+        if (chromium && !css && wasClosed) await page.waitForFunction(() => document.querySelector('#motion-menu').dataset.ran === 'true', null, { timeout: 2000 });
+        await settle();
+        const done = await geometry();
+        assert.ok(near(done.x, x) && near(done.y, y), `${label}: menu at ${done.x},${done.y}, expected ${x},${y}`);
+        if (escape) await page.keyboard.press('Escape');
+      }
+      await page.keyboard.press('Escape');
+      await tag?.evaluate(el => el.remove());
+    }
+    for (const dir of ['ltr', 'rtl']) {
+      await page.locator('.context-menu').evaluate((el, dir) => { el.dir = dir; }, dir);
+      await area.press('Shift+F10');
+      await settle();
+      const anchor = await area.boundingBox();
+      const done = await geometry();
+      assert.ok(near(done.y, anchor.y + anchor.height), `${dir}: keyboard menu at ${done.y}, anchor bottom ${anchor.y + anchor.height}, geometry ${JSON.stringify(done)}`);
+      assert.ok(dir === 'rtl' ? near(done.right, anchor.x + anchor.width) : near(done.x, anchor.x), `${dir}: keyboard menu aligned to target start`);
+      await page.keyboard.press('Escape');
+    }
+    await page.evaluate(() => {
+      document.querySelector('.context-menu').dir = 'ltr';
+      const el = document.querySelector('[popover]');
+      el.showPopover = undefined;
+      basecoat.init('context-menu', { force: true });
+      el.removeAttribute('popover');
+    });
+    for (const [x, y] of [[80, 70], [80, 70], [300, 200]]) {
+      await page.mouse.click(x, y, { button: 'right' });
+      await settle();
+      const done = await geometry();
+      assert.ok(near(done.x, x) && near(done.y, y), `fallback: menu at ${done.x},${done.y}, expected ${x},${y}`);
+      await page.keyboard.press('Escape');
+    }
+  } finally {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
+}
+
 async function menubar(page) {
   await load(page, `<input id="before"><div class="menubar" role="menubar">${['File', 'Missing', 'Edit'].map(name => `
     <div role="none"><button role="menuitem" aria-controls="${name}" ${name === 'Missing' ? 'disabled' : ''}>${name}</button>
@@ -158,6 +227,18 @@ async function menubar(page) {
   await edit.evaluate(el => { el.disabled = true; });
   assert.equal(await expanded(edit), 'false');
   assert.equal(await file.getAttribute('tabindex'), '0');
+  // Panels sit 8px below the trigger and 4px before its start edge, as upstream.
+  for (const dir of ['ltr', 'rtl']) {
+    await root.evaluate((el, dir) => { el.dir = dir; }, dir);
+    await file.press('Enter');
+    const panel = page.locator('#File');
+    await panel.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const [t, p] = await Promise.all([file, panel].map(el => el.evaluate(node => node.getBoundingClientRect().toJSON())));
+    assert.ok(Math.abs(p.top - t.bottom - 8) <= 1, `${dir}: panel offset ${p.top - t.bottom}`);
+    const align = dir === 'rtl' ? p.right - t.right : t.left - p.left;
+    assert.ok(Math.abs(align - 4) <= 1, `${dir}: panel align offset ${align}`);
+    await page.keyboard.press('Escape');
+  }
 }
 
 async function resizable(page) {
@@ -438,7 +519,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, menubar, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
+    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }
