@@ -7,7 +7,7 @@ Opens a menu at the pointer or beside a keyboard-focused target.
   <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.getAttribute('aria-expanded') === 'true' ? this.parentElement.close() : this.parentElement.open()">File actions</button>
   <div role="menu" id="file-menu" aria-labelledby="file" popover="manual" hidden>
     <a role="menuitem" tabindex="-1" href="/installation">View installation guide</a>
-    <div role="menuitemcheckbox" aria-checked="false">Show details</div>
+    <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show details</span></div>
   </div>
 </div>
 </Preview>
@@ -21,12 +21,40 @@ Load the runtime and `context-menu.js`, or the full JavaScript bundle. For selec
   <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.getAttribute('aria-expanded') === 'true' ? this.parentElement.close() : this.parentElement.open()">File actions</button>
   <div role="menu" id="file-menu" aria-labelledby="file" popover="manual" hidden>
     <a role="menuitem" tabindex="-1" href="/installation">View installation guide</a>
-    <div role="menuitemcheckbox" aria-checked="false">Show details</div>
+    <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show details</span></div>
   </div>
 </div>
 ```
 
+For example, a selective Tailwind build and the individual scripts can be loaded as follows.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base.css";
+@import "basecoat-css/components/dropdown-menu.css";
+@import "basecoat-css/components/context-menu.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+```html
+<script src="/assets/js/basecoat.min.js" defer></script>
+<script src="/assets/js/context-menu.min.js" defer></script>
+```
+
+See [Installation](/installation) for full bundles, CDN, and package imports.
+
 ### HTML structure
+
+<dl>
+  <dt><code>.context-menu</code></dt>
+  <dd>Wraps the target and menu as direct children.</dd>
+  <dt><code>button</code></dt>
+  <dd>Focusable target with a name, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, and <code>aria-controls</code> pointing to the menu ID.</dd>
+  <dt><code>[role="menu"][popover="manual"]</code></dt>
+  <dd>Named menu panel. Start with <code>hidden</code> and reference the target with <code>aria-labelledby</code>.</dd>
+  <dt><code>[role="menuitem"]</code>, <code>[role="menuitemcheckbox"]</code>, <code>[role="menuitemradio"]</code></dt>
+  <dd>Menu actions. Set <code>aria-checked</code> on checkboxes and radio items. Add a <code>data-indicator</code> child to show their state. Group radio items with <code>role="group"</code>.</dd>
+</dl>
 
 Use a focusable first child and a sibling named `role="menu"` with `popover="manual"`. Give menu items with native tab stops `tabindex="-1"`. Arrow keys, Home, End and typeahead move between enabled items. Enter or Space chooses the active item. Escape returns to the invoking control.
 
@@ -46,4 +74,24 @@ In Jinja or Nunjucks, render ordinary links inside the menu. Enable HTML autoesc
 {% for action in actions %}
 <a role="menuitem" tabindex="-1" href="{{ action.url }}">{{ action.label }}</a>
 {% endfor %}
+```
+
+### Groups and shortcuts
+
+```html
+<div role="group" aria-label="Navigation">
+  <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
+  <div role="menuitem" aria-disabled="true"><span>Forward</span><kbd>⌘]</kbd></div>
+</div>
+<hr role="separator" />
+<div role="menuitem" data-variant="destructive">Delete</div>
+```
+
+### Radio group
+
+```html
+<div role="group" aria-label="View">
+  <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>List</span></div>
+  <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Grid</span></div>
+</div>
 ```

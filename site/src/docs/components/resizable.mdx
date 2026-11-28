@@ -28,7 +28,34 @@ Load the runtime and `resizable.js`, or the full JavaScript bundle. For selectiv
 </div>
 ```
 
+For example, a selective Tailwind build and the individual scripts can be loaded as follows.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base.css";
+@import "basecoat-css/components/resizable.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+```html
+<script src="/assets/js/basecoat.min.js" defer></script>
+<script src="/assets/js/resizable.min.js" defer></script>
+```
+
+See [Installation](/installation) for full bundles, CDN, and package imports.
+
 ### HTML structure
+
+<dl>
+  <dt><code>.resizable</code></dt>
+  <dd>Group with exactly three direct children, in order.</dd>
+  <dt>Primary panel</dt>
+  <dd>First child. Give it an ID and an accessible name.</dd>
+  <dt><code>[role="separator"]</code></dt>
+  <dd>Focusable handle named for the primary panel. Its <code>aria-controls</code> references that panel. Set <code>aria-orientation</code> and percentage values with <code>aria-valuenow</code>, <code>aria-valuemin</code>, and <code>aria-valuemax</code>.</dd>
+  <dt>Secondary panel</dt>
+  <dd>Last child. Give it an accessible name.</dd>
+</dl>
 
 Put the primary panel first, then a focusable `role="separator"`, then the secondary panel. Give the separator the primary panel’s name and set `aria-controls` to that panel’s ID. A vertical separator divides side-by-side panels. A horizontal separator stacks them.
 
@@ -55,13 +82,13 @@ Place these buttons beside the group to adjust the split in ten-point steps.
 
 ### Stacked panels
 
-```html
+<Preview>
 <div class="resizable" style="height: 20rem">
   <section id="editor" aria-label="Editor">Editor</section>
   <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor" aria-orientation="horizontal" aria-valuenow="50"></div>
   <section aria-label="Console">Console</section>
 </div>
-```
+</Preview>
 
 ### Template markup
 
@@ -70,3 +97,31 @@ In Jinja or Nunjucks, supply the separator’s initial percentage from your temp
 ```html
 <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor" aria-orientation="horizontal" aria-valuenow="{{ editor_percent }}"></div>
 ```
+
+### Nested panels
+
+Nest a group inside either panel to build a layout with more than two regions. Each group manages its own split.
+
+<Preview>
+<div class="resizable" style="height: 20rem">
+  <section id="sidebar" aria-label="Sidebar">Sidebar</section>
+  <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="sidebar" aria-valuenow="30"></div>
+  <div class="resizable">
+    <section id="editor-nested" aria-label="Editor">Editor</section>
+    <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor-nested" aria-orientation="horizontal" aria-valuenow="70"></div>
+    <section aria-label="Console">Console</section>
+  </div>
+</div>
+</Preview>
+
+### RTL
+
+Set `dir="rtl"` on the group or an ancestor. The primary panel starts on the right and arrow keys follow the visible direction.
+
+<Preview>
+<div class="resizable" dir="rtl" style="height: 10rem">
+  <section id="rtl-files" aria-label="Files">Files</section>
+  <div role="separator" tabindex="0" aria-label="Files" aria-controls="rtl-files" aria-valuenow="40"></div>
+  <section aria-label="Preview">Preview</section>
+</div>
+</Preview>

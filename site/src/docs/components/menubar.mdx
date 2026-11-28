@@ -7,8 +7,8 @@ A row of application menus with a single Tab stop.
   <div role="none">
     <button type="button" role="menuitem" id="edit" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu">Edit</button>
     <div id="edit-menu" role="menu" aria-labelledby="edit" data-popover aria-hidden="true" inert>
-      <div role="menuitemcheckbox" aria-checked="true">Word wrap</div>
-      <div role="menuitemcheckbox" aria-checked="false">Show line numbers</div>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Word wrap</span></div>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show line numbers</span></div>
     </div>
   </div>
   <div role="none">
@@ -29,8 +29,8 @@ Load the runtime and `menubar.js`, or the full JavaScript bundle. For selective 
   <div role="none">
     <button type="button" role="menuitem" id="edit" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu">Edit</button>
     <div id="edit-menu" role="menu" aria-labelledby="edit" data-popover aria-hidden="true" inert>
-      <div role="menuitemcheckbox" aria-checked="true">Word wrap</div>
-      <div role="menuitemcheckbox" aria-checked="false">Show line numbers</div>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Word wrap</span></div>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show line numbers</span></div>
     </div>
   </div>
   <div role="none">
@@ -42,7 +42,38 @@ Load the runtime and `menubar.js`, or the full JavaScript bundle. For selective 
 </div>
 ```
 
+For example, a selective Tailwind build and the individual scripts can be loaded as follows.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base.css";
+@import "basecoat-css/components/popover.css";
+@import "basecoat-css/components/dropdown-menu.css";
+@import "basecoat-css/components/menubar.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+```html
+<script src="/assets/js/basecoat.min.js" defer></script>
+<script src="/assets/js/menubar.min.js" defer></script>
+```
+
+See [Installation](/installation) for full bundles, CDN, and package imports.
+
 ### HTML structure
+
+<dl>
+  <dt><code>.menubar[role="menubar"]</code></dt>
+  <dd>Named container for the menu triggers.</dd>
+  <dt><code>[role="none"]</code></dt>
+  <dd>Direct child containing a trigger and its panel.</dd>
+  <dt><code>button[role="menuitem"]</code></dt>
+  <dd>Trigger with <code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, and <code>aria-controls</code> pointing to its panel ID.</dd>
+  <dt><code>[role="menu"][data-popover]</code></dt>
+  <dd>Panel named by its trigger. Start with <code>aria-hidden="true"</code> and <code>inert</code>.</dd>
+  <dt><code>[role="menuitem"]</code>, <code>[role="menuitemcheckbox"]</code>, <code>[role="menuitemradio"]</code></dt>
+  <dd>Actions inside the panel. Set <code>aria-checked</code> on checkboxes and radio items and use a <code>data-indicator</code> child to show their state.</dd>
+</dl>
 
 Each presentational wrapper contains a menu button followed by its labelled panel. Set `aria-controls` to that panel’s ID. Use `tabindex="-1"` for links and buttons inside panels. Use Navigation Menu for ordinary website navigation.
 
@@ -54,12 +85,28 @@ Call `close()` on the root to dismiss the open panel or `refresh()` to reconcile
 
 ## Examples
 
-### Template menu items
+### Radio group
 
-Jinja and Nunjucks can render application menu choices from a list inside the panel. Enable HTML autoescaping.
+Use a named group to keep choices independent from other radio groups.
 
 ```html
-{% for option in options %}
-<div role="menuitemcheckbox" aria-checked="{{ 'true' if option.checked else 'false' }}">{{ option.label }}</div>
-{% endfor %}
+<div role="group" aria-label="Theme">
+  <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Light</span></div>
+  <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Dark</span></div>
+</div>
+```
+
+### RTL
+
+Set `dir="rtl"` on the menubar or an ancestor. Left and Right follow the reading direction.
+
+```html
+<div class="menubar" role="menubar" aria-label="Editor" dir="rtl">
+  <div role="none">
+    <button type="button" role="menuitem" id="rtl-edit" aria-haspopup="menu" aria-expanded="false" aria-controls="rtl-edit-menu">Edit</button>
+    <div id="rtl-edit-menu" role="menu" aria-labelledby="rtl-edit" data-popover aria-hidden="true" inert>
+      <div role="menuitem">Undo</div>
+    </div>
+  </div>
+</div>
 ```
