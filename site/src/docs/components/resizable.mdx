@@ -45,14 +45,18 @@ See [Installation](/installation) for full bundles, CDN, and package imports.
 ### HTML structure
 
 <dl>
-  <dt><code>.resizable</code></dt>
-  <dd>Group with exactly three direct children, in order.</dd>
-  <dt>Primary panel</dt>
-  <dd>First child. Give it an ID and an accessible name.</dd>
-  <dt><code>[role="separator"]</code></dt>
-  <dd>Focusable handle named for the primary panel. Its <code>aria-controls</code> references that panel. Set <code>aria-orientation</code> and percentage values with <code>aria-valuenow</code>, <code>aria-valuemin</code>, and <code>aria-valuemax</code>.</dd>
-  <dt>Secondary panel</dt>
-  <dd>Last child. Give it an accessible name.</dd>
+  <dt><code>&lt;div class="resizable"&gt;</code></dt>
+  <dd>
+    Group with three direct children in order.
+    <dl>
+      <dt><code>&lt;section id="&#123; PANEL_ID &#125;"&gt;</code></dt>
+      <dd>Primary panel. Give it an accessible name. Place padding on an inner element so the panel can shrink.</dd>
+      <dt><code>&lt;div role="separator" tabindex="0" aria-controls="&#123; PANEL_ID &#125;"&gt;</code></dt>
+      <dd>Focusable handle named for the primary panel. Set <code>aria-orientation</code> and percentage values using <code>aria-valuenow</code>, <code>aria-valuemin</code>, and <code>aria-valuemax</code>.</dd>
+      <dt><code>&lt;section&gt;</code></dt>
+      <dd>Secondary panel. Give it an accessible name. Either panel may contain another resizable group.</dd>
+    </dl>
+  </dd>
 </dl>
 
 Put the primary panel first, then a focusable `role="separator"`, then the secondary panel. Give the separator the primary panel’s name and set `aria-controls` to that panel’s ID. A vertical separator divides side-by-side panels. A horizontal separator stacks them.
@@ -63,20 +67,31 @@ The handle accepts mouse, touch, and pen. Arrow keys move it one percentage poin
 
 ### JavaScript API
 
-Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. Panels clip overflowing content by default. Put padding on a child inside the panel so the panel can shrink below the padding size. Add `overflow-auto` to a panel when it should scroll. This version supports two panels per group.
+| API | Type | Description |
+| --- | --- | --- |
+| `group.setSize(percent)` | Method | Sets the primary panel's percentage, clamps it to the configured bounds, and updates `aria-valuenow`. |
+
+Panels clip overflow by default. Add `overflow-auto` when a panel should scroll. Each group supports two panels.
 
 ## Examples
 
 ### Resize without dragging
 
-Place these buttons beside the group to adjust the split in ten-point steps.
+Buttons provide an alternative to dragging.
 
-```html
-<div class="button-group" role="group" aria-label="Files panel size">
-  <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
-  <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
+<Preview class="w-full max-w-sm">
+<div class="w-full">
+  <div class="resizable rounded-lg border" id="resize-buttons" style="height: 200px">
+    <section id="resize-buttons-sidebar" aria-label="Sidebar"><div class="flex h-full items-center justify-center p-6">Sidebar</div></section>
+    <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="resize-buttons-sidebar" aria-valuenow="40"></div>
+    <section aria-label="Content"><div class="flex h-full items-center justify-center p-6">Content</div></section>
+  </div>
+  <div class="button-group" role="group" aria-label="Sidebar size">
+    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('resize-buttons'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
+    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('resize-buttons'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
+  </div>
 </div>
-```
+</Preview>
 
 ### Vertical
 
