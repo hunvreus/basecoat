@@ -3,25 +3,40 @@
 Opens a menu at the pointer or beside a keyboard-focused target.
 
 <Preview>
-<div class="context-menu" id="file-actions">
-  <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.getAttribute('aria-expanded') === 'true' ? this.parentElement.close() : this.parentElement.open()">File actions</button>
-  <div role="menu" id="file-menu" aria-labelledby="file" popover="manual" hidden>
-    <a role="menuitem" tabindex="-1" href="/installation">View installation guide</a>
-    <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show details</span></div>
+<div class="context-menu w-full max-w-xs">
+  <div id="context-trigger" tabindex="0" aria-haspopup="menu" aria-controls="context-demo" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div role="menu" id="context-demo" aria-labelledby="context-trigger" popover="manual" hidden class="w-48">
+    <div role="group" aria-label="Navigation">
+      <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
+      <div role="menuitem" aria-disabled="true"><span>Forward</span><kbd>⌘]</kbd></div>
+      <div role="menuitem"><span>Reload</span><kbd>⌘R</kbd></div>
+    </div>
+    <hr role="separator" />
+    <div role="group" aria-label="Display">
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show Bookmarks</span></div>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show Full URLs</span></div>
+    </div>
+    <hr role="separator" />
+    <div role="group" aria-labelledby="context-people">
+      <div role="heading" id="context-people">People</div>
+      <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Pedro Duarte</span></div>
+      <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Colm Tuite</span></div>
+    </div>
   </div>
 </div>
 </Preview>
 
 ## Usage
 
-Load the runtime and `context-menu.js`, or the full JavaScript bundle. For selective CSS imports, include Dropdown Menu, Context Menu, and your style pack. Right-click the target or focus it and press Shift+F10 or the Menu key. The example also opens on button activation, including touch.
+Load the runtime and `context-menu.js`, or the full JavaScript bundle. For selective CSS imports, include Dropdown Menu, Context Menu, and your style pack. Right-click the target or focus it and press Shift+F10 or the Menu key.
 
 ```html
-<div class="context-menu" id="file-actions">
-  <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.getAttribute('aria-expanded') === 'true' ? this.parentElement.close() : this.parentElement.open()">File actions</button>
-  <div role="menu" id="file-menu" aria-labelledby="file" popover="manual" hidden>
-    <a role="menuitem" tabindex="-1" href="/installation">View installation guide</a>
-    <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show details</span></div>
+<div class="context-menu">
+  <div id="context-target" tabindex="0" aria-haspopup="menu" aria-controls="context-menu" aria-expanded="false">Right click here</div>
+  <div role="menu" id="context-menu" aria-labelledby="context-target" popover="manual" hidden>
+    <div role="menuitem">Back</div>
+    <div role="menuitem" aria-disabled="true">Forward</div>
+    <div role="menuitem">Reload</div>
   </div>
 </div>
 ```
@@ -48,7 +63,7 @@ See [Installation](/installation) for full bundles, CDN, and package imports.
 <dl>
   <dt><code>.context-menu</code></dt>
   <dd>Wraps the target and menu as direct children.</dd>
-  <dt><code>button</code></dt>
+  <dt>Target</dt>
   <dd>Focusable target with a name, <code>aria-haspopup="menu"</code>, <code>aria-expanded</code>, and <code>aria-controls</code> pointing to the menu ID.</dd>
   <dt><code>[role="menu"][popover="manual"]</code></dt>
   <dd>Named menu panel. Start with <code>hidden</code> and reference the target with <code>aria-labelledby</code>.</dd>
@@ -58,7 +73,7 @@ See [Installation](/installation) for full bundles, CDN, and package imports.
 
 Use a focusable first child and a sibling named `role="menu"` with `popover="manual"`. Give menu items with native tab stops `tabindex="-1"`. Arrow keys, Home, End and typeahead move between enabled items. Enter or Space chooses the active item. Escape returns to the invoking control.
 
-Native popover support lets the panel escape ancestor clipping. Older browsers position the panel inside its wrapper and can clip it in scrolling containers. Editable controls retain their native context menus. Touch long-press availability depends on the browser; provide a visible action as in the example. Submenus are deferred.
+Native popover support lets the panel escape ancestor clipping. Older browsers position the panel inside its wrapper and can clip it in scrolling containers. Editable controls retain their native context menus. Touch long-press availability depends on the browser; provide a separate visible action when touch access is needed. Submenus are deferred.
 
 ### JavaScript API
 
@@ -78,20 +93,30 @@ In Jinja or Nunjucks, render ordinary links inside the menu. Enable HTML autoesc
 
 ### Groups and shortcuts
 
-```html
-<div role="group" aria-label="Navigation">
-  <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
-  <div role="menuitem" aria-disabled="true"><span>Forward</span><kbd>⌘]</kbd></div>
+<Preview>
+<div class="context-menu w-full max-w-xs">
+  <div id="context-shortcuts-target" tabindex="0" aria-haspopup="menu" aria-controls="context-shortcuts-menu" aria-expanded="false" class="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-shortcuts-menu" role="menu" aria-labelledby="context-shortcuts-target" popover="manual" hidden>
+    <div role="group" aria-label="Navigation">
+      <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
+      <div role="menuitem" aria-disabled="true"><span>Forward</span><kbd>⌘]</kbd></div>
+    </div>
+    <hr role="separator" />
+    <div role="menuitem" data-variant="destructive">Delete</div>
+  </div>
 </div>
-<hr role="separator" />
-<div role="menuitem" data-variant="destructive">Delete</div>
-```
+</Preview>
 
 ### Radio group
 
-```html
-<div role="group" aria-label="View">
-  <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>List</span></div>
-  <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Grid</span></div>
+<Preview>
+<div class="context-menu w-full max-w-xs">
+  <div id="context-radio-target" tabindex="0" aria-haspopup="menu" aria-controls="context-radio-menu" aria-expanded="false" class="flex aspect-video items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-radio-menu" role="menu" aria-labelledby="context-radio-target" popover="manual" hidden>
+    <div role="group" aria-label="View">
+      <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>List</span></div>
+      <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Grid</span></div>
+    </div>
+  </div>
 </div>
-```
+</Preview>
