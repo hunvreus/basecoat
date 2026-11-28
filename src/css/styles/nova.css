@@ -683,6 +683,13 @@
     @apply top-3 end-3;
   }
 
+  /* Resizable */
+  .resizable > [role='separator'] {
+    @apply focus-visible:outline-2 focus-visible:outline-ring;
+    &::before { @apply bg-border; }
+    &::after { @apply bg-border h-6 w-1 rounded-lg; }
+  }
+
   /* Menubar */
   .menubar {
     @apply h-8 gap-0.5 rounded-lg border p-[3px];

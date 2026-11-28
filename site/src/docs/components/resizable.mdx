@@ -1,0 +1,67 @@
+# Resizable
+
+Two panels separated by a handle you can drag or adjust with the keyboard.
+
+<Preview>
+<div class="w-full">
+  <div class="resizable" id="workspace" style="height: 10rem">
+    <section id="files" aria-labelledby="files-label"><h3 id="files-label">Files</h3></section>
+    <div role="separator" tabindex="0" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="40"></div>
+    <section aria-label="Preview">Preview</section>
+  </div>
+  <div class="button-group" role="group" aria-label="Files panel size">
+    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
+    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
+  </div>
+</div>
+</Preview>
+
+## Usage
+
+Load the runtime and `resizable.js`, or the full JavaScript bundle. For selective CSS imports, include Resizable and your style pack. Set a height for stacked panels. Place padding inside each panel so it does not change the split ratio.
+
+```html
+<div class="w-full">
+  <div class="resizable" id="workspace" style="height: 10rem">
+    <section id="files" aria-labelledby="files-label"><h3 id="files-label">Files</h3></section>
+    <div role="separator" tabindex="0" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="40"></div>
+    <section aria-label="Preview">Preview</section>
+  </div>
+  <div class="button-group" role="group" aria-label="Files panel size">
+    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
+    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
+  </div>
+</div>
+```
+
+### HTML structure
+
+Put the primary panel first, then a focusable `role="separator"`, then the secondary panel. Give the separator the primary panel’s name and set `aria-controls` to that panel’s ID. A vertical separator divides side-by-side panels. A horizontal separator stacks them.
+
+Set `aria-valuenow` to the primary panel’s starting percentage. The defaults are 50% with bounds of 10% and 90%. Use limits strictly between 0 and 100, with the minimum below the maximum. Values are clamped. Before JavaScript initializes, the panels are equal in size.
+
+The handle accepts mouse, touch, and pen. Arrow keys move it one percentage point in the pressed direction, including RTL. Home and End reach the configured limits. The buttons in the example provide an alternative to dragging.
+
+### JavaScript API
+
+Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. This version supports two panels per group.
+
+## Examples
+
+### Stacked panels
+
+```html
+<div class="resizable" style="height: 20rem">
+  <section id="editor" aria-label="Editor">Editor</section>
+  <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor" aria-orientation="horizontal" aria-valuenow="50"></div>
+  <section aria-label="Console">Console</section>
+</div>
+```
+
+### Template markup
+
+In Jinja or Nunjucks, supply the separator’s initial percentage from your template context.
+
+```html
+<div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor" aria-orientation="horizontal" aria-valuenow="{{ editor_percent }}"></div>
+```

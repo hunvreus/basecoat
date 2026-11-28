@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added Resizable with pointer and keyboard resizing for two panels.
 - Added Menubar with keyboard navigation between top-level menus.
 - Added Context Menu with pointer and keyboard invocation.
 - Added Hover Card and single-level Navigation Menu components.

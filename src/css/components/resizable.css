@@ -1,0 +1,30 @@
+@layer components {
+  .resizable {
+    @apply flex h-full w-full;
+    --_resizable-start: 50;
+  }
+
+  .resizable > :first-child,
+  .resizable > :last-child {
+    @apply min-h-0 min-w-0 basis-0 overflow-auto;
+  }
+
+  .resizable > :first-child { flex-grow: var(--_resizable-start); }
+  .resizable > :last-child { flex-grow: calc(100 - var(--_resizable-start)); }
+
+  .resizable > [role='separator'] {
+    @apply relative flex w-6 shrink-0 cursor-col-resize touch-none items-center justify-center select-none;
+    &::before, &::after { content: ''; }
+    &::before { @apply absolute h-full w-px; }
+    &::after { @apply relative; }
+  }
+
+  .resizable:has(> [aria-orientation='horizontal']) {
+    @apply flex-col;
+    > [role='separator'] {
+      @apply h-6 w-full cursor-row-resize;
+      &::before { @apply h-px w-full; }
+      &::after { @apply rotate-90; }
+    }
+  }
+}

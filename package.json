@@ -58,6 +58,8 @@
     "./context-menu.min": "./dist/js/context-menu.min.js",
     "./menubar": "./dist/js/menubar.js",
     "./menubar.min": "./dist/js/menubar.min.js",
+    "./resizable": "./dist/js/resizable.js",
+    "./resizable.min": "./dist/js/resizable.min.js",
     "./dropdown-menu": "./dist/js/dropdown-menu.js",
     "./dropdown-menu.min": "./dist/js/dropdown-menu.min.js",
     "./hover-card": "./dist/js/hover-card.js",

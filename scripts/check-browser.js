@@ -127,6 +127,42 @@ async function menubar(page) {
   assert.equal(await file.getAttribute('tabindex'), '0');
 }
 
+async function resizable(page) {
+  await load(page, `<div class="resizable" style="width:480px;height:300px"><section id="files">Files</section>
+    <div role="separator" tabindex="0" aria-label="Files" aria-controls="files" aria-valuenow="35"></div><section>Preview</section></div>`, 'resizable');
+  const handle = page.getByRole('separator');
+  const root = page.locator('.resizable');
+  const value = async () => Number(await handle.getAttribute('aria-valuenow'));
+  for (const orientation of ['vertical', 'horizontal']) {
+    await handle.evaluate((el, orientation) => el.setAttribute('aria-orientation', orientation), orientation);
+    for (const dir of ['ltr', 'rtl']) {
+      await root.evaluate((el, dir) => { el.dir = dir; el.setSize(35); }, dir);
+      await handle.press(orientation === 'horizontal' ? 'ArrowDown' : 'ArrowRight');
+      assert.equal(await value(), dir === 'rtl' && orientation === 'vertical' ? 34 : 36);
+      await handle.press('Home');
+      assert.equal(await value(), 10);
+      await handle.press('End');
+      assert.equal(await value(), 90);
+      await root.evaluate(el => el.setSize(50));
+      const box = await handle.boundingBox();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + (orientation === 'vertical' ? 50 : 0), y + (orientation === 'horizontal' ? 50 : 0));
+      await page.mouse.up();
+      const result = await value();
+      assert.ok(orientation === 'vertical' && dir === 'rtl' ? result < 50 : result > 50);
+      const axis = orientation === 'horizontal' ? 'height' : 'width';
+      const panels = await root.locator('section').evaluateAll((els, axis) => els.map(el => el.getBoundingClientRect()[axis]), axis);
+      assert.ok(Math.abs(panels[0] / (panels[0] + panels[1]) * 100 - result) < 0.1);
+    }
+  }
+  await root.evaluate(el => { el.setSize(-30); basecoat.init('resizable', { force: true }); });
+  assert.equal(await value(), 10);
+  await handle.press('ArrowDown');
+  assert.equal(await value(), 11);
+}
+
 async function combobox(page) {
   await load(page, `<div class="combobox"><div class="input-group">
     <input role="combobox" aria-expanded="false"><button aria-haspopup="listbox">Toggle</button></div>
@@ -313,7 +349,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, menubar, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
+    for (const check of [dropdown, contextMenu, menubar, resizable, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }
