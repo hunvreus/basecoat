@@ -1,3 +1,4 @@
+import { bundleMenus } from '../bundle-menus.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -11,7 +12,8 @@ function setup(component, markup) {
   window.HTMLElement.prototype.getBoundingClientRect = () => ({ top: 0, bottom: 10 });
   const root = document.querySelector(`#${component}`);
   window.basecoat = { register: (_name, options) => options.init(root) };
-  vm.runInNewContext(fs.readFileSync(new URL(`../../src/js/${component}.js`, import.meta.url), 'utf8'), {
+  const source = component === 'dropdown-menu' ? bundleMenus(['dropdown-menu.js']) : fs.readFileSync(new URL(`../../src/js/${component}.js`, import.meta.url), 'utf8');
+  vm.runInNewContext(source, {
     window, document, CustomEvent: window.CustomEvent, requestAnimationFrame: callback => callback(),
   });
   const press = (target, key, extra = {}) => {

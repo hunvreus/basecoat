@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { transform } from 'esbuild';
+import { bundleMenus, menuEntries } from './bundle-menus.js';
 import { generateCssEntrypoints } from './generate-css-entrypoints.js';
 
 const execPromise = promisify(exec);
@@ -136,10 +137,12 @@ async function build() {
       const minifiedFileName = `${baseName}.min.js`;
 
       // Copy original file to destination
-      await fs.copyFile(srcFile, path.join(cssJsDistDir, jsFile));
+      const output = path.join(cssJsDistDir, jsFile);
+      if (menuEntries.includes(jsFile)) await fs.writeFile(output, bundleMenus([jsFile]));
+      else await fs.copyFile(srcFile, output);
 
       // Create minified file
-      await execPromise(`npx terser ${srcFile} -o ${path.join(cssJsDistDir, minifiedFileName)} --compress --mangle`);
+      await execPromise(`npx terser ${output} -o ${path.join(cssJsDistDir, minifiedFileName)} --compress --mangle`);
     }
   }
 
@@ -151,14 +154,14 @@ async function build() {
   // Create non-minified bundle
   let combinedContent = '';
   for (const p of componentPaths) {
-    combinedContent += await fs.readFile(p, 'utf-8') + '\n';
+    combinedContent += (path.basename(p) === 'dropdown-menu.js' ? bundleMenus(menuEntries) : await fs.readFile(p, 'utf-8')) + '\n';
   }
   const allJsPath = path.join(cssJsDistDir, 'all.js');
   await fs.writeFile(allJsPath, combinedContent);
   
   // Create minified bundle
   const allMinJsPath = path.join(cssJsDistDir, 'all.min.js');
-  await execPromise(`npx terser ${componentPaths.join(' ')} -o ${allMinJsPath} --compress --mangle`);
+  await execPromise(`npx terser ${allJsPath} -o ${allMinJsPath} --compress --mangle`);
 
   console.log(`Copied and minified JS to ${cssJsDistDir}`);
 

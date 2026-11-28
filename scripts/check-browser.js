@@ -15,6 +15,44 @@ async function load(page, markup, ...components) {
   await page.evaluate(() => basecoat.initAll());
 }
 
+async function dropdown(page) {
+  await load(page, `<input id="before"><div class="dropdown-menu"><button>Actions</button><div data-popover>
+    <div role="menu"><div role="menuitemcheckbox" aria-checked="false" id="check">Check</div>
+    <div role="menuitemradio" aria-checked="false" id="radio">Radio</div></div></div></div><input id="after">`, 'dropdown-menu');
+  const trigger = page.getByText('Actions');
+  const menu = page.getByRole('menu');
+  await trigger.click();
+  assert.equal(await menu.getAttribute('aria-activedescendant'), null);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await menu.getAttribute('aria-activedescendant'), 'check');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#check').getAttribute('aria-checked'), 'true');
+  await trigger.press('ArrowUp');
+  assert.equal(await menu.getAttribute('aria-activedescendant'), 'radio');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#radio').getAttribute('aria-checked'), 'true');
+  for (const [key, id] of [['Tab', 'after'], ['Shift+Tab', 'before']]) {
+    await trigger.press('Enter');
+    assert.equal(await menu.getAttribute('aria-activedescendant'), 'check');
+    await page.keyboard.press(key);
+    assert.equal(await page.evaluate(() => document.activeElement.id), id);
+  }
+  await trigger.press('ArrowUp');
+  await page.evaluate(() => {
+    document.querySelector('#radio').remove();
+    document.querySelector('.dropdown-menu').refresh();
+  });
+  assert.equal(await menu.getAttribute('aria-activedescendant'), null);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => basecoat.init('dropdown-menu', { force: true }));
+  await trigger.click();
+  assert.equal(await expanded(trigger), 'true');
+  await page.evaluate(() => basecoat.start());
+  const root = await page.locator('.dropdown-menu').elementHandle();
+  await root.evaluate(el => el.remove());
+  assert.equal(await root.evaluate(el => typeof el.open), 'undefined');
+}
+
 async function combobox(page) {
   await load(page, `<div class="combobox"><div class="input-group">
     <input role="combobox" aria-expanded="false"><button aria-haspopup="listbox">Toggle</button></div>
@@ -201,7 +239,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
+    for (const check of [dropdown, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

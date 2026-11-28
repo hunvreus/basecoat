@@ -1,3 +1,4 @@
+import { bundleMenus } from '../bundle-menus.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -76,7 +77,7 @@ test('Escape dismisses only the innermost open popup, including immediately afte
   const context = { window: { basecoat }, document, CustomEvent: window.CustomEvent,
     requestAnimationFrame: () => {} };
   vm.runInNewContext(source, context);
-  vm.runInNewContext(fs.readFileSync(new URL('../../src/js/dropdown-menu.js', import.meta.url), 'utf8'), context);
+  vm.runInNewContext(bundleMenus(['dropdown-menu.js']), context);
   const [outer, inner] = document.querySelectorAll('button');
   const escape = () => document.activeElement.dispatchEvent(Object.assign(
     new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }
