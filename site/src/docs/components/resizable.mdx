@@ -4,12 +4,12 @@ Two panels separated by a handle you can drag or adjust with the keyboard.
 
 <Preview class="w-full max-w-sm">
 <div class="resizable max-w-sm rounded-lg border" style="height: 200px">
-  <section id="demo-one" aria-label="One" class="flex items-center justify-center p-6"><span class="font-semibold">One</span></section>
+  <section id="demo-one" aria-label="One"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">One</span></div></section>
   <div role="separator" tabindex="0" aria-label="One" aria-controls="demo-one" aria-valuenow="50"></div>
   <div class="resizable">
-    <section id="demo-two" aria-label="Two" class="flex items-center justify-center p-6"><span class="font-semibold">Two</span></section>
+    <section id="demo-two" aria-label="Two"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Two</span></div></section>
     <div role="separator" tabindex="0" aria-label="Two" aria-controls="demo-two" aria-orientation="horizontal" aria-valuenow="25"></div>
-    <section aria-label="Three" class="flex items-center justify-center p-6"><span class="font-semibold">Three</span></section>
+    <section aria-label="Three"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Three</span></div></section>
   </div>
 </div>
 </Preview>
@@ -63,7 +63,7 @@ The handle accepts mouse, touch, and pen. Arrow keys move it one percentage poin
 
 ### JavaScript API
 
-Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. Panels clip overflowing content by default. Add `overflow-auto` to a panel when it should scroll. This version supports two panels per group.
+Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. Panels clip overflowing content by default. Put padding on a child inside the panel so the panel can shrink below the padding size. Add `overflow-auto` to a panel when it should scroll. This version supports two panels per group.
 
 ## Examples
 
@@ -82,9 +82,9 @@ Place these buttons beside the group to adjust the split in ten-point steps.
 
 <Preview class="w-full max-w-sm">
 <div class="resizable rounded-lg border" style="height: 200px">
-  <section id="vertical-header" aria-label="Header" class="flex items-center justify-center p-6"><span class="font-semibold">Header</span></section>
+  <section id="vertical-header" aria-label="Header"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Header</span></div></section>
   <div role="separator" tabindex="0" aria-label="Header" aria-controls="vertical-header" aria-orientation="horizontal" aria-valuenow="25"></div>
-  <section aria-label="Content" class="flex items-center justify-center p-6"><span class="font-semibold">Content</span></section>
+  <section aria-label="Content"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></section>
 </div>
 </Preview>
 
@@ -94,9 +94,9 @@ The handle is visible on every separator.
 
 <Preview class="w-full max-w-sm">
 <div class="resizable rounded-lg border" style="height: 200px">
-  <section id="handle-sidebar" aria-label="Sidebar" class="flex items-center justify-center p-6"><span class="font-semibold">Sidebar</span></section>
+  <section id="handle-sidebar" aria-label="Sidebar"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Sidebar</span></div></section>
   <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="handle-sidebar" aria-valuenow="25"></div>
-  <section aria-label="Content" class="flex items-center justify-center p-6"><span class="font-semibold">Content</span></section>
+  <section aria-label="Content"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></section>
 </div>
 </Preview>
 
@@ -130,12 +130,12 @@ Set `dir="rtl"` on the group or an ancestor. The primary panel starts on the rig
 
 <Preview class="w-full max-w-sm">
 <div class="resizable rounded-lg border" dir="rtl" style="height: 200px">
-  <section id="rtl-one" aria-label="واحد" class="flex items-center justify-center p-6"><span class="font-semibold">واحد</span></section>
+  <section id="rtl-one" aria-label="واحد"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">واحد</span></div></section>
   <div role="separator" tabindex="0" aria-label="واحد" aria-controls="rtl-one" aria-valuenow="50"></div>
   <div class="resizable">
-    <section id="rtl-two" aria-label="اثنان" class="flex items-center justify-center p-6"><span class="font-semibold">اثنان</span></section>
+    <section id="rtl-two" aria-label="اثنان"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">اثنان</span></div></section>
     <div role="separator" tabindex="0" aria-label="اثنان" aria-controls="rtl-two" aria-orientation="horizontal" aria-valuenow="25"></div>
-    <section aria-label="ثلاثة" class="flex items-center justify-center p-6"><span class="font-semibold">ثلاثة</span></section>
+    <section aria-label="ثلاثة"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">ثلاثة</span></div></section>
   </div>
 </div>
 </Preview>

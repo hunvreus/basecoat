@@ -162,6 +162,24 @@ async function contextMenuPosition(page) {
       await page.keyboard.press('Escape');
       await tag?.evaluate(el => el.remove());
     }
+    // A primary click in the target dismisses the menu without stealing focus.
+    await page.mouse.click(60, 50, { button: 'right' });
+    assert.equal(await area.getAttribute('aria-expanded'), 'true');
+    await page.mouse.click(500, 350);
+    assert.equal(await area.getAttribute('aria-expanded'), 'false');
+    assert.equal(await menu.evaluate(el => el.hidden), true);
+    assert.ok(await area.evaluate(el => el === document.activeElement));
+    await area.evaluate(el => {
+      el.addEventListener('click', () => {
+        if (el.getAttribute('aria-expanded') === 'true') el.parentElement.close();
+        else el.parentElement.open();
+      });
+    });
+    await page.mouse.click(500, 350);
+    assert.equal(await area.getAttribute('aria-expanded'), 'true');
+    await page.mouse.click(500, 350);
+    assert.equal(await area.getAttribute('aria-expanded'), 'false');
+
     for (const dir of ['ltr', 'rtl']) {
       await page.locator('.context-menu').evaluate((el, dir) => { el.dir = dir; }, dir);
       await area.press('Shift+F10');
@@ -242,12 +260,19 @@ async function menubar(page) {
 }
 
 async function resizable(page) {
-  await load(page, `<div class="resizable" style="width:480px;height:300px"><section id="files">Files</section>
+  await load(page, `<div class="resizable" style="width:480px;height:300px"><section id="files"><div style="padding:24px">Files</div></section>
     <div role="separator" tabindex="0" aria-label="Files" aria-controls="files" aria-valuenow="35"></div><section>Preview</section></div>`, 'resizable');
   const handle = page.getByRole('separator');
   const root = page.locator('.resizable');
   const value = async () => Number(await handle.getAttribute('aria-valuenow'));
   assert.equal(await root.locator('section').first().evaluate(el => getComputedStyle(el).overflow), 'hidden');
+  await root.evaluate(el => el.setSize(10));
+  const edges = await root.evaluate(el => ({
+    panel: el.firstElementChild.getBoundingClientRect().right,
+    handle: el.children[1].getBoundingClientRect().left,
+  }));
+  assert.ok(Math.abs(edges.panel - edges.handle) < 1, 'the padded panel content is clipped at the separator');
+
   // Swapping either panel must leave the original handle usable.
   await root.evaluate(el => {
     for (const panel of [el.firstElementChild, el.lastElementChild]) panel.replaceWith(panel.cloneNode(true));

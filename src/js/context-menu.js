@@ -66,7 +66,18 @@ function init(root) {
     const options = { signal: openListeners.signal };
     document.addEventListener('pointerdown', event => {
       keyboardInvocation = false;
-      if (!root.contains(event.target)) close(false);
+      if (menu.contains(event.target)) return;
+      if (target.contains(event.target)) {
+        if (event.button === 2) return;
+        if (event.button === 0) {
+          const currentSession = session;
+          document.addEventListener('click', click => {
+            if (session === currentSession && !menu.contains(click.target)) close(false);
+          }, { ...options, once: true });
+          return;
+        }
+      }
+      close(false);
     }, { ...options, capture: true });
     document.addEventListener('scroll', event => {
       if (!menu.contains(event.target)) close();
