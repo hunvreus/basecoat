@@ -1,0 +1,16 @@
+@layer components {
+  .context-menu {
+    @apply relative;
+  }
+
+  .context-menu > [role='menu'] {
+    @apply absolute z-50 inset-auto m-0 w-max overflow-auto overscroll-contain border-0 outline-hidden;
+    min-width: min(9rem, calc(100vw - 8px));
+    max-width: calc(100vw - 8px);
+    max-height: calc(100dvh - 8px);
+  }
+
+  .context-menu > [role='menu']:popover-open {
+    position: fixed;
+  }
+}

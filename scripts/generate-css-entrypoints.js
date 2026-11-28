@@ -19,6 +19,7 @@ const componentOrder = [
   'command',
   'combobox',
   'dialog',
+  'context-menu',
   'drawer',
   'dropdown-menu',
   'empty',

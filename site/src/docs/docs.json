@@ -98,6 +98,7 @@
           "slug": "components/direction",
           "badge": "New"
         },
+        "components/context-menu",
         "components/drawer",
         "components/dropdown-menu",
         "components/empty",

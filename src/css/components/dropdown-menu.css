@@ -12,40 +12,42 @@
     @apply outline-hidden;
   }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
-    @apply aria-hidden:hidden relative flex w-full cursor-default items-center truncate outline-hidden select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0;
-  }
+  :is(.dropdown-menu, .context-menu > :where([role='menu'])) {
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply aria-hidden:hidden relative flex w-full cursor-default items-center truncate outline-hidden select-none disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0;
+    }
 
-  .dropdown-menu [role='menu'] [role='heading'] {
-    @apply flex;
-  }
+    & [role='heading'] {
+      @apply flex;
+    }
 
-  .dropdown-menu [role='separator'] {
-    @apply border-0;
-  }
+    & [role='separator'] {
+      @apply border-0;
+    }
 
-  .dropdown-menu :is([data-shortcut], kbd:last-child, .kbd:last-child) {
-    @apply ms-auto shrink-0 text-end;
-  }
+    & :is([data-shortcut], kbd:last-child, .kbd:last-child) {
+      @apply ms-auto shrink-0 text-end;
+    }
 
-  .dropdown-menu [data-shortcut] {
-    @apply ps-8;
-  }
+    & [data-shortcut] {
+      @apply ps-8;
+    }
 
-  .dropdown-menu :is(kbd:last-child, .kbd:last-child):not([data-shortcut]) {
-    @apply ps-8;
-  }
+    & :is(kbd:last-child, .kbd:last-child):not([data-shortcut]) {
+      @apply ps-8;
+    }
 
-  .dropdown-menu [data-indicator] {
-    @apply pointer-events-none invisible;
-  }
+    & [data-indicator] {
+      @apply pointer-events-none invisible;
+    }
 
-  .dropdown-menu :is([role='menuitemcheckbox'], [role='menuitemradio'])[aria-checked='true'] [data-indicator] {
-    @apply visible;
-  }
+    & :is([role='menuitemcheckbox'], [role='menuitemradio'])[aria-checked='true'] [data-indicator] {
+      @apply visible;
+    }
 
-  .dropdown-menu [data-rtl-flip] {
-    @apply rtl:rotate-180;
+    & [data-rtl-flip] {
+      @apply rtl:rotate-180;
+    }
   }
 
   .dropdown-menu:not([data-dropdown-menu-initialized]) :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {

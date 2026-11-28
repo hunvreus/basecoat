@@ -673,57 +673,60 @@
   }
 
   /* Dropdown Menu */
-  .dropdown-menu > [data-popover] {
+  .dropdown-menu > [data-popover],
+  .context-menu > [role='menu'] {
     @apply bg-popover text-popover-foreground ring-foreground/10 gap-0 overflow-x-hidden overflow-y-auto rounded-lg p-1 shadow-md ring-1 duration-100;
   }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
-    @apply min-h-7 gap-2 rounded-md px-2 py-1 text-xs/relaxed focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
-  }
+  :is(.dropdown-menu, .context-menu > :where([role='menu'])) {
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply min-h-7 gap-2 rounded-md px-2 py-1 text-xs/relaxed focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+    }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']).active {
-    @apply bg-accent text-accent-foreground;
-  }
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']).active {
+      @apply bg-accent text-accent-foreground;
+    }
 
-  .dropdown-menu [data-variant='destructive'] {
-    @apply text-destructive;
-  }
+    & [data-variant='destructive'] {
+      @apply text-destructive;
+    }
 
-  .dropdown-menu [data-variant='destructive']:is(:focus-visible, .active) {
-    @apply bg-destructive/10 text-destructive dark:bg-destructive/20;
-  }
+    & [data-variant='destructive']:is(:focus-visible, .active) {
+      @apply bg-destructive/10 text-destructive dark:bg-destructive/20;
+    }
 
-  .dropdown-menu [data-variant='destructive'] svg {
-    @apply text-destructive;
-  }
+    & [data-variant='destructive'] svg {
+      @apply text-destructive;
+    }
 
-  .dropdown-menu :is([role='menuitemcheckbox'], [role='menuitemradio']) {
-    @apply py-1.5 pe-8 ps-2 text-xs;
-  }
+    & :is([role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply py-1.5 pe-8 ps-2 text-xs;
+    }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'])[data-inset],
-  .dropdown-menu [role='heading'][data-inset] {
-    @apply ps-7.5;
-  }
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'])[data-inset],
+    & [role='heading'][data-inset] {
+      @apply ps-7.5;
+    }
 
-  .dropdown-menu [data-indicator] {
-    @apply absolute end-2 flex items-center justify-center;
-  }
+    & [data-indicator] {
+      @apply absolute end-2 flex items-center justify-center;
+    }
 
-  .dropdown-menu [role='heading'] {
-    @apply text-muted-foreground px-2 py-1.5 text-xs;
-  }
+    & [role='heading'] {
+      @apply text-muted-foreground px-2 py-1.5 text-xs;
+    }
 
-  .dropdown-menu [role='separator'] {
-    @apply bg-border/50 -mx-1 my-1 h-px;
-  }
+    & [role='separator'] {
+      @apply bg-border/50 -mx-1 my-1 h-px;
+    }
 
-  .dropdown-menu :is([data-shortcut], kbd:last-child, .kbd:last-child) {
-    @apply text-muted-foreground font-sans text-[0.625rem] tracking-widest;
-  }
+    & :is([data-shortcut], kbd:last-child, .kbd:last-child) {
+      @apply text-muted-foreground font-sans text-[0.625rem] tracking-widest;
+    }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:focus-visible, .active) :is([data-shortcut], kbd:last-child, .kbd:last-child) {
-    @apply text-accent-foreground;
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:focus-visible, .active) :is([data-shortcut], kbd:last-child, .kbd:last-child) {
+      @apply text-accent-foreground;
+    }
   }
 
   /* Popover */

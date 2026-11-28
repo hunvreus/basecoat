@@ -54,6 +54,8 @@
     "./combobox.min": "./dist/js/combobox.min.js",
     "./command": "./dist/js/command.js",
     "./command.min": "./dist/js/command.min.js",
+    "./context-menu": "./dist/js/context-menu.js",
+    "./context-menu.min": "./dist/js/context-menu.min.js",
     "./dropdown-menu": "./dist/js/dropdown-menu.js",
     "./dropdown-menu.min": "./dist/js/dropdown-menu.min.js",
     "./hover-card": "./dist/js/hover-card.js",

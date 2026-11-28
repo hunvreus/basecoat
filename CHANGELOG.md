@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added Context Menu with pointer and keyboard invocation.
 - Added Hover Card and single-level Navigation Menu components.
 - Added a copyable prompt and an installable Basecoat skill for building interfaces from the component docs.
 - Added `basecoat.deferMutations()` to delay automatic initialization and cleanup until DOM updates settle. Thanks to [@sgruendel](https://github.com/hunvreus/basecoat/pull/223).

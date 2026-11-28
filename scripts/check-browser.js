@@ -53,6 +53,42 @@ async function dropdown(page) {
   assert.equal(await root.evaluate(el => typeof el.open), 'undefined');
 }
 
+async function contextMenu(page) {
+  await load(page, `<dialog><div style="overflow:hidden;transform:translateZ(0);width:180px">
+    <input id="before"><div class="context-menu"><button id="target">Actions</button>
+    <div popover="manual" role="menu" hidden><div role="menuitem" hidden>Hidden</div>
+    <div role="menuitemcheckbox" aria-checked="false" id="item">Visible</div></div></div><input id="after"></div></dialog>`, 'context-menu');
+  await page.locator('dialog').evaluate(el => el.showModal());
+  const target = page.locator('#target');
+  const menu = page.getByRole('menu');
+  await target.click({ button: 'right' });
+  assert.equal(await menu.getAttribute('aria-activedescendant'), null);
+  assert.ok(await menu.evaluate(el => el.matches(':popover-open')));
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await menu.getAttribute('aria-activedescendant'), 'item');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#item').getAttribute('aria-checked'), 'true');
+  assert.equal(await expanded(target), 'false');
+  await target.press('Shift+F10');
+  await target.dispatchEvent('contextmenu', { button: 2 });
+  assert.equal(await menu.getAttribute('aria-activedescendant'), 'item');
+  await page.keyboard.press('Escape');
+  assert.ok(await target.evaluate(el => el === document.activeElement && el.closest('dialog').open));
+  await target.press('Shift+F10');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'after');
+  await page.evaluate(() => {
+    const el = document.querySelector('[popover]');
+    el.showPopover = undefined;
+    basecoat.init('context-menu', { force: true });
+    // Emulate a browser that does not apply native popover visibility.
+    el.removeAttribute('popover');
+  });
+  await target.press('Shift+F10');
+  assert.ok(await menu.isVisible());
+  await page.keyboard.press('Escape');
+}
+
 async function combobox(page) {
   await load(page, `<div class="combobox"><div class="input-group">
     <input role="combobox" aria-expanded="false"><button aria-haspopup="listbox">Toggle</button></div>
@@ -239,7 +275,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
+    for (const check of [dropdown, contextMenu, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }
