@@ -166,6 +166,7 @@ async function resizable(page) {
   const handle = page.getByRole('separator');
   const root = page.locator('.resizable');
   const value = async () => Number(await handle.getAttribute('aria-valuenow'));
+  assert.equal(await root.locator('section').first().evaluate(el => getComputedStyle(el).overflow), 'hidden');
   // Swapping either panel must leave the original handle usable.
   await root.evaluate(el => {
     for (const panel of [el.firstElementChild, el.lastElementChild]) panel.replaceWith(panel.cloneNode(true));

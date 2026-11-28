@@ -2,7 +2,7 @@
 
 Two panels separated by a handle you can drag or adjust with the keyboard.
 
-<Preview>
+<Preview class="w-full max-w-sm">
 <div class="resizable max-w-sm rounded-lg border" style="height: 200px">
   <section id="demo-one" aria-label="One" class="flex items-center justify-center p-6"><span class="font-semibold">One</span></section>
   <div role="separator" tabindex="0" aria-label="One" aria-controls="demo-one" aria-valuenow="50"></div>
@@ -63,7 +63,7 @@ The handle accepts mouse, touch, and pen. Arrow keys move it one percentage poin
 
 ### JavaScript API
 
-Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. This version supports two panels per group.
+Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. Panels clip overflowing content by default. Add `overflow-auto` to a panel when it should scroll. This version supports two panels per group.
 
 ## Examples
 
@@ -78,13 +78,25 @@ Place these buttons beside the group to adjust the split in ten-point steps.
 </div>
 ```
 
-### Stacked panels
+### Vertical
 
-<Preview>
-<div class="resizable" style="height: 20rem">
-  <section id="editor" aria-label="Editor">Editor</section>
-  <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor" aria-orientation="horizontal" aria-valuenow="50"></div>
-  <section aria-label="Console">Console</section>
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" style="height: 200px">
+  <section id="vertical-header" aria-label="Header" class="flex items-center justify-center p-6"><span class="font-semibold">Header</span></section>
+  <div role="separator" tabindex="0" aria-label="Header" aria-controls="vertical-header" aria-orientation="horizontal" aria-valuenow="25"></div>
+  <section aria-label="Content" class="flex items-center justify-center p-6"><span class="font-semibold">Content</span></section>
+</div>
+</Preview>
+
+### Handle
+
+The handle is visible on every separator.
+
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" style="height: 200px">
+  <section id="handle-sidebar" aria-label="Sidebar" class="flex items-center justify-center p-6"><span class="font-semibold">Sidebar</span></section>
+  <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="handle-sidebar" aria-valuenow="25"></div>
+  <section aria-label="Content" class="flex items-center justify-center p-6"><span class="font-semibold">Content</span></section>
 </div>
 </Preview>
 
@@ -100,10 +112,10 @@ In Jinja or Nunjucks, supply the separator’s initial percentage from your temp
 
 Nest a group inside either panel to build a layout with more than two regions. Each group manages its own split.
 
-<Preview>
-<div class="resizable" style="height: 20rem">
-  <section id="sidebar" aria-label="Sidebar">Sidebar</section>
-  <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="sidebar" aria-valuenow="30"></div>
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" style="height: 200px">
+  <section id="nested-sidebar" aria-label="Sidebar">Sidebar</section>
+  <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="nested-sidebar" aria-valuenow="30"></div>
   <div class="resizable">
     <section id="editor-nested" aria-label="Editor">Editor</section>
     <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor-nested" aria-orientation="horizontal" aria-valuenow="70"></div>
@@ -116,10 +128,14 @@ Nest a group inside either panel to build a layout with more than two regions. E
 
 Set `dir="rtl"` on the group or an ancestor. The primary panel starts on the right and arrow keys follow the visible direction.
 
-<Preview>
-<div class="resizable" dir="rtl" style="height: 10rem">
-  <section id="rtl-files" aria-label="Files">Files</section>
-  <div role="separator" tabindex="0" aria-label="Files" aria-controls="rtl-files" aria-valuenow="40"></div>
-  <section aria-label="Preview">Preview</section>
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" dir="rtl" style="height: 200px">
+  <section id="rtl-one" aria-label="واحد" class="flex items-center justify-center p-6"><span class="font-semibold">واحد</span></section>
+  <div role="separator" tabindex="0" aria-label="واحد" aria-controls="rtl-one" aria-valuenow="50"></div>
+  <div class="resizable">
+    <section id="rtl-two" aria-label="اثنان" class="flex items-center justify-center p-6"><span class="font-semibold">اثنان</span></section>
+    <div role="separator" tabindex="0" aria-label="اثنان" aria-controls="rtl-two" aria-orientation="horizontal" aria-valuenow="25"></div>
+    <section aria-label="ثلاثة" class="flex items-center justify-center p-6"><span class="font-semibold">ثلاثة</span></section>
+  </div>
 </div>
 </Preview>

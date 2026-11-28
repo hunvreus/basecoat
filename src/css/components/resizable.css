@@ -8,7 +8,7 @@
 
   .resizable > :first-child,
   .resizable > :last-child {
-    @apply min-h-0 min-w-0 overflow-auto;
+    @apply min-h-0 min-w-0 overflow-hidden;
   }
 
   .resizable > [role='separator'] {
