@@ -5,6 +5,14 @@ export function available(element) {
     && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
 }
 
+export function ownsMenuKey(menu, target) {
+  if (!menu) return false;
+  if (target === menu) return true;
+  const item = target.closest('[role^="menuitem"]');
+  return item && menu.contains(item) &&
+    target.closest('[role="menu"], dialog[open], input, textarea, select, [contenteditable="true"]') === menu;
+}
+
 // One session per open panel. The owning component positions it and manages focus on close.
 export function activatePanel(menu, onSelect, initialSelection) {
   const controller = new AbortController();
@@ -22,8 +30,12 @@ export function activatePanel(menu, onSelect, initialSelection) {
     setActiveItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);
   }
   menu.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.target !== menu) return;
+    if (event.defaultPrevented || !ownsMenuKey(menu, event.target)) return;
     refresh();
+    if (event.target !== menu) {
+      setActiveItem(state, state.items.indexOf(event.target.closest('[role^="menuitem"]')));
+      menu.focus({ preventScroll: true });
+    }
     handleItemKey(state, event);
   }, { signal });
   menu.addEventListener('pointermove', event => {

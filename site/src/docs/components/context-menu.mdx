@@ -4,7 +4,7 @@ Opens a menu at the pointer or beside a keyboard-focused target.
 
 <Preview>
 <div class="context-menu" id="file-actions">
-  <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.parentElement.open()">File actions</button>
+  <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.getAttribute('aria-expanded') === 'true' ? this.parentElement.close() : this.parentElement.open()">File actions</button>
   <div role="menu" id="file-menu" aria-labelledby="file" popover="manual" hidden>
     <a role="menuitem" tabindex="-1" href="/installation">View installation guide</a>
     <div role="menuitemcheckbox" aria-checked="false">Show details</div>
@@ -18,7 +18,7 @@ Load the runtime and `context-menu.js`, or the full JavaScript bundle. For selec
 
 ```html
 <div class="context-menu" id="file-actions">
-  <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.parentElement.open()">File actions</button>
+  <button class="btn" type="button" id="file" aria-haspopup="menu" aria-controls="file-menu" aria-expanded="false" onclick="this.getAttribute('aria-expanded') === 'true' ? this.parentElement.close() : this.parentElement.open()">File actions</button>
   <div role="menu" id="file-menu" aria-labelledby="file" popover="manual" hidden>
     <a role="menuitem" tabindex="-1" href="/installation">View installation guide</a>
     <div role="menuitemcheckbox" aria-checked="false">Show details</div>

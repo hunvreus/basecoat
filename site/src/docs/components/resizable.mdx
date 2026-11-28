@@ -18,19 +18,13 @@ Two panels separated by a handle you can drag or adjust with the keyboard.
 
 ## Usage
 
-Load the runtime and `resizable.js`, or the full JavaScript bundle. For selective CSS imports, include Resizable and your style pack. Set a height for stacked panels. Place padding inside each panel so it does not change the split ratio.
+Load the runtime and `resizable.js`, or the full JavaScript bundle. For selective CSS imports, include Resizable and your style pack. Set a height for stacked panels.
 
 ```html
-<div class="w-full">
-  <div class="resizable" id="workspace" style="height: 10rem">
-    <section id="files" aria-labelledby="files-label"><h3 id="files-label">Files</h3></section>
-    <div role="separator" tabindex="0" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="40"></div>
-    <section aria-label="Preview">Preview</section>
-  </div>
-  <div class="button-group" role="group" aria-label="Files panel size">
-    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
-    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
-  </div>
+<div class="resizable" id="workspace" style="height: 10rem">
+  <section id="files" aria-labelledby="files-label"><h3 id="files-label">Files</h3></section>
+  <div role="separator" tabindex="0" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="40"></div>
+  <section aria-label="Preview">Preview</section>
 </div>
 ```
 
@@ -47,6 +41,17 @@ The handle accepts mouse, touch, and pen. Arrow keys move it one percentage poin
 Call `group.setSize(percent)` with a finite number. The group clamps it to the bounds and updates the separator’s `aria-valuenow`. The layout retains its proportions when the container changes size. This version supports two panels per group.
 
 ## Examples
+
+### Resize without dragging
+
+Place these buttons beside the group to adjust the split in ten-point steps.
+
+```html
+<div class="button-group" role="group" aria-label="Files panel size">
+  <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
+  <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('workspace'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
+</div>
+```
 
 ### Stacked panels
 

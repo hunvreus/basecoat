@@ -1,7 +1,7 @@
 (() => {
   function init(root) {
     if (root.dataset.resizableInitialized) return;
-    const [primary, handle, secondary] = root.children;
+    const handle = root.children[1];
     if (root.children.length !== 3 || !handle.matches('[role="separator"]')) return;
     const controller = new AbortController();
     const { signal } = controller;
@@ -23,8 +23,8 @@
 
     function setSize(percent) {
       if (!Number.isFinite(percent)) return;
-      value = Math.min(max, Math.max(min, percent));
-      root.style.setProperty('--_resizable-start', String(value));
+      value = Math.min(max, Math.max(min, Math.round(percent * 10) / 10));
+      root.style.setProperty('--_resizable-tracks', `minmax(0, ${value}fr) 1px minmax(0, ${100 - value}fr)`);
       handle.setAttribute('aria-valuenow', String(value));
     }
     const stacked = () => handle.getAttribute('aria-orientation') === 'horizontal';
@@ -39,6 +39,9 @@
       if (drag || !event.isPrimary || event.button !== 0) return;
       const vertical = stacked();
       const axis = vertical ? 'height' : 'width';
+      const primary = handle.previousElementSibling;
+      const secondary = handle.nextElementSibling;
+      if (!primary || !secondary) return;
       const length = primary.getBoundingClientRect()[axis] + secondary.getBoundingClientRect()[axis];
       if (!length) return;
       event.preventDefault();
@@ -84,7 +87,7 @@
     root._destroy = () => {
       stopDrag();
       controller.abort();
-      root.style.removeProperty('--_resizable-start');
+      root.style.removeProperty('--_resizable-tracks');
       delete root.setSize;
     };
     root.dataset.resizableInitialized = 'true';

@@ -707,8 +707,7 @@
 
   /* Resizable */
   .resizable > [role='separator'] {
-    @apply focus-visible:outline-2 focus-visible:outline-ring;
-    &::before { @apply bg-border; }
+    @apply bg-border focus-visible:outline-2 focus-visible:outline-ring;
     &::after { @apply bg-border h-6 w-1 rounded-none; }
   }
 

@@ -1,4 +1,4 @@
-import { activatePanel, available } from './internal/menu-panel.js';
+import { ownsMenuKey, activatePanel, available } from './internal/menu-panel.js';
 import { isDisabled } from './internal/flat-menu.js';
 
 function init(root) {
@@ -96,7 +96,7 @@ function init(root) {
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented) return;
     const trigger = triggerFor(event.target);
-    if (!trigger && event.target !== panels.get(openTrigger)) return;
+    if (!trigger && !ownsMenuKey(panels.get(openTrigger), event.target)) return;
     if (openTrigger && event.key === 'Tab') {
       close();
       return;

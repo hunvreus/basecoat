@@ -91,6 +91,7 @@
         },
         "components/combobox",
         "components/command",
+        "components/context-menu",
         { "type": "item", "slug": "components/data-table", "badge": "New" },
         "components/dialog",
         {
@@ -98,7 +99,6 @@
           "slug": "components/direction",
           "badge": "New"
         },
-        "components/context-menu",
         "components/drawer",
         "components/dropdown-menu",
         "components/empty",

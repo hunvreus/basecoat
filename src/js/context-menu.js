@@ -1,4 +1,4 @@
-import { activatePanel } from './internal/menu-panel.js';
+import { ownsMenuKey, activatePanel } from './internal/menu-panel.js';
 
 function init(root) {
   if (root.dataset.contextMenuInitialized) return;
@@ -55,7 +55,7 @@ function init(root) {
     const options = { signal: openListeners.signal };
     document.addEventListener('pointerdown', event => {
       keyboardInvocation = false;
-      if (!menu.contains(event.target)) close(false);
+      if (!root.contains(event.target)) close(false);
     }, { ...options, capture: true });
     document.addEventListener('scroll', event => {
       if (!menu.contains(event.target)) close();
@@ -75,7 +75,7 @@ function init(root) {
   }
 
   root.addEventListener('contextmenu', event => {
-    if (keyboardInvocation && event.target === menu) {
+    if (session && menu.contains(event.target)) {
       event.preventDefault();
       return;
     }
@@ -89,7 +89,7 @@ function init(root) {
       event.preventDefault();
       open(event.target);
       keyboardInvocation = true;
-    } else if (session && event.target === menu) {
+    } else if (session && ownsMenuKey(menu, event.target)) {
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();

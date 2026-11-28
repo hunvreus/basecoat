@@ -66,7 +66,7 @@ async function contextMenu(page) {
   await load(page, `<dialog><div style="overflow:hidden;transform:translateZ(0);width:180px">
     <input id="before"><div class="context-menu"><button id="target">Actions</button>
     <div popover="manual" role="menu" hidden><div role="menuitem" hidden>Hidden</div>
-    <div role="menuitemcheckbox" aria-checked="false" id="item">Visible</div></div></div><input id="after"></div></dialog>`, 'context-menu');
+    <div role="menuitemcheckbox" aria-checked="false" id="item">Visible</div><a role="menuitem" id="link" tabindex="-1" href="#docs">Docs</a></div></div><input id="after"></div></dialog>`, 'context-menu');
   await page.locator('dialog').evaluate(el => el.showModal());
   const target = page.locator('#target');
   const menu = page.getByRole('menu');
@@ -90,7 +90,22 @@ async function contextMenu(page) {
   await target.press('Shift+F10');
   await target.dispatchEvent('contextmenu', { button: 2 });
   assert.equal(await menu.getAttribute('aria-activedescendant'), 'item');
-  await page.keyboard.press('Escape');
+  const link = page.locator('#link');
+  assert.ok(await link.evaluate(el => !el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))));
+  await link.press('ArrowUp');
+  assert.equal(await menu.getAttribute('aria-activedescendant'), 'item');
+  await link.evaluate(el => {
+    el.dataset.clicks = '0';
+    el.addEventListener('click', event => {
+      event.preventDefault();
+      el.dataset.clicks = String(Number(el.dataset.clicks) + 1);
+    });
+  });
+  await link.press('Enter');
+  assert.equal(await link.getAttribute('data-clicks'), '1');
+  assert.equal(await expanded(target), 'false');
+  await target.press('Shift+F10');
+  await link.press('Escape');
   assert.ok(await target.evaluate(el => el === document.activeElement && el.closest('dialog').open));
   await target.press('Shift+F10');
   await page.keyboard.press('Tab');
@@ -151,6 +166,10 @@ async function resizable(page) {
   const handle = page.getByRole('separator');
   const root = page.locator('.resizable');
   const value = async () => Number(await handle.getAttribute('aria-valuenow'));
+  // Swapping either panel must leave the original handle usable.
+  await root.evaluate(el => {
+    for (const panel of [el.firstElementChild, el.lastElementChild]) panel.replaceWith(panel.cloneNode(true));
+  });
   for (const orientation of ['vertical', 'horizontal']) {
     await handle.evaluate((el, orientation) => el.setAttribute('aria-orientation', orientation), orientation);
     for (const dir of ['ltr', 'rtl']) {
@@ -163,6 +182,8 @@ async function resizable(page) {
       assert.equal(await value(), 90);
       await root.evaluate(el => el.setSize(50));
       const box = await handle.boundingBox();
+      const axis = orientation === 'horizontal' ? 'height' : 'width';
+      assert.equal(box[axis], 1);
       const x = box.x + box.width / 2, y = box.y + box.height / 2;
       await page.mouse.move(x, y);
       await page.mouse.down();
@@ -170,7 +191,7 @@ async function resizable(page) {
       await page.mouse.up();
       const result = await value();
       assert.ok(orientation === 'vertical' && dir === 'rtl' ? result < 50 : result > 50);
-      const axis = orientation === 'horizontal' ? 'height' : 'width';
+      assert.equal(Math.round(result * 10) / 10, result);
       const panels = await root.locator('section').evaluateAll((els, axis) => els.map(el => el.getBoundingClientRect()[axis]), axis);
       assert.ok(Math.abs(panels[0] / (panels[0] + panels[1]) * 100 - result) < 0.1);
     }
@@ -179,6 +200,15 @@ async function resizable(page) {
   assert.equal(await value(), 10);
   await handle.press('ArrowDown');
   assert.equal(await value(), 11);
+  await root.evaluate(el => {
+    const inner = el.firstElementChild;
+    inner.className = 'resizable';
+    inner.innerHTML = '<div>A</div><div role="separator"></div><div>B</div>';
+    basecoat.init('resizable');
+    inner.setSize(80);
+  });
+  const height = await page.locator('#files').evaluate(el => el.getBoundingClientRect().height);
+  assert.ok(Math.abs(height - 299 * 0.11) < 1);
 }
 
 async function combinedControls(page) {
