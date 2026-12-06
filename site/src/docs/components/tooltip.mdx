@@ -1,7 +1,10 @@
 # Tooltip
 
 <Preview>
-<button class="btn" data-variant="outline" data-tooltip="Add to library">Hover</button>
+<span class="tooltip">
+  <button type="button" class="btn" data-variant="outline" aria-describedby="library-hint">Add to library</button>
+  <span role="tooltip" id="library-hint">Saves a copy to your collection.</span>
+</span>
 </Preview>
 
 ## Usage
@@ -16,11 +19,12 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Tooltip component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/button.css";
 @import "basecoat-css/components/tooltip.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -30,13 +34,22 @@ Using CDN or bundler imports? See the [Installation page](/installation).
   </Step>
   <Step title="Add your tooltip HTML">
 
-Add `data-tooltip` to the trigger element. Use `data-side` and `data-align` to change the position:
+For descriptive text, wrap the trigger and tooltip in `.tooltip` and reference the tooltip with `aria-describedby`. The description appears on focus or hover and stays visible while the pointer moves over it. Load the runtime and `tooltip.js`, or the full JavaScript bundle, for Escape dismissal.
+
+```html
+<span class="tooltip">
+  <button type="button" class="btn" data-variant="outline" aria-describedby="library-hint">Add to library</button>
+  <span role="tooltip" id="library-hint">Saves a copy to your collection.</span>
+</span>
+```
+
+For a short, redundant visual hint, add `data-tooltip` to the trigger element. Use `data-side` and `data-align` to change the position:
 
 - `data-tooltip`: Tooltip text.
 - `data-side` `Optional`: `top`, `bottom`, `left`, `right`, `inline-start`, or `inline-end`. Defaults to `top`.
 - `data-align` `Optional`: `start`, `center`, or `end`. Defaults to `center`.
 
-Basecoat tooltips appear on hover and keyboard focus. They are CSS-only and text-only. This intentionally differs from shadcn/ui's composed tooltip content, which can render arbitrary markup and uses a portal.
+Attribute-based hints are CSS-only and text-only. Give icon-only controls an accessible name and keep essential instructions available independently of the hint. This intentionally differs from shadcn/ui's composed tooltip content, which can render arbitrary markup and uses a portal.
 
 ```html
 <button class="btn" data-variant="outline" data-tooltip="Tooltip text" data-side="bottom" data-align="center">Bottom</button>

@@ -16,6 +16,8 @@
     "@fontsource-variable/geist-mono": "^5.3.0",
     "basecoat-css": "file:..",
     "chart.js": "4.6.1",
+    "chrono-node": "2.10.3",
+    "flatpickr": "4.6.13",
     "htmx.org": "^2.0.11",
     "lucide-static": "^1.77.0",
     "nunjucks": "^3.2.4",

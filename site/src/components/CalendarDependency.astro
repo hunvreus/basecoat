@@ -1,0 +1,14 @@
+---
+import flatpickrUrl from 'flatpickr/dist/flatpickr.min.js?url';
+import adapter from 'basecoat-css/date-picker.min?raw';
+import arabicUrl from 'flatpickr/dist/l10n/ar.js?url';
+
+const setup = `import ${JSON.stringify(flatpickrUrl)};
+import ${JSON.stringify(arabicUrl)};
+window.basecoat?.init('calendar');
+window.basecoat?.init('date-picker');`;
+---
+{Astro.locals.markdownExamples && <template data-md-example="CalendarDependency" data-source=""></template>}
+<!-- Preview scripts configure calendars synchronously, including during an htmx swap. -->
+<script is:inline set:html={`if (!window.basecoat.calendar) { ${adapter} }`}></script>
+<script is:inline type="module" set:html={setup}></script>

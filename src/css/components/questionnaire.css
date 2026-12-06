@@ -1,0 +1,18 @@
+@layer components {
+  .questionnaire {
+    @apply grid min-w-0;
+    > fieldset { @apply min-w-0; }
+    > fieldset > label:has(> input:is([type="checkbox"], [type="radio"])) {
+      @apply flex min-h-11 cursor-pointer items-center text-start;
+    }
+    > fieldset > label > span { @apply min-w-0 flex-1 leading-snug; }
+    > fieldset > label > kbd { @apply ms-auto inline-flex shrink-0 items-center justify-center; }
+    > fieldset > label:has(small) > :is(input, kbd) { @apply mt-0.5 self-start; }
+    > fieldset > label small { display: block; font-size: inherit; }
+    > footer { @apply flex flex-wrap items-center; }
+    > footer > button { @apply min-h-11 sm:min-h-0; }
+    > footer > :is([data-skip], [data-next], [type="submit"]) { @apply ms-auto; }
+    > footer > [data-skip]:not([hidden]) ~ :is([data-next], [type="submit"]) { @apply ms-0; }
+    [hidden] { display: none; }
+  }
+}

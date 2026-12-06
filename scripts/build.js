@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { transform } from 'esbuild';
-import { bundleMenus, menuEntries } from './bundle-menus.js';
+import { bundleComponents, moduleEntries } from './bundle-components.js';
 import { generateCssEntrypoints } from './generate-css-entrypoints.js';
 
 const execPromise = promisify(exec);
@@ -138,7 +138,7 @@ async function build() {
 
       // Copy original file to destination
       const output = path.join(cssJsDistDir, jsFile);
-      if (menuEntries.includes(jsFile)) await fs.writeFile(output, bundleMenus([jsFile]));
+      if (moduleEntries.includes(jsFile)) await fs.writeFile(output, bundleComponents([jsFile]));
       else await fs.copyFile(srcFile, output);
 
       // Create minified file
@@ -148,14 +148,8 @@ async function build() {
 
   // Create combined component files
   console.log('Creating combined component files...');
-  const componentsToCombine = ['basecoat.js', 'accordion.js', 'carousel.js', 'code-block.js', 'command.js', 'combobox.js', 'drawer.js', 'dropdown-menu.js', 'hover-card.js', 'input-otp.js', 'navigation-menu.js', 'popover.js', 'range.js', 'resizable.js', 'select.js', 'sidebar.js', 'tabs.js', 'toast.js'];
-  const componentPaths = componentsToCombine.map(f => path.join(srcJsDir, f));
-
-  // Create non-minified bundle
-  let combinedContent = '';
-  for (const p of componentPaths) {
-    combinedContent += (path.basename(p) === 'dropdown-menu.js' ? bundleMenus(menuEntries) : await fs.readFile(p, 'utf-8')) + '\n';
-  }
+  const componentsToCombine = ['basecoat.js', 'accordion.js', 'carousel.js', 'code-block.js', 'command.js', 'combobox.js', 'context-menu.js', 'menubar.js', 'drawer.js', 'dropdown-menu.js', 'hover-card.js', 'input-otp.js', 'navigation-menu.js', 'popover.js', 'range.js', 'message-scroller.js', 'questionnaire.js', 'resizable.js', 'select.js', 'sidebar.js', 'tabs.js', 'toast.js', 'tooltip.js'];
+  const combinedContent = bundleComponents(componentsToCombine);
   const allJsPath = path.join(cssJsDistDir, 'all.js');
   await fs.writeFile(allJsPath, combinedContent);
   

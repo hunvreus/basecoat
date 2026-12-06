@@ -71,17 +71,14 @@
         { "type": "item", "slug": "components/bubble", "badge": "New" },
         "components/button",
         "components/button-group",
+        { "type": "item", "slug": "components/calendar", "badge": "New" },
         "components/card",
         {
           "type": "item",
           "slug": "components/carousel",
           "badge": "New"
         },
-        {
-          "type": "item",
-          "slug": "components/chart",
-          "badge": "Beta"
-        },
+        "components/chart",
         "components/checkbox",
         { "type": "item", "slug": "components/code-block", "badge": "New" },
         {
@@ -93,6 +90,7 @@
         "components/command",
         { "type": "item", "slug": "components/context-menu", "badge": "New" },
         { "type": "item", "slug": "components/data-table", "badge": "New" },
+        { "type": "item", "slug": "components/date-picker", "badge": "New" },
         "components/dialog",
         {
           "type": "item",
@@ -113,11 +111,13 @@
         { "type": "item", "slug": "components/marker", "badge": "New" },
         { "type": "item", "slug": "components/menubar", "badge": "New" },
         { "type": "item", "slug": "components/message", "badge": "New" },
+        { "type": "item", "slug": "components/message-scroller", "badge": "New" },
         "components/native-select",
         { "type": "item", "slug": "components/navigation-menu", "badge": "New" },
         "components/pagination",
         "components/popover",
         "components/progress",
+        { "type": "item", "slug": "components/questionnaire", "badge": "New" },
         "components/radio-group",
         { "type": "item", "slug": "components/resizable", "badge": "New" },
         "components/select",

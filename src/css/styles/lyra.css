@@ -1,3 +1,5 @@
+@import "./shared/calendar.css";
+
 /* Accordion */
 @layer components {
   .accordion > details {
@@ -1453,6 +1455,7 @@
 
 
   /* Tooltip */
+  .tooltip > [role='tooltip'],
   [data-tooltip]::before {
     @apply bg-foreground text-background rounded-none px-3 py-1.5 text-xs;
   }
@@ -1799,4 +1802,20 @@
   .navigation-menu > [data-popover] > section { @apply p-1 duration-300; }
   .navigation-menu > [data-popover] a { @apply focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-none p-2 text-xs transition-all outline-none focus-visible:ring-1 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4; }
 
+  /* Calendar */
+  .calendar { @apply p-2 [--cell-size:--spacing(7)] bg-background text-foreground text-sm; }
+
+  /* Questionnaire */
+  .questionnaire { @apply gap-4; }
+  .questionnaire > output { @apply font-medium tabular-nums text-muted-foreground text-xs; }
+  .questionnaire > fieldset > legend { @apply text-sm font-medium; }
+  .questionnaire > fieldset > p { @apply mb-4 text-muted-foreground text-xs/relaxed; }
+  .questionnaire > fieldset > label { @apply mt-2; }
+  .questionnaire > fieldset > label:has(> input:is([type="checkbox"], [type="radio"])) { @apply border-input hover:bg-muted/50 has-checked:bg-muted has-checked:border-foreground/30 gap-2.5 rounded-none border bg-transparent px-3 py-2.5 text-xs; }
+  .questionnaire > fieldset > label small { @apply text-muted-foreground mt-0.5 font-normal; }
+  .questionnaire > fieldset > label > kbd { @apply border-input bg-background text-muted-foreground size-4 rounded-none border font-mono text-[0.625rem] font-medium leading-none; }
+  .questionnaire > footer { @apply gap-1.5 sm:min-h-8; }
+
+  /* Message Scroller */
+  .message-scroller [role="log"] { @apply gap-6; }
 }

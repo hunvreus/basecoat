@@ -63,6 +63,9 @@ export default defineConfig({
           'components/code-block': ['CodeBlockExample'],
           'components/data-table': ['DataTableExample'],
           'components/chart': ['ChartExamples'],
+          'components/calendar': ['CalendarDependency'],
+          'components/date-picker': ['CalendarDependency', 'NaturalDateExample'],
+          'components/message-scroller': ['MessageScrollerExample'],
         },
         markdownVariables: { basecoatVersion: packageJson.version },
         llmsIntro: `> Basecoat provides shadcn/ui-style components in semantic HTML, Tailwind CSS, and vanilla JavaScript.

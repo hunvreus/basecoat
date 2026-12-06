@@ -1,0 +1,1023 @@
+# Questionnaire
+
+Guide someone through a short form, one question at a time.
+
+<ol id="toaster" class="toaster" role="list" aria-label="Notifications" data-not-typeset></ol>
+
+<Preview class="grid content-center min-h-[510px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-demo" data-shortcuts="letters">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-direction" data-required>
+    <legend>What should the agent build next?</legend>
+    <p>Choose a direction or describe another task.</p>
+    <label>
+      <input class="input" type="radio" name="direction" value="tool-calls" aria-keyshortcuts="A" />
+      <span class="font-medium">Tool call timeline<small>Show what the agent ran and what came back.</small></span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="direction" value="approvals" aria-keyshortcuts="B" />
+      <span class="font-medium">Approval checkpoints<small>Ask before sensitive or destructive actions.</small></span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="direction" value="handoffs" aria-keyshortcuts="C" />
+      <span class="font-medium">Sub-agent handoffs<small>Make delegated work and results easier to follow.</small></span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <input class="input mt-2" name="direction-text" aria-label="Describe another feature…" placeholder="Describe another feature…" />
+  </fieldset>
+  <fieldset name="step-signals" data-optional>
+    <legend>What should every progress update include?</legend>
+    <p>Select all that apply, or skip this question.</p>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="progress" aria-keyshortcuts="A" />
+      <span>Progress</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="decisions" aria-keyshortcuts="B" />
+      <span>Decisions</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="risks" aria-keyshortcuts="C" />
+      <span>Risks</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="next step" aria-keyshortcuts="D" />
+      <span>Next step</span>
+      <kbd aria-hidden="true">D</kbd>
+    </label>
+  </fieldset>
+  <fieldset name="step-timing">
+    <legend>When should work begin?</legend>
+    <p>Choose when the agent should begin the work.</p>
+    <label>
+      <input class="input" type="radio" name="timing" value="now" required aria-keyshortcuts="A" />
+      <span>Start now</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="timing" value="next-cycle" aria-keyshortcuts="B" />
+      <span>Next development cycle</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="timing" value="backlog" aria-keyshortcuts="C" />
+      <span>Add it to the backlog</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-variant="outline" data-skip>Skip</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save plan</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-demo');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent plan saved',
+      description: 'Direction: ' + ([answers.get('direction'), answers.get('direction-text')].filter(Boolean).join(', ') || 'None') + ' · ' +
+        'Progress signals: ' + (answers.getAll('signals').join(', ') || 'None') + ' · ' +
+        'Timing: ' + answers.get('timing'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+## Usage
+
+Load the Basecoat stylesheet, runtime, and `questionnaire.js`, or the full JavaScript bundle. Use a form with one fieldset per question. A named control submits through ordinary `FormData`, including answers on earlier steps. To show submitted answers as these examples do, load [Toast](/components/toast/) and add one toaster to the page.
+
+```html
+<form class="questionnaire" method="post">
+  <output aria-label="Question progress"></output>
+  <fieldset>
+    <legend>Project name</legend>
+    <input class="input" name="project" aria-label="Project name" required />
+  </fieldset>
+  <fieldset>
+    <legend>Reviewers</legend>
+    <input class="input" name="reviewer" aria-label="Reviewer email" type="email" />
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Submit</button>
+  </footer>
+</form>
+```
+
+### HTML structure
+
+Give each fieldset a legend. Moving between steps focuses an answer control inside the new group. Keep Previous, Next, optional Skip, and Submit in the form footer. A single-step form only needs Submit. Native constraints such as `required` and `type="email"` apply. For choices where any checkbox or a freeform response qualifies, add `data-required` to the fieldset. For a skippable step, use `data-optional` and leave its controls optional. Skip clears the answers in that step. Disabling a fieldset excludes it from navigation and submission. Enabling it updates progress and the navigation buttons automatically.
+
+### JavaScript API
+
+The form’s direct-child `<output>` shows the current question and total. Set `data-shortcuts="letters"` or `"numbers"` on the form to select choices with the displayed keys. Enter in a single-line input advances a valid step.
+
+Call `form.showStep(fieldset)` to open a particular step. Listen for `basecoat:step` on the form to read `event.detail.step`, its zero-based `index`, and the enabled step `count`. Set `data-current` on a fieldset to resume a server-rendered draft there.
+
+Group validation reads the current answers when you advance, call `form.checkValidity()` or `form.reportValidity()`, or submit. Scripts can update an answer and immediately call `form.requestSubmit()` without dispatching an input event.
+
+## Examples
+
+### Multiple selection
+
+<Preview class="grid content-center min-h-[370px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-multiple" data-shortcuts="letters">
+  <fieldset name="step-context" data-required>
+    <legend>What context should the agent inspect?</legend>
+    <p>Select every source that may affect the implementation.</p>
+    <label>
+      <input class="input" type="checkbox" name="context" value="source" aria-keyshortcuts="A" />
+      <span>Relevant source files</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="context" value="tests" aria-keyshortcuts="B" />
+      <span>Existing tests</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="context" value="docs" aria-keyshortcuts="C" />
+      <span>Architecture documentation</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="context" value="history" aria-keyshortcuts="D" />
+      <span>Recent commit history</span>
+      <kbd aria-hidden="true">D</kbd>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="submit" class="btn">Share context</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-multiple');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Context selected',
+      description: 'Context: ' + (answers.getAll('context').join(', ') || 'None'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Freeform answer
+
+<Preview class="grid content-center min-h-[370px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-freeform" data-shortcuts="letters">
+  <fieldset name="step-approach" data-required>
+    <legend>How should the agent approach this refactor?</legend>
+    <p>Choose a strategy or write a more specific instruction.</p>
+    <label>
+      <input class="input" type="radio" name="approach" value="incremental" aria-keyshortcuts="A" />
+      <span>Make the smallest safe change</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approach" value="module" aria-keyshortcuts="B" />
+      <span>Refactor one module at a time</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approach" value="rewrite" aria-keyshortcuts="C" />
+      <span>Replace the implementation completely</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <input class="input mt-2" name="approach-text" aria-label="Describe another approach…" placeholder="Describe another approach…" />
+  </fieldset>
+  <footer>
+    <button type="submit" class="btn">Use this approach</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-freeform');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Approach selected',
+      description: 'Approach: ' + ([answers.get('approach'), answers.get('approach-text')].filter(Boolean).join(', ') || 'None'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Explicit skip
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-skip">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-task">
+    <legend>What kind of change is this?</legend>
+    <p>Choose the category that best describes the work.</p>
+    <label>
+      <input class="input" type="radio" name="task" value="feature" required />
+      <span>New feature</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="fix" />
+      <span>Bug fix</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="refactor" />
+      <span>Refactor</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-constraints" data-optional>
+    <legend>Are there any implementation constraints?</legend>
+    <p>Answer if needed, or intentionally skip this question.</p>
+    <label>
+      <input class="input" type="radio" name="constraints" value="no-dependencies" />
+      <span>Do not add dependencies</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="constraints" value="no-migrations" />
+      <span>Do not change the database</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="constraints" value="preserve-api" />
+      <span>Preserve the public API</span>
+    </label>
+    <input class="input mt-2" name="constraints-text" aria-label="Describe another constraint…" placeholder="Describe another constraint…" />
+  </fieldset>
+  <fieldset name="step-review">
+    <legend>How should the work be reviewed?</legend>
+    <p>Choose the checks the agent should complete before handoff.</p>
+    <label>
+      <input class="input" type="radio" name="review" value="tests" required />
+      <span>Run the test suite</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="diff" />
+      <span>Review the final diff</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="both" />
+      <span>Tests and diff review</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-variant="outline" data-skip>Skip</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Submit brief</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-skip');
+  let skipped = false;
+  form.addEventListener('basecoat:step', ({ detail }) => {
+    if (detail.step.name === 'step-constraints') skipped = false;
+  });
+  form.querySelector('[data-skip]').addEventListener('click', () => { skipped = true; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent brief submitted',
+      description: 'Task: ' + answers.get('task') + ' · ' +
+        'Constraints: ' + ([answers.get('constraints'), answers.get('constraints-text')].filter(Boolean).join(', ') || (skipped ? 'Skipped' : 'None')) + ' · ' +
+        'Review: ' + answers.get('review'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Shortcuts
+
+<Preview class="grid content-center min-h-[430px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-shortcuts" data-shortcuts="letters">
+  <label class="justify-self-end"><span class="sr-only">Shortcut style</span><select class="select" onchange="this.form.dataset.shortcuts = this.value; this.form.querySelectorAll('kbd').forEach((key, i) => { key.hidden = !this.value; key.textContent = this.value === 'letters' ? String.fromCharCode(65 + i) : i + 1; const input = key.parentElement.querySelector('input'); if (this.value) input.setAttribute('aria-keyshortcuts', key.textContent); else input.removeAttribute('aria-keyshortcuts'); })"><option value="letters">Letters</option><option value="numbers">Numbers</option><option value="">No shortcuts</option></select></label>
+  <fieldset name="step-action">
+    <legend>What should the agent do next?</legend>
+    <p>Use the displayed shortcut or navigate with the keyboard.</p>
+    <label>
+      <input class="input" type="radio" name="action" value="inspect" required aria-keyshortcuts="A" />
+      <span>Inspect the implementation</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="action" value="tests" aria-keyshortcuts="B" />
+      <span>Run the relevant tests</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="action" value="patch" aria-keyshortcuts="C" />
+      <span>Prepare the patch</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="submit" class="btn">Confirm action</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-shortcuts');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Next action selected',
+      description: 'Action: ' + answers.get('action') + ' · ' +
+        'Shortcuts: ' + form.dataset.shortcuts,
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Custom validation
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire card relative" hx-boost="false" id="questionnaire-validation">
+  <div class="absolute end-4 top-4 text-xs text-muted-foreground"><output aria-label="Question progress">1 / 2</output></div>
+  <fieldset class="px-4" name="step-detail">
+    <legend class="pe-24">How much detail should the answer include?</legend>
+    <p>Choose the response depth.</p>
+    <label>
+      <input class="input" type="radio" name="detail" value="summary" required />
+      <span>Concise summary</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="detail" value="complete" />
+      <span>Complete answer</span>
+    </label>
+    <p role="alert" class="text-destructive empty:hidden"></p>
+  </fieldset>
+  <fieldset class="px-4" name="step-audience">
+    <legend class="pe-24">Who will read the answer?</legend>
+    <p>Public answers require complete context.</p>
+    <label>
+      <input class="input" type="radio" name="audience" value="team" required />
+      <span>My team</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="audience" value="public" />
+      <span>Public audience</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Validate answers</button>
+  </footer>
+</form>
+
+<script>{`
+{
+  const form = document.getElementById('questionnaire-validation');
+  const error = form.querySelector('[role="alert"]');
+  form.addEventListener('input', () => { error.textContent = ''; });
+  form.addEventListener('basecoat:step', ({ detail }) => {
+    form.querySelector('output').value = (detail.index + 1) + ' / ' + detail.count;
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (form.elements.detail.value === 'summary' && form.elements.audience.value === 'public') {
+      form.showStep(form.elements['step-detail']);
+      error.textContent = 'Public answers need enough context. Choose a complete answer.';
+      return;
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent response configured',
+      description: 'Detail: ' + answers.get('detail') + ' · ' +
+        'Audience: ' + answers.get('audience'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Controlled navigation
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-controlled">
+  <div class="flex justify-end text-sm text-muted-foreground"><output>Current checkpoint: Change scope</output></div>
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-scope">
+    <legend>What may the agent change?</legend>
+    <p>The host stores the active checkpoint while Questionnaire navigates.</p>
+    <label>
+      <input class="input" type="radio" name="scope" value="component" required />
+      <span>Only the target component</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="tests" />
+      <span>Component and related tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="feature" />
+      <span>The complete feature area</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-checks">
+    <legend>Which verification level should it use?</legend>
+    <label>
+      <input class="input" type="radio" name="checks" value="targeted" required />
+      <span>Targeted tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="checks" value="package" />
+      <span>Package tests and typecheck</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="checks" value="full" />
+      <span>Full workspace verification</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-output">
+    <legend>What should the agent return when finished?</legend>
+    <label>
+      <input class="input" type="radio" name="output" value="summary" required />
+      <span>Concise summary</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="output" value="diff" />
+      <span>Summary with changed files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="output" value="handoff" />
+      <span>Detailed implementation handoff</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save workflow</button>
+  </footer>
+</form>
+
+<script>{`
+{
+  const form = document.getElementById('questionnaire-controlled');
+  const labels = ['Change scope', 'Verification', 'Final output'];
+  form.addEventListener('basecoat:step', event => {
+    form.querySelector('div > output').value = 'Current checkpoint: ' + labels[event.detail.index];
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent workflow configured',
+      description: 'Scope: ' + answers.get('scope') + ' · ' +
+        'Verification: ' + answers.get('checks') + ' · ' +
+        'Output: ' + answers.get('output'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Resume
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-resume">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-change">
+    <legend>What kind of migration is this?</legend>
+    <p>This answer was saved during the previous session.</p>
+    <label>
+      <input class="input" type="radio" name="change" value="incremental" checked required />
+      <span>Incremental migration</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="change" value="cutover" />
+      <span>Single cutover</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-verification" data-required data-current>
+    <legend>How should the migration be verified?</legend>
+    <p>These checks were selected during the previous session.</p>
+    <label>
+      <input class="input" type="checkbox" name="verification" value="tests" checked />
+      <span>Run migration tests</span>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="verification" value="typecheck" checked />
+      <span>Run the typecheck</span>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="verification" value="manual" />
+      <span>Perform a manual smoke test</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-notes" data-optional>
+    <legend>Anything else the agent should remember?</legend>
+    <p>This note was saved with the draft.</p>
+    <input class="input mt-2" name="notes-text" aria-label="Saved migration note" placeholder="Saved migration note" value="Keep the existing public API stable." />
+  </fieldset>
+  <footer>
+    <button type="reset" class="btn" data-variant="outline">Reset changes</button>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Update draft</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-resume');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Draft updated',
+      description: 'Migration: ' + answers.get('change') + ' · ' +
+        'Verification: ' + (answers.getAll('verification').join(', ') || 'None') + ' · ' +
+        'Notes: ' + (answers.get('notes-text') || 'None'),
+    });
+  });
+  form.addEventListener('reset', () => {
+    document.getElementById('toaster').toast({ category: null, title: 'Saved answers restored' });
+  });
+}
+`}</script>
+</Preview>
+
+### Conditional items
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-conditional">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-runtime">
+    <legend>Where should the agent run?</legend>
+    <p>Cloud runs add an environment question to this flow.</p>
+    <label>
+      <input class="input" type="radio" name="runtime" value="local" checked required onchange="this.form.elements['step-environment'].disabled = this.value !== 'cloud'" />
+      <span>Local workspace</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="runtime" value="cloud" onchange="this.form.elements['step-environment'].disabled = this.value !== 'cloud'" />
+      <span>Cloud workspace</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-environment" disabled>
+    <legend>Which cloud environment should it use?</legend>
+    <label>
+      <input class="input" type="radio" name="environment" value="preview" required />
+      <span>Preview</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="environment" value="staging" />
+      <span>Staging</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="environment" value="isolated" />
+      <span>Isolated sandbox</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-approval">
+    <legend>When should the agent request approval?</legend>
+    <label>
+      <input class="input" type="radio" name="approval" value="writes" required />
+      <span>Before writing files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approval" value="commands" />
+      <span>Before running commands</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approval" value="sensitive" />
+      <span>Only for sensitive actions</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save execution plan</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-conditional');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Execution plan saved',
+      description: 'Runtime: ' + answers.get('runtime') + ' · ' +
+        'Environment: ' + (answers.get('environment') || 'Not applicable') + ' · ' +
+        'Approval: ' + answers.get('approval'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Navigation state
+
+<Preview class="grid content-center min-h-[430px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-navigation-state">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-permission">
+    <legend>What may the agent modify?</legend>
+    <p>Next is intentionally disabled until an answer is selected.</p>
+    <label>
+      <input class="input" type="radio" name="permission" value="files" required />
+      <span>Project files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="permission" value="tests" />
+      <span>Project files and tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="permission" value="config" />
+      <span>Files, tests, and configuration</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-verification">
+    <legend>What must pass before completion?</legend>
+    <label>
+      <input class="input" type="radio" name="verification" value="tests" required />
+      <span>Tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="verification" value="types" />
+      <span>Tests and types</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="verification" value="all" />
+      <span>Tests, types, and visual QA</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-variant="secondary" data-next disabled>Next</button>
+    <button type="submit" class="btn" disabled>Save permissions</button>
+  </footer>
+</form>
+
+<script>{`
+{
+  const form = document.getElementById('questionnaire-navigation-state');
+  function update() {
+    const unanswered = !form.querySelector('fieldset:not([hidden]) input:checked');
+    form.querySelector('[data-next]').disabled = unanswered;
+    form.querySelector('[type="submit"]').disabled = unanswered;
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('basecoat:step', update);
+  update();
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Permissions saved',
+      description: 'Permission: ' + answers.get('permission') + ' · ' +
+        'Verification: ' + answers.get('verification'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Custom progress
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-progress">
+  <div class="w-full">
+    <div aria-hidden="true" class="mb-2 flex gap-1.5">
+      <span class="h-1.5 flex-1 rounded-full bg-primary"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-muted"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-muted"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-muted"></span>
+    </div>
+    <output class="text-xs font-medium text-muted-foreground">Checkpoint 1 of 4</output>
+  </div>
+  <fieldset name="step-scope">
+    <legend>How large is the change?</legend>
+    <label>
+      <input class="input" type="radio" name="scope" value="small" required />
+      <span>Small patch</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="medium" />
+      <span>Feature-sized change</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="large" />
+      <span>Cross-package change</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-strategy">
+    <legend>How should commits be organized?</legend>
+    <label>
+      <input class="input" type="radio" name="strategy" value="single" required />
+      <span>Single commit</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="strategy" value="logical" />
+      <span>Logical commits</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="strategy" value="squash" />
+      <span>Squash before review</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-tests">
+    <legend>Which tests should run?</legend>
+    <label>
+      <input class="input" type="radio" name="tests" value="targeted" required />
+      <span>Targeted tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="tests" value="package" />
+      <span>Package suite</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="tests" value="workspace" />
+      <span>Full workspace</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-delivery">
+    <legend>How should the work be delivered?</legend>
+    <label>
+      <input class="input" type="radio" name="delivery" value="patch" required />
+      <span>Patch only</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="commit" />
+      <span>Committed locally</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="branch" />
+      <span>Push a review branch</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Finish plan</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-progress');
+  form.addEventListener('basecoat:step', event => {
+    const { index, count } = event.detail;
+    form.querySelector('output').value = 'Checkpoint ' + (index + 1) + ' of ' + count;
+    form.querySelectorAll('[aria-hidden="true"] > span').forEach((bar, i) => {
+      bar.classList.toggle('bg-primary', i <= index);
+      bar.classList.toggle('bg-muted', i > index);
+    });
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Pull request plan ready',
+      description: 'Scope: ' + answers.get('scope') + ' · ' +
+        'Commits: ' + answers.get('strategy') + ' · ' +
+        'Tests: ' + answers.get('tests') + ' · ' +
+        'Delivery: ' + answers.get('delivery'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Animated items
+
+<Preview class="grid content-center min-h-[470px] w-full max-w-md">
+<form class="questionnaire" hx-boost="false" id="questionnaire-animated">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-task">
+    <legend>What should the agent do?</legend>
+    <p>Choose the task for this run.</p>
+    <label>
+      <input class="input" type="radio" name="task" value="implement" required />
+      <span>Implement the requested change</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="debug" />
+      <span>Debug the current behavior</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="review" />
+      <span>Review the implementation</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-review">
+    <legend>How should the work be reviewed?</legend>
+    <p>Select the verification depth.</p>
+    <label>
+      <input class="input" type="radio" name="review" value="targeted" required />
+      <span>Targeted checks</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="complete" />
+      <span>Complete test suite</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="manual" />
+      <span>Tests and manual QA</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-delivery">
+    <legend>How should the result be delivered?</legend>
+    <p>Choose the final handoff format.</p>
+    <label>
+      <input class="input" type="radio" name="delivery" value="summary" required />
+      <span>Concise summary</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="diff" />
+      <span>Summary and changed files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="handoff" />
+      <span>Detailed review handoff</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save workflow</button>
+  </footer>
+</form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-animated');
+  form.addEventListener('basecoat:step', event => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) event.detail.step.animate([{ opacity: 0 }, { opacity: 1 }], 180);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent workflow saved',
+      description: 'Task: ' + answers.get('task') + ' · ' +
+        'Review: ' + answers.get('review') + ' · ' +
+        'Delivery: ' + answers.get('delivery'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Card
+
+<Preview class="grid content-center min-h-[510px] w-full max-w-md">
+  <form class="questionnaire card relative" hx-boost="false" id="questionnaire-card" data-shortcuts="letters">
+    <output class="absolute end-4 top-4" aria-label="Question progress"></output>
+    <fieldset class="px-4" name="step-task">
+      <legend class="pe-24">What should the agent work on?</legend>
+      <p>Choose the task that should be handled next.</p>
+      <label>
+        <input class="input" type="radio" name="task" value="fix" required aria-keyshortcuts="A" />
+        <span>Fix the failing tests</span>
+        <kbd aria-hidden="true">A</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="task" value="refactor" aria-keyshortcuts="B" />
+        <span>Refactor the data layer</span>
+        <kbd aria-hidden="true">B</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="task" value="docs" aria-keyshortcuts="C" />
+        <span>Update the integration guide</span>
+        <kbd aria-hidden="true">C</kbd>
+      </label>
+    </fieldset>
+    <fieldset class="px-4" name="step-output">
+      <legend class="pe-24">What should the final handoff include?</legend>
+      <p>Pick the level of detail needed for review.</p>
+      <label>
+        <input class="input" type="radio" name="output" value="summary" required aria-keyshortcuts="A" />
+        <span>Summary only</span>
+        <kbd aria-hidden="true">A</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="output" value="files" aria-keyshortcuts="B" />
+        <span>Summary and changed files</span>
+        <kbd aria-hidden="true">B</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="output" value="review" aria-keyshortcuts="C" />
+        <span>Full review handoff</span>
+        <kbd aria-hidden="true">C</kbd>
+      </label>
+    </fieldset>
+    <footer>
+      <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+      <button type="button" class="btn" data-next>Next</button>
+      <button type="submit" class="btn">Create task</button>
+    </footer>
+  </form>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-card');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent task created',
+      description: 'Task: ' + answers.get('task') + ' · ' +
+        'Handoff: ' + answers.get('output'),
+    });
+  });
+}
+`}</script>
+</Preview>
+
+### Dialog
+
+<Preview class="grid place-items-center min-h-[270px] w-full max-w-md">
+<button type="button" class="btn" data-variant="outline" onclick="document.getElementById('brief-dialog').showModal()">Open clarification</button>
+<dialog class="dialog" id="brief-dialog" aria-label="Clarification">
+  <div>
+    <form class="questionnaire" hx-boost="false" id="questionnaire-dialog">
+      <output aria-label="Question progress"></output>
+      <fieldset name="step-scope">
+        <legend>Which files are in scope?</legend>
+        <p>Choose how broadly the agent can update the workspace.</p>
+        <label>
+          <input class="input" type="radio" name="scope" value="component" required />
+          <span>Component only</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="scope" value="feature" />
+          <span>Complete feature directory</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="scope" value="workspace" />
+          <span>Any related workspace file</span>
+        </label>
+      </fieldset>
+      <fieldset name="step-tests">
+        <legend>How much verification is needed?</legend>
+        <p>Choose the checks the agent should run before handoff.</p>
+        <label>
+          <input class="input" type="radio" name="tests" value="targeted" required />
+          <span>Targeted tests</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="tests" value="package" />
+          <span>Package tests</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="tests" value="full" />
+          <span>Full workspace verification</span>
+        </label>
+      </fieldset>
+      <footer>
+        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+        <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+        <button type="button" class="btn" data-next>Next</button>
+        <button type="submit" class="btn">Send answer</button>
+      </footer>
+    </form>
+  </div>
+</dialog>
+<script>{`
+{
+  const form = document.getElementById('questionnaire-dialog');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    form.closest('dialog').close();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Clarification sent',
+      description: 'Scope: ' + answers.get('scope') + ' · ' +
+        'Verification: ' + answers.get('tests'),
+    });
+  });
+}
+`}</script>
+</Preview>
