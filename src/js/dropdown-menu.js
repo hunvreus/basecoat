@@ -1,4 +1,5 @@
-import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from './internal/flat-menu.js';
+import { handleItemKey, isDisabled, setActiveItem } from './internal/flat-menu.js';
+import { getItems, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js';
 
 (() => {
   const states = new WeakMap();
@@ -23,9 +24,11 @@ import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from '
       return;
     }
 
+    const previous = state.items[state.activeIndex];
+    if (state.menu) setActiveItem(state, -1);
     Object.assign(state, elements);
     state.items = getItems(state.menu);
-    if (state.activeIndex > -1 && !state.items[state.activeIndex]) setActiveItem(state, -1);
+    setActiveItem(state, state.items.indexOf(previous));
   };
 
   const closePopover = (state, focusOnTrigger = true) => {
@@ -33,15 +36,17 @@ import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from '
     state.trigger.setAttribute('aria-expanded', 'false');
     state.search = '';
     state.popover.setAttribute('aria-hidden', 'true');
+    state.pointerSelection = false;
     if (focusOnTrigger) state.trigger.focus();
     setActiveItem(state, -1);
   };
 
   const openPopover = (root, state, initialSelection) => {
     document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
-    root.refresh();
+    state.pointerSelection = false;
     state.trigger.setAttribute('aria-expanded', 'true');
     state.popover.setAttribute('aria-hidden', 'false');
+    root.refresh();
     if (!root.contains(document.activeElement)) state.trigger.focus({ preventScroll: true });
     const focusedOnOpen = document.activeElement;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -93,6 +98,8 @@ import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from '
         return;
       }
 
+      if (isExpanded && event.target !== state.trigger && !ownsMenuKey(state.menu, event.target)) return;
+
       if (isExpanded && event.key === 'Tab') {
         state.trigger.focus({ preventScroll: true });
         root.close(false);
@@ -113,25 +120,29 @@ import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from '
         return;
       }
 
-      handleItemKey(state, event, root.close);
+      root.refresh();
+      if (event.target !== state.menu && event.target !== state.trigger) {
+        setActiveItem(state, state.items.indexOf(event.target.closest('[role^="menuitem"]')));
+        state.menu.focus({ preventScroll: true });
+      }
+      if (handleItemKey(state, event, root.close)) state.pointerSelection = false;
     };
 
     const handleMenuMousemove = (event) => {
       const menuItem = event.target.closest('[role^="menuitem"]');
       if (menuItem && !isDisabled(menuItem) && state.items.includes(menuItem)) {
         const index = state.items.indexOf(menuItem);
+        state.pointerSelection = true;
         if (index !== state.activeIndex) setActiveItem(state, index);
       }
     };
 
-    const handleMenuMouseleave = () => setActiveItem(state, -1);
+    const handleMenuMouseleave = () => {
+      if (state.pointerSelection) setActiveItem(state, -1);
+      state.pointerSelection = false;
+    };
     const handleMenuClick = (event) => {
-      const menuItem = event.target.closest('[role^="menuitem"]');
-      if (!menuItem || isDisabled(menuItem)) return;
-
-      toggleItem(menuItem);
-
-      root.close();
+      if (selectMenuItem(state.menu, event)) root.close();
     };
 
     const handleDocumentClick = (event) => {
@@ -151,6 +162,7 @@ import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from '
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
     root._destroy = () => {
+      closePopover(state, false);
       state.trigger.removeEventListener('click', handleTriggerClick);
       root.removeEventListener('keydown', handleKeydown);
       state.menu.removeEventListener('mousemove', handleMenuMousemove);

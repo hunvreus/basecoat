@@ -5,6 +5,7 @@ function init(root) {
   const target = root.firstElementChild;
   const menu = target?.nextElementSibling;
   if (!menu?.matches('[role="menu"][popover="manual"]')) return;
+  const buttonTarget = target.matches('button:not([role]), [role="button"]');
   const nativePopover = typeof menu.showPopover === 'function';
   const controller = new AbortController();
   const { signal } = controller;
@@ -20,7 +21,7 @@ function init(root) {
     session = null;
     openListeners.abort();
     keyboardInvocation = false;
-    target.setAttribute('aria-expanded', 'false');
+    if (buttonTarget) target.setAttribute('aria-expanded', 'false');
     if (nativePopover && menu.matches(':popover-open')) menu.hidePopover();
     menu.hidden = true;
     if (shouldRestore && invoker?.isConnected) invoker.focus({ preventScroll: true });
@@ -30,7 +31,7 @@ function init(root) {
     close(false);
     invoker = source;
     document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
-    target.setAttribute('aria-expanded', 'true');
+    if (buttonTarget) target.setAttribute('aria-expanded', 'true');
     // Clear the previous geometry before the first style flush: `auto` to a length never
     // transitions, so a style pack's transition cannot animate the panel from its old spot.
     menu.style.left = menu.style.top = menu.style.transformOrigin = '';
@@ -123,7 +124,7 @@ function init(root) {
   }, { signal });
   menu.setAttribute('tabindex', '-1');
   menu.hidden = true;
-  target.setAttribute('aria-expanded', 'false');
+  if (buttonTarget) target.setAttribute('aria-expanded', 'false');
   root.open = () => open(target);
   root.close = () => close();
   root.refresh = () => session?.refresh();

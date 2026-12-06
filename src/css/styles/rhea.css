@@ -733,20 +733,12 @@
       @apply text-destructive;
     }
 
-    & :is([role='menuitemcheckbox'], [role='menuitemradio']) {
-      @apply py-1.5 pe-8 ps-2;
-    }
-
     & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'])[data-inset],
-    & [role='heading'][data-inset] {
+    & :is([data-group-label], [role='heading'])[data-inset] {
       @apply ps-7;
     }
 
-    & [data-indicator] {
-      @apply absolute end-2 flex items-center justify-center;
-    }
-
-    & [role='heading'] {
+    & :is([data-group-label], [role='heading']) {
       @apply text-muted-foreground px-2 py-1 text-xs;
     }
 
@@ -760,6 +752,26 @@
 
     & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:focus-visible, .active) :is([data-shortcut], kbd:last-child, .kbd:last-child) {
       @apply text-accent-foreground;
+    }
+  }
+
+  .menubar :where([role='menu']) {
+    & :is([role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply ps-7 pe-1.5;
+    }
+
+    & [data-indicator] {
+      @apply absolute start-1.5 flex size-4 items-center justify-center;
+    }
+  }
+
+  :is(.dropdown-menu, .context-menu > :where([role='menu'])) {
+    & :is([role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply py-1.5 pe-8 ps-2;
+    }
+
+    & [data-indicator] {
+      @apply absolute end-2 flex items-center justify-center;
     }
   }
 
@@ -1830,8 +1842,11 @@
   .navigation-menu > ul > li > button[aria-expanded='true']:is(:hover, :focus),
   .navigation-menu > [data-popover] a[aria-current='page']:is(:hover, :focus) { @apply bg-muted; }
   .navigation-menu > [data-popover] a[aria-current='page'] { @apply bg-muted/50; }
-  .navigation-menu > [data-popover] > section { @apply p-1.5 duration-300; }
+  .navigation-menu > [data-popover] > [id] { @apply p-1.5 duration-300; }
   .navigation-menu > [data-popover] a { @apply focus-visible:ring-ring/30 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4 font-medium; }
+  .navigation-menu > [data-popover] a:has(> p) { @apply gap-y-1 font-medium leading-none; }
+  .navigation-menu > [data-popover] a > p { @apply line-clamp-2 font-normal leading-normal text-muted-foreground; }
+
 
   /* Calendar */
   .calendar { @apply p-3 [--cell-radius:var(--radius-2xl)] [--cell-size:--spacing(8)] bg-background text-foreground text-sm; }

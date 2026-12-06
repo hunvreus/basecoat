@@ -1,14 +1,21 @@
+@property --resizable-size {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 50;
+}
+
 @layer components {
   .resizable {
-    @apply grid h-full w-full;
-    --_resizable-tracks: minmax(0, 1fr) 1px minmax(0, 1fr);
+    @apply grid h-full w-full overflow-clip;
+    --_resizable-value: var(--resizable-size);
+    --_resizable-tracks: calc((100% - 1px) * clamp(0, var(--_resizable-value), 100) / 100) 1px minmax(0, 1fr);
     grid-template-columns: var(--_resizable-tracks);
     grid-template-rows: minmax(0, 1fr);
   }
 
   .resizable > :first-child,
   .resizable > :last-child {
-    @apply min-h-0 min-w-0 overflow-hidden;
+    @apply min-h-0 min-w-0 overflow-clip;
   }
 
   .resizable > [role='separator'] {

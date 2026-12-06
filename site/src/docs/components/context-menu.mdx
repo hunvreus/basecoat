@@ -4,7 +4,7 @@ Opens a menu at the pointer or beside a keyboard-focused target.
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-trigger" tabindex="0" aria-haspopup="menu" aria-controls="context-demo" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-trigger" tabindex="0" aria-controls="context-demo" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div role="menu" id="context-demo" aria-labelledby="context-trigger" popover="manual" hidden class="w-48">
     <div role="group" aria-label="Navigation">
       <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
@@ -18,7 +18,7 @@ Opens a menu at the pointer or beside a keyboard-focused target.
     </div>
     <hr role="separator" />
     <div role="group" aria-labelledby="context-people">
-      <div role="heading" id="context-people">People</div>
+      <div data-group-label aria-hidden="true" id="context-people">People</div>
       <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Pedro Duarte</span></div>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Colm Tuite</span></div>
     </div>
@@ -32,7 +32,7 @@ Load the runtime and `context-menu.js`, or the full JavaScript bundle. For selec
 
 ```html
 <div class="context-menu">
-  <div id="context-target" tabindex="0" aria-haspopup="menu" aria-controls="context-menu" aria-expanded="false">Right click here</div>
+  <div id="context-target" tabindex="0" aria-controls="context-menu">Right click here</div>
   <div role="menu" id="context-menu" aria-labelledby="context-target" popover="manual" hidden>
     <div role="menuitem">Back</div>
     <div role="menuitem" aria-disabled="true">Forward</div>
@@ -65,18 +65,18 @@ See [Installation](/installation) for full bundles, CDN, and package imports.
   <dd>
     Wrapper containing a target followed by its menu.
     <dl>
-      <dt><code>&lt;div tabindex="0" aria-haspopup="menu" aria-controls="&#123; MENU_ID &#125;" aria-expanded="false"&gt;</code></dt>
-      <dd>Focusable right-click target. Its <code>aria-controls</code> identifies the menu.</dd>
+      <dt><code>&lt;div tabindex="0" aria-controls="&#123; MENU_ID &#125;"&gt;</code></dt>
+      <dd>Focusable right-click target. Its <code>aria-controls</code> references the following menu.</dd>
       <dt><code>&lt;div id="&#123; MENU_ID &#125;" role="menu" popover="manual" hidden&gt;</code></dt>
       <dd>
         Menu panel, named by the target with <code>aria-labelledby</code>.
         <dl>
           <dt><code>&lt;div role="group"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
           <dd>Groups related items. Radio items in separate groups are independent.</dd>
-          <dt><code>&lt;div role="heading"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+          <dt><code>&lt;div data-group-label aria-hidden="true"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
           <dd>Labels a group.</dd>
           <dt><code>&lt;div role="menuitem"&gt;</code></dt>
-          <dd>Action item. Use <code>aria-disabled="true"</code> to disable it.</dd>
+          <dd>Action item. Use <code>aria-disabled="true"</code> to disable it, <code>data-inset</code> to indent it, or <code>data-variant="destructive"</code> for destructive actions. Links use <code>&lt;a role="menuitem" tabindex="-1"&gt;</code>.</dd>
           <dt><code>&lt;div role="menuitemcheckbox" aria-checked="true"&gt;</code></dt>
           <dd>Checkbox item. Add a child with <code>data-indicator</code> for its checkmark.</dd>
           <dt><code>&lt;div role="menuitemradio" aria-checked="true"&gt;</code></dt>
@@ -109,7 +109,7 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-basic-target" tabindex="0" aria-haspopup="menu" aria-controls="context-basic-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-basic-target" tabindex="0" aria-controls="context-basic-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div id="context-basic-panel" role="menu" aria-labelledby="context-basic-target" popover="manual" hidden>
     <div role="group">
       <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
@@ -124,8 +124,8 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-shortcuts2-target" tabindex="0" aria-haspopup="menu" aria-controls="context-shortcuts2-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
-  <div id="context-shortcuts2-panel" role="menu" aria-labelledby="context-shortcuts2-target" popover="manual" hidden>
+  <div id="context-shortcuts-target" tabindex="0" aria-controls="context-shortcuts-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-shortcuts-panel" role="menu" aria-labelledby="context-shortcuts-target" popover="manual" hidden>
     <div role="group">
       <div role="menuitem"><span>Back</span><kbd>⌘[</kbd></div>
       <div role="menuitem" aria-disabled="true"><span>Forward</span><kbd>⌘]</kbd></div>
@@ -144,17 +144,17 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-groups-target" tabindex="0" aria-haspopup="menu" aria-controls="context-groups-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-groups-target" tabindex="0" aria-controls="context-groups-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div id="context-groups-panel" role="menu" aria-labelledby="context-groups-target" popover="manual" hidden>
-    <div role="group">
-      <div role="heading">File</div>
+    <div role="group" aria-labelledby="context-groups-file">
+      <div data-group-label aria-hidden="true" id="context-groups-file">File</div>
       <div role="menuitem"><span>New File</span><kbd>⌘N</kbd></div>
       <div role="menuitem"><span>Open File</span><kbd>⌘O</kbd></div>
       <div role="menuitem"><span>Save</span><kbd>⌘S</kbd></div>
     </div>
     <hr role="separator" />
-    <div role="group">
-      <div role="heading">Edit</div>
+    <div role="group" aria-labelledby="context-groups-edit">
+      <div data-group-label aria-hidden="true" id="context-groups-edit">Edit</div>
       <div role="menuitem"><span>Undo</span><kbd>⌘Z</kbd></div>
       <div role="menuitem"><span>Redo</span><kbd>⇧⌘Z</kbd></div>
     </div>
@@ -176,7 +176,7 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-icons-target" tabindex="0" aria-haspopup="menu" aria-controls="context-icons-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-icons-target" tabindex="0" aria-controls="context-icons-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div id="context-icons-panel" role="menu" aria-labelledby="context-icons-target" popover="manual" hidden>
     <div role="group">
       <div role="menuitem"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><span>Copy</span></div>
@@ -195,7 +195,7 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-checks-target" tabindex="0" aria-haspopup="menu" aria-controls="context-checks-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-checks-target" tabindex="0" aria-controls="context-checks-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div id="context-checks-panel" role="menu" aria-labelledby="context-checks-target" popover="manual" hidden>
     <div role="group">
       <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show Bookmarks Bar</span></div>
@@ -210,16 +210,16 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-radios-target" tabindex="0" aria-haspopup="menu" aria-controls="context-radios-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-radios-target" tabindex="0" aria-controls="context-radios-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div id="context-radios-panel" role="menu" aria-labelledby="context-radios-target" popover="manual" hidden>
-    <div role="group" aria-label="People">
-      <div role="heading">People</div>
+    <div role="group" aria-labelledby="context-radios-people">
+      <div data-group-label aria-hidden="true" id="context-radios-people">People</div>
       <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Pedro Duarte</span></div>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Colm Tuite</span></div>
     </div>
     <hr role="separator" />
-    <div role="group" aria-label="Theme">
-      <div role="heading">Theme</div>
+    <div role="group" aria-labelledby="context-radios-theme">
+      <div data-group-label aria-hidden="true" id="context-radios-theme">Theme</div>
       <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Light</span></div>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Dark</span></div>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>System</span></div>
@@ -232,7 +232,7 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs">
-  <div id="context-destructive-target" tabindex="0" aria-haspopup="menu" aria-controls="context-destructive-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
+  <div id="context-destructive-target" tabindex="0" aria-controls="context-destructive-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">Right click here</div>
   <div id="context-destructive-panel" role="menu" aria-labelledby="context-destructive-target" popover="manual" hidden>
     <div role="group">
       <div role="menuitem">Edit</div>
@@ -250,7 +250,7 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
 
 <Preview class="w-full max-w-xs">
 <div class="context-menu w-full max-w-xs" dir="rtl">
-  <div id="context-rtl-target" tabindex="0" aria-haspopup="menu" aria-controls="context-rtl-panel" aria-expanded="false" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">انقر بزر الماوس الأيمن هنا</div>
+  <div id="context-rtl-target" tabindex="0" aria-controls="context-rtl-panel" class="flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm">انقر بزر الماوس الأيمن هنا</div>
   <div id="context-rtl-panel" role="menu" aria-labelledby="context-rtl-target" popover="manual" hidden>
     <div role="group">
       <div role="menuitem"><span>رجوع</span><kbd>⌘[</kbd></div>
@@ -265,13 +265,3 @@ Native popover support lets the panel escape ancestor clipping. Older browsers p
   </div>
 </div>
 </Preview>
-
-### Actions from a template
-
-In Jinja or Nunjucks, render ordinary links inside the menu. Enable HTML autoescaping and pass application-controlled URLs.
-
-```html
-{% for action in actions %}
-<a role="menuitem" tabindex="-1" href="{{ action.url }}">{{ action.label }}</a>
-{% endfor %}
-```

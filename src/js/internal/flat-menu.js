@@ -1,9 +1,7 @@
+import { ensureId } from './ensure-id.js';
+
 export const isDisabled = (item) =>
-  item.hasAttribute('disabled') || item.getAttribute('aria-disabled') === 'true';
-
-let nextItemId = 0;
-
-export const getItems = (menu) => Array.from(menu.querySelectorAll('[role^="menuitem"]')).filter(item => !isDisabled(item));
+  item.matches(':disabled, [disabled], [aria-disabled="true"]');
 
 export const setActiveItem = (state, index) => {
   if (state.activeIndex > -1 && state.items[state.activeIndex]) {
@@ -13,12 +11,7 @@ export const setActiveItem = (state, index) => {
   if (state.activeIndex > -1 && state.items[state.activeIndex]) {
     const activeItem = state.items[state.activeIndex];
     activeItem.classList.add('active');
-    if (!activeItem.id) {
-      let id;
-      do { id = `basecoat-menu-item-${++nextItemId}`; }
-      while (document.getElementById(id));
-      activeItem.id = id;
-    }
+    ensureId(activeItem, 'basecoat-menu-item');
     state.menu.setAttribute('aria-activedescendant', activeItem.id);
   } else {
     state.menu.removeAttribute('aria-activedescendant');
@@ -51,7 +44,7 @@ export function handleItemKey(state, event, afterActivate) {
       const item = state.items[index];
       if ((item.getAttribute('aria-label') || item.textContent.trim()).toLocaleLowerCase().startsWith(query)) {
         revealItem(state, index);
-        break;
+        return true;
       }
     }
     return;
@@ -81,15 +74,17 @@ export function handleItemKey(state, event, afterActivate) {
   }
 
   if (nextIndex !== state.activeIndex) revealItem(state, nextIndex);
+  return true;
 }
 
 export function toggleItem(menuItem) {
   if (menuItem.getAttribute('role') === 'menuitemcheckbox') {
     menuItem.setAttribute('aria-checked', menuItem.getAttribute('aria-checked') !== 'true');
   } else if (menuItem.getAttribute('role') === 'menuitemradio') {
-    const group = menuItem.closest('[role="group"], [role="menu"]');
+    const groupSelector = '[role="group"], [role="menu"]';
+    const group = menuItem.closest(groupSelector);
     group?.querySelectorAll('[role="menuitemradio"]').forEach((item) => {
-      if (!isDisabled(item)) item.setAttribute('aria-checked', item === menuItem ? 'true' : 'false');
+      if (item.closest(groupSelector) === group) item.setAttribute('aria-checked', item === menuItem ? 'true' : 'false');
     });
   }
 }

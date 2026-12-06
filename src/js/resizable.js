@@ -12,20 +12,47 @@
       const value = Number(raw);
       return Number.isFinite(value) ? value : fallback;
     };
-    let min = readPercent('aria-valuemin', 10);
-    let max = readPercent('aria-valuemax', 90);
-    if (min <= 0 || max >= 100 || min >= max) {
-      min = 10;
-      max = 90;
+    let min = readPercent('aria-valuemin', 0);
+    let max = readPercent('aria-valuemax', 100);
+    if (min < 0 || max > 100 || min >= max) {
+      min = 0;
+      max = 100;
     }
     let value;
     let drag;
+    const inertPanels = new Set();
+
+    function updatePanels() {
+      const current = root.children.length === 3 && root.children[1] === handle
+        ? [root.firstElementChild, root.lastElementChild] : [];
+      for (const panel of inertPanels) {
+        if (!current.includes(panel)) {
+          panel.inert = false;
+          inertPanels.delete(panel);
+        }
+      }
+      current.forEach((panel, index) => {
+        const closed = index === 0 ? value === 0 : value === 100;
+        if (closed && !panel.inert) {
+          panel.inert = true;
+          inertPanels.add(panel);
+        } else if (!closed && inertPanels.has(panel)) {
+          panel.inert = false;
+          inertPanels.delete(panel);
+        }
+      });
+    }
+    const observer = new MutationObserver(records => {
+      if (records.some(record => record.type === 'childList' ? record.target === root : record.target.parentElement === root)) updatePanels();
+    });
+    observer.observe(root, { childList: true, attributes: true, attributeFilter: ['inert'], subtree: true });
 
     function setSize(percent) {
       if (!Number.isFinite(percent)) return;
       value = Math.min(max, Math.max(min, Math.round(percent * 10) / 10));
-      root.style.setProperty('--_resizable-tracks', `minmax(0, ${value}fr) 1px minmax(0, ${100 - value}fr)`);
+      root.style.setProperty('--_resizable-value', value);
       handle.setAttribute('aria-valuenow', String(value));
+      updatePanels();
     }
     const stacked = () => handle.getAttribute('aria-orientation') === 'horizontal';
     const inlineSign = () => getComputedStyle(root).direction === 'rtl' ? -1 : 1;
@@ -69,10 +96,10 @@
       switch (event.key) {
         case 'Home': next = min; break;
         case 'End': next = max; break;
-        case 'ArrowLeft': if (stacked()) return; next = value - inlineSign(); break;
-        case 'ArrowRight': if (stacked()) return; next = value + inlineSign(); break;
-        case 'ArrowUp': if (!stacked()) return; next = value - 1; break;
-        case 'ArrowDown': if (!stacked()) return; next = value + 1; break;
+        case 'ArrowLeft': if (stacked()) return; next = value - 5 * inlineSign(); break;
+        case 'ArrowRight': if (stacked()) return; next = value + 5 * inlineSign(); break;
+        case 'ArrowUp': if (!stacked()) return; next = value - 5; break;
+        case 'ArrowDown': if (!stacked()) return; next = value + 5; break;
         default: return;
       }
       event.preventDefault();
@@ -82,12 +109,15 @@
     if (!handle.hasAttribute('aria-orientation')) handle.setAttribute('aria-orientation', 'vertical');
     handle.setAttribute('aria-valuemin', String(min));
     handle.setAttribute('aria-valuemax', String(max));
-    setSize(readPercent('aria-valuenow', 50));
+    const startingSize = getComputedStyle(root).getPropertyValue('--resizable-size');
+    setSize(readPercent('aria-valuenow', Number(startingSize.trim() || 50)));
     root.setSize = setSize;
     root._destroy = () => {
       stopDrag();
       controller.abort();
-      root.style.removeProperty('--_resizable-tracks');
+      observer.disconnect();
+      root.style.removeProperty('--_resizable-value');
+      for (const panel of inertPanels) panel.inert = false;
       delete root.setSize;
     };
     root.dataset.resizableInitialized = 'true';

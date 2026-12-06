@@ -1,8 +1,24 @@
-import { getItems, handleItemKey, isDisabled, setActiveItem, toggleItem } from './flat-menu.js';
+import { handleItemKey, isDisabled, setActiveItem, toggleItem } from './flat-menu.js';
 
 export function available(element) {
   return !isDisabled(element) && !element.closest('[hidden], [inert], [aria-hidden="true"]')
     && element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
+}
+
+export function getItems(menu) {
+  return Array.from(menu.querySelectorAll('[role^="menuitem"]'))
+    .filter(item => item.closest('[role="menu"]') === menu && available(item));
+}
+
+export function selectMenuItem(menu, event) {
+  const item = event.target.closest('[role^="menuitem"]');
+  if (!item || item.closest('[role="menu"]') !== menu) return false;
+  if (!available(item)) {
+    event.preventDefault();
+    return false;
+  }
+  toggleItem(item);
+  return true;
 }
 
 export function ownsMenuKey(menu, target) {
@@ -18,11 +34,12 @@ export function activatePanel(menu, onSelect, initialSelection) {
   const controller = new AbortController();
   const { signal } = controller;
   const state = { menu, popover: menu, items: [], activeIndex: -1 };
+  let pointerSelection = false;
 
   function refresh() {
     const previous = state.items[state.activeIndex];
     setActiveItem(state, -1);
-    state.items = getItems(menu).filter(el => el.closest('[role="menu"]') === menu && available(el));
+    state.items = getItems(menu);
     setActiveItem(state, state.items.indexOf(previous));
   }
   refresh();
@@ -36,23 +53,21 @@ export function activatePanel(menu, onSelect, initialSelection) {
       setActiveItem(state, state.items.indexOf(event.target.closest('[role^="menuitem"]')));
       menu.focus({ preventScroll: true });
     }
-    handleItemKey(state, event);
+    if (handleItemKey(state, event)) pointerSelection = false;
   }, { signal });
   menu.addEventListener('pointermove', event => {
     if (event.pointerType === 'touch') return;
     const index = state.items.indexOf(event.target.closest('[role^="menuitem"]'));
+    if (index === -1 && !pointerSelection) return;
+    pointerSelection = index !== -1;
     if (index !== state.activeIndex) setActiveItem(state, index);
   }, { signal });
-  menu.addEventListener('pointerleave', () => setActiveItem(state, -1), { signal });
+  menu.addEventListener('pointerleave', () => {
+    if (pointerSelection) setActiveItem(state, -1);
+    pointerSelection = false;
+  }, { signal });
   menu.addEventListener('click', event => {
-    const item = event.target.closest('[role^="menuitem"]');
-    if (!item || item.closest('[role="menu"]') !== menu) return;
-    if (!available(item)) {
-      event.preventDefault();
-      return;
-    }
-    toggleItem(item);
-    onSelect();
+    if (selectMenuItem(menu, event)) onSelect();
   }, { signal });
   menu.focus({ preventScroll: true });
   return {

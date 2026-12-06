@@ -4,12 +4,12 @@ Two panels separated by a handle you can drag or adjust with the keyboard.
 
 <Preview class="w-full max-w-sm">
 <div class="resizable max-w-sm rounded-lg border" style="height: 200px">
-  <section id="demo-one" aria-label="One"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">One</span></div></section>
-  <div role="separator" tabindex="0" aria-label="One" aria-controls="demo-one" aria-valuenow="50"></div>
-  <div class="resizable">
-    <section id="demo-two" aria-label="Two"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Two</span></div></section>
-    <div role="separator" tabindex="0" aria-label="Two" aria-controls="demo-two" aria-orientation="horizontal" aria-valuenow="25"></div>
-    <section aria-label="Three"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Three</span></div></section>
+  <div id="demo-one"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">One</span></div></div>
+  <div role="separator" aria-label="One" aria-controls="demo-one"></div>
+  <div class="resizable" style="--resizable-size: 25">
+    <div id="demo-two"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Two</span></div></div>
+    <div role="separator" aria-label="Two" aria-controls="demo-two" aria-orientation="horizontal"></div>
+    <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Three</span></div></div>
   </div>
 </div>
 </Preview>
@@ -19,10 +19,10 @@ Two panels separated by a handle you can drag or adjust with the keyboard.
 Load the runtime and `resizable.js`, or the full JavaScript bundle. For selective CSS imports, include Resizable and your style pack. Set a height for stacked panels.
 
 ```html
-<div class="resizable" id="workspace" style="height: 10rem">
-  <section id="files" aria-labelledby="files-label"><h3 id="files-label">Files</h3></section>
-  <div role="separator" tabindex="0" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical" aria-valuemin="20" aria-valuemax="80" aria-valuenow="40"></div>
-  <section aria-label="Preview">Preview</section>
+<div class="resizable" id="workspace" style="height: 10rem; --resizable-size: 40">
+  <div id="files"><h3 id="files-label">Files</h3></div>
+  <div role="separator" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical"></div>
+  <div>Preview</div>
 </div>
 ```
 
@@ -49,21 +49,25 @@ See [Installation](/installation) for full bundles, CDN, and package imports.
   <dd>
     Group with three direct children in order.
     <dl>
-      <dt><code>&lt;section id="&#123; PANEL_ID &#125;"&gt;</code></dt>
-      <dd>Primary panel. Give it an accessible name. Place padding on an inner element so the panel can shrink.</dd>
-      <dt><code>&lt;div role="separator" tabindex="0" aria-controls="&#123; PANEL_ID &#125;"&gt;</code></dt>
-      <dd>Focusable handle named for the primary panel. Set <code>aria-orientation</code> and percentage values using <code>aria-valuenow</code>, <code>aria-valuemin</code>, and <code>aria-valuemax</code>.</dd>
-      <dt><code>&lt;section&gt;</code></dt>
-      <dd>Secondary panel. Give it an accessible name. Either panel may contain another resizable group.</dd>
+      <dt><code>&lt;div id="&#123; PANEL_ID &#125;"&gt;</code></dt>
+      <dd>Primary panel. Place padding on an inner element so the panel can shrink.</dd>
+      <dt><code>&lt;div role="separator" aria-controls="&#123; PANEL_ID &#125;"&gt;</code></dt>
+      <dd>Handle named for the primary panel. JavaScript makes it focusable and updates <code>aria-valuenow</code> as the size changes.</dd>
+      <dt><code>&lt;div&gt;</code> or <code>&lt;div class="resizable"&gt;</code></dt>
+      <dd>Secondary panel. Either panel may contain another resizable group.</dd>
     </dl>
   </dd>
 </dl>
 
-Put the primary panel first, then a focusable `role="separator"`, then the secondary panel. Give the separator the primary panel’s name and set `aria-controls` to that panel’s ID. A vertical separator divides side-by-side panels. A horizontal separator stacks them.
+Put the primary panel first, then a `role="separator"`, then the secondary panel. Name the separator for the primary panel and set `aria-controls` to that panel’s ID. A vertical separator divides side-by-side panels. A horizontal separator stacks them.
 
-Set `aria-valuenow` to the primary panel’s starting percentage. The defaults are 50% with bounds of 10% and 90%. Use limits strictly between 0 and 100, with the minimum below the maximum. Values are clamped. Before JavaScript initializes, the panels are equal in size.
+Set `--resizable-size` on the group to the primary panel’s starting percentage as a number from 0 to 100. It defaults to 50 and applies before JavaScript loads. Each nested group has its own starting size. An explicit `aria-valuenow` on the separator takes precedence when JavaScript initializes.
 
-The handle accepts mouse, touch, and pen. Arrow keys move it one percentage point in the pressed direction, including RTL. Home and End reach the configured limits. The buttons in the example below provide an alternative to dragging.
+To limit resizing, set `aria-valuemin` and `aria-valuemax` on the separator and choose a starting size within those bounds. The default limits of 0 and 100 allow either panel to close completely.
+
+The handle accepts mouse, touch, and pen. Arrow keys move it five percentage points in the pressed direction, including RTL. Home and End reach the configured limits.
+
+Panels clip overflow by default. Add `overflow-auto` when a panel should scroll. A fully closed panel is inert until reopened. Each group supports two panels.
 
 ### JavaScript API
 
@@ -71,71 +75,29 @@ The handle accepts mouse, touch, and pen. Arrow keys move it one percentage poin
 | --- | --- | --- |
 | `group.setSize(percent)` | Method | Sets the primary panel's percentage, clamps it to the configured bounds, and updates `aria-valuenow`. |
 
-Panels clip overflow by default. Add `overflow-auto` when a panel should scroll. Each group supports two panels.
-
 ## Examples
-
-### Resize without dragging
-
-Buttons provide an alternative to dragging.
-
-<Preview class="w-full max-w-sm">
-<div class="w-full">
-  <div class="resizable rounded-lg border" id="resize-buttons" style="height: 200px">
-    <section id="resize-buttons-sidebar" aria-label="Sidebar"><div class="flex h-full items-center justify-center p-6">Sidebar</div></section>
-    <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="resize-buttons-sidebar" aria-valuenow="40"></div>
-    <section aria-label="Content"><div class="flex h-full items-center justify-center p-6">Content</div></section>
-  </div>
-  <div class="button-group" role="group" aria-label="Sidebar size">
-    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('resize-buttons'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) - 10)">Narrower</button>
-    <button type="button" class="btn" data-variant="outline" onclick="const g = document.getElementById('resize-buttons'); g.setSize(Number(g.children[1].getAttribute('aria-valuenow')) + 10)">Wider</button>
-  </div>
-</div>
-</Preview>
 
 ### Vertical
 
+Set `aria-orientation="horizontal"` to stack the panels. This example uses `after:hidden` to hide the grip while keeping the separator draggable.
+
 <Preview class="w-full max-w-sm">
-<div class="resizable rounded-lg border" style="height: 200px">
-  <section id="vertical-header" aria-label="Header"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Header</span></div></section>
-  <div role="separator" tabindex="0" aria-label="Header" aria-controls="vertical-header" aria-orientation="horizontal" aria-valuenow="25"></div>
-  <section aria-label="Content"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></section>
+<div class="resizable rounded-lg border" style="height: 200px; --resizable-size: 25">
+  <div id="vertical-header"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Header</span></div></div>
+  <div role="separator" aria-label="Header" aria-controls="vertical-header" class="after:hidden" aria-orientation="horizontal"></div>
+  <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></div>
 </div>
 </Preview>
 
 ### Handle
 
-The handle is visible on every separator.
+Basecoat shows the grip by default. Upstream makes it opt-in.
 
 <Preview class="w-full max-w-sm">
-<div class="resizable rounded-lg border" style="height: 200px">
-  <section id="handle-sidebar" aria-label="Sidebar"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Sidebar</span></div></section>
-  <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="handle-sidebar" aria-valuenow="25"></div>
-  <section aria-label="Content"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></section>
-</div>
-</Preview>
-
-### Template markup
-
-In Jinja or Nunjucks, supply the separator’s initial percentage from your template context.
-
-```html
-<div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor" aria-orientation="horizontal" aria-valuenow="{{ editor_percent }}"></div>
-```
-
-### Nested panels
-
-Nest a group inside either panel to build a layout with more than two regions. Each group manages its own split.
-
-<Preview class="w-full max-w-sm">
-<div class="resizable rounded-lg border" style="height: 200px">
-  <section id="nested-sidebar" aria-label="Sidebar">Sidebar</section>
-  <div role="separator" tabindex="0" aria-label="Sidebar" aria-controls="nested-sidebar" aria-valuenow="30"></div>
-  <div class="resizable">
-    <section id="editor-nested" aria-label="Editor">Editor</section>
-    <div role="separator" tabindex="0" aria-label="Editor" aria-controls="editor-nested" aria-orientation="horizontal" aria-valuenow="70"></div>
-    <section aria-label="Console">Console</section>
-  </div>
+<div class="resizable rounded-lg border" style="height: 200px; --resizable-size: 25">
+  <div id="handle-sidebar"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Sidebar</span></div></div>
+  <div role="separator" aria-label="Sidebar" aria-controls="handle-sidebar"></div>
+  <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></div>
 </div>
 </Preview>
 
@@ -145,12 +107,12 @@ Set `dir="rtl"` on the group or an ancestor. The primary panel starts on the rig
 
 <Preview class="w-full max-w-sm">
 <div class="resizable rounded-lg border" dir="rtl" style="height: 200px">
-  <section id="rtl-one" aria-label="واحد"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">واحد</span></div></section>
-  <div role="separator" tabindex="0" aria-label="واحد" aria-controls="rtl-one" aria-valuenow="50"></div>
-  <div class="resizable">
-    <section id="rtl-two" aria-label="اثنان"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">اثنان</span></div></section>
-    <div role="separator" tabindex="0" aria-label="اثنان" aria-controls="rtl-two" aria-orientation="horizontal" aria-valuenow="25"></div>
-    <section aria-label="ثلاثة"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">ثلاثة</span></div></section>
+  <div id="rtl-one"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">واحد</span></div></div>
+  <div role="separator" aria-label="واحد" aria-controls="rtl-one"></div>
+  <div class="resizable" style="--resizable-size: 25">
+    <div id="rtl-two"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">اثنان</span></div></div>
+    <div role="separator" aria-label="اثنان" aria-controls="rtl-two" aria-orientation="horizontal"></div>
+    <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">ثلاثة</span></div></div>
   </div>
 </div>
 </Preview>
