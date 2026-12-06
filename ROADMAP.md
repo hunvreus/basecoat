@@ -16,5 +16,5 @@
 
 ## Later
 
-- [ ] Add Calendar component (https://flatpickr.js.org/)
+- [x] Add Calendar and Date Picker with Flatpickr
 - [ ] Finish Chart component (https://www.chartjs.org/)

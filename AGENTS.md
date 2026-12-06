@@ -1,100 +1,88 @@
 # Agent Rules
 
 ## Communication
-- Keep answers concise, technical, and to the point.
-- Do not use filler or glazing openers.
-- Keep explanations MECE: separate facts, decisions, risks, and open questions.
-- If scope is partial, state exactly what was not included.
-- Challenge incorrect assumptions with evidence from code, docs, or upstream sources.
+- Be concise and technical. No filler or flattering openers.
+- Separate facts, decisions, risks, and open questions.
+- State exactly what a partial change or review did not cover.
+- Challenge incorrect assumptions with evidence from code, docs, or upstream.
 
 ## Project Intent
-- Basecoat is a Tailwind CSS, vanilla HTML, CSS, and JavaScript implementation of shadcn/ui's visual language for non-React stacks.
-- Basecoat maps upstream shadcn/ui concepts onto simpler semantic markup; it is not a React, Radix, Base UI, `cn-*`, or `data-slot` DOM port.
-- Prefer the browser platform: native elements, semantic HTML, CSS state selectors, and small vanilla JS only when needed.
+- Basecoat brings shadcn/ui's visual language to non-React stacks with Tailwind CSS, semantic HTML, and small vanilla JavaScript.
+- Map upstream concepts, not their implementation. Basecoat is not a React, Radix, Base UI, `cn-*`, or `data-slot` port; do not reproduce mechanisms such as portals or shared viewports when native HTML expresses the concept.
+- Prefer the platform: native elements, CSS state selectors, and JavaScript only for behavior HTML and CSS cannot provide.
 
 ## Source Boundaries
-- Do not hand-edit build outputs:
-  - `dist/**`
-  - `templates/**`
-  - `site/dist/**`
-  - `site/public/assets/js/**`
-  - `site/public/fragments/**`
-- Generated source entrypoints such as `src/css/basecoat-vega.css` are committed, but must be regenerated through `scripts/generate-css-entrypoints.js` or build scripts, not manually maintained.
+- Never hand-edit build outputs: `dist/**`, `templates/**`, `site/dist/**`, `site/public/assets/js/**`, `site/public/fragments/**`.
+- Regenerate committed entrypoints such as `src/css/basecoat-vega.css` with `scripts/generate-css-entrypoints.js` or the build.
 
-## Public API and Markup
-- Keep public component APIs small: usually one root class, semantic child elements, documented ARIA/data attributes only when needed, and minimal JS for behavior.
-- Avoid required child classes when meaningful markup can identify children: `input`, `textarea`, `select`, `button`, `a`, `label`, `fieldset`, `legend`, `header`, `section`, `footer`, `svg`, `kbd`, `hr`.
-- Add new child classes, wrappers, `data-*` attributes, macro arguments, or public selectors only as intentional API.
-- Do not add roles for styling; ARIA must describe behavior or accessibility state.
-- Prefer intentional divergence over awkward imitation when upstream markup does not map cleanly to Basecoat.
+## Markup and Public API
+- Use the simplest semantic markup that fits the content. Use `div` for layout when no semantic element fits.
+- Keep DOM order equal to reading and focus order.
+- Keep APIs small: one root class, semantic children, and ARIA or `data-*` attributes only for behavior or state.
+- Identify children by element rather than class where possible: `input`, `textarea`, `select`, `button`, `a`, `label`, `fieldset`, `legend`, `header`, `section`, `footer`, `p`, `svg`, `kbd`, `hr`.
+- Treat every new class, wrapper, `data-*` attribute, macro argument, or public selector as intentional API.
+- Never add roles for styling.
+- Compose existing components and layout utilities in examples. Add a component only when it owns reusable structure or behavior.
+- Keep application decisions in examples. Load specialized libraries, such as calendar and chart engines, only on pages that use them.
+- Prefer intentional divergence over awkward imitation when upstream markup does not map cleanly.
+
+## Templates
+- Add a macro when it removes repeated item markup or wires elements together through IDs and ARIA.
+- Implement every macro in both Jinja and Nunjucks, reuse shared helpers such as the menu item renderer, and emit the same HTML as the component preview.
+- Document macros only on the [Templates page](site/src/docs/templates.mdx). Component pages teach the HTML.
 
 ## Accessibility
-- Start with the native element that matches the control.
-- Use `<fieldset>` and `<legend>` for grouped form controls when appropriate.
-- Use native `<dialog>` where possible.
-- Keep composite-widget keyboard behavior predictable: skip disabled items, respect orientation, and handle Escape/Enter/Space according to role.
-- Disabled custom items must be skipped by pointer and keyboard interactions.
-- Use logical CSS utilities/properties for RTL; flip only icons whose meaning is directional.
+- Start with the native element for the interaction, and give every control an accessible name.
+- Preserve native form behavior for named controls: submission, validation, and reset.
+- Use `<fieldset>`/`<legend>` for grouped controls and native `<dialog>` for dialogs.
+- Composite widgets: skip disabled items for pointer and keyboard, respect orientation, and handle Escape, Enter, and Space according to role.
+- Use logical properties for RTL; flip only icons with directional meaning.
 
 ## CSS
-- Component CSS in `src/css/components/*.css` owns structure, layout primitives, accessibility selectors, and behavior hooks.
-- Style-pack CSS in `src/css/styles/*.css` owns visual choices: color, radius, shadow/ring, typography, spacing, variants, and state visuals.
-- Each style bundle must stand alone. Do not load Vega/default and then undo it in another style.
-- Avoid defensive resets that only compensate for another style pack.
-- Prefer Tailwind logical utilities (`ps`, `pe`, `ms`, `me`, `start`, `end`, `rounded-s`, `rounded-e`) over physical left/right utilities.
-- Prefer `border` for lines and separators.
-- Avoid `!important`; if unavoidable, keep the selector narrow and document why.
+- Component CSS (`src/css/components/*.css`) owns structure, layout, accessibility selectors, and behavior hooks.
+- Style packs (`src/css/styles/*.css`) own visuals: color, radius, shadow and ring, typography, spacing, variants, and state.
+- Each style pack stands alone. Never build one by loading Vega and overriding it.
+- The prebuilt CSS must include every style a component needs. Consumers must not depend on utilities copied from demos or templates.
+- Prefer logical utilities (`ps`, `pe`, `ms`, `me`, `start`, `end`, `rounded-s`, `rounded-e`) and `border` for lines.
+- Avoid `!important`. If unavoidable, keep the selector narrow and explain why.
 
 ## JavaScript
-- JavaScript is behavior only; do not use JS to paper over CSS architecture issues.
-- Register JS components with `window.basecoat.register()` and make initialization idempotent with `data-*-initialized` flags.
-- Component init functions must return before attaching listeners or mutating DOM when the root already has its initialized flag.
-- Keep generated DOM minimal and aligned with documented HTML.
-- Prefer native browser APIs and events.
-- Keep scroll management scoped to component containers. Do not use `scrollIntoView()` when it can scroll the page unexpectedly.
-- Emit custom events only for meaningful integration points.
+- JavaScript is behavior only; never use it to work around CSS architecture.
+- Register with `window.basecoat.register()`. Return early on the `data-*-initialized` flag before binding listeners or changing markup.
+- Add a refresh hook when a component must update its state or bindings after a partial DOM update. On teardown, release listeners, observers, timers, and frames.
+- Generate minimal DOM that matches the documented HTML.
+- Prefer native APIs and events. Emit custom events only at real integration points.
+- Scope scrolling to component containers; avoid `scrollIntoView()` when it can scroll the page.
 
-## Upstream Migration
-- Always check the upstream shadcn/ui repo before changing a migrated component: `https://github.com/shadcn-ui/ui`.
-- Use a local copy of the upstream repo for migration work.
-- Review these upstream repo paths:
+## Upstream
+- Check upstream shadcn/ui (`https://github.com/shadcn-ui/ui`) in a local copy before changing a migrated component:
   - components: `apps/v4/registry/bases/base/ui/`
-  - docs: `apps/v4/content/docs/components/`
-  - examples: `apps/v4/registry/bases/base/examples/`
+  - docs: `apps/v4/content/docs/components/base/`, `apps/v4/content/docs/ai-elements/base/`
+  - examples: `apps/v4/examples/base/`, `apps/v4/registry/bases/base/examples/`
   - styles: `apps/v4/registry/styles/style-{vega,nova,maia,lyra,mira,luma,sera,rhea}.css`
-- Review Basecoat files in the same pass:
-  - component CSS: `src/css/components/<component>.css`
-  - style packs: `src/css/styles/{vega,nova,maia,lyra,mira,luma,sera,rhea}.css`
-  - JS: `src/js/<component>.js` when behavior changes
-  - templates: `src/templates/nunjucks/*.njk` and `src/templates/jinja/*.html.jinja` when markup changes
-  - docs: `site/src/docs/components/<component>.mdx`
-- Map upstream concepts, not implementation details. Do not port `cn-*` selectors directly.
-- Classify differences as `drift fixed`, `intentional`, or `deferred`.
+- Review the Basecoat side in the same pass: component CSS, all eight style packs, JS, both template engines, and the docs page.
+- Match the upstream example's appearance, defaults, and behavior after interaction using Basecoat markup.
+- Keep example-specific layout in examples. Style and document the markup Basecoat supports.
+- Classify each difference as `drift fixed`, `intentional`, or `deferred`.
 
 ## Docs
-- Docs are Basecoat API docs, not React docs.
-- Update docs when supported markup, variants, states, JS behavior, templates, or macros change.
-- Prefer concrete HTML examples over abstract composition trees.
-- Do not include React-only APIs such as `asChild`.
-- Do not add "Composition" sections unless they describe stable Basecoat markup.
-- Do not add API Reference sections for native/CSS-only components unless there is a real Basecoat API.
-- Structure component docs as: title and preview, `## Usage`, optional `### HTML structure` for stable markup requirements, optional `### JavaScript API` for components with Basecoat JS methods/events/options, then `## Examples`.
-- Keep `Usage` focused on the minimal working snippet and important Basecoat/upstream differences; put variants, states, RTL, and richer patterns under `Examples`.
-- Call out material limitations and behavioral differences; omit minor upstream options that do not affect core use.
-- Keep snippets minimal and aligned with current behavior.
-- In HTML snippets, keep text-only elements on one line, such as `<p>Text</p>`; use multiline formatting when the element contains child elements or when line length would hurt readability.
-- In HTML examples, keep icons as single-line `<svg ...>...</svg>` elements, keep simple text-only or inline-formatting elements on one line, and avoid blank separator lines between adjacent markup parts.
-- Document intentional differences from upstream near the relevant example.
+- Document Basecoat's HTML and JavaScript APIs. Omit React-only APIs such as `asChild`.
+- Structure component pages as: title and preview, `## Usage`, optional `### HTML structure`, optional `### JavaScript API`, then `## Examples`. Sidebar may omit the preview because it is a page-wide layout.
+- Keep Usage to the minimal working snippet and key differences from upstream. Put variants, states, RTL, and richer patterns under Examples.
+- Prefer concrete HTML over abstract composition trees. Add "Composition" or API reference sections only for stable Basecoat markup or real Basecoat APIs.
+- Document limitations and intentional upstream differences beside the affected example. Omit upstream options that do not affect core use.
+- Copyable code must match the preview, including setup and event handlers. Keep docs-only typography and layout outside the component.
+- In HTML snippets, put each icon `<svg>` and each text-only or inline element on one line. Use multiple lines for block children, and do not add blank lines between adjacent markup.
 
 ## Validation
-- Run `npm run build` after source/package changes.
-- Run `npm run docs:build` after docs or docs asset changes.
-- Manually verify changed components in docs across light/dark mode, style packs, variants, RTL when supported, and relevant interaction states.
+- Use the Node version in `.node-version`.
+- Run `npm run build` after source or package changes and `npm run docs:build` after docs changes. `npm run check` and `npm run check:site` include those builds.
+- For interaction changes, run `npm run check:browser` on fresh builds, and exercise every affected docs example through its visible result, including focus and submitted values.
+- Check realistic content at narrow widths, all style packs, light and dark modes, supported variants, and RTL. If a defect appears only in a preview, check its container and docs styles.
 
 ## Change Management
 - Ask before removing intentional functionality or public API.
-- Preserve backward compatibility when the repo already depends on it, especially package exports and default `basecoat.css` behavior.
-- Keep generated outputs and docs consistent with source changes.
-- Remove stale comments/docs during refactors.
-- Keep commits focused and imperative.
-- Keep release-visible changes in `CHANGELOG.md` under `## [Unreleased]`; put backlog or incomplete work in `TODO.md` or the migration tracker.
+- Preserve backward compatibility the repo depends on, especially package exports and default `basecoat.css` behavior.
+- Keep docs, templates, and generated outputs in sync with source; remove stale comments and docs during refactors.
+- Keep commits focused, with imperative messages.
+- Record release-visible changes in `CHANGELOG.md` under `## [Unreleased]`; put backlog or incomplete work in `TODO.md`.
