@@ -55,7 +55,7 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 
 ### HTML structure
 
-- `nav.breadcrumb` is the root landmark and should include `aria-label="Breadcrumb"`.
+- `nav.breadcrumb` is the root landmark and needs an accessible name such as `aria-label="Breadcrumb"`.
 - `ol` contains the breadcrumb items in hierarchy order.
 - `li > a` represents navigable ancestors.
 - `li[aria-hidden="true"]` represents a visual separator.
@@ -67,7 +67,7 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 ### Basic
 
 <Preview>
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label="Basic breadcrumb">
   <ol>
     <li><a href="#">Home</a></li>
     <li aria-hidden="true"><svg data-rtl-flip class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></li>
@@ -81,7 +81,7 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 ### Custom separator
 
 <Preview>
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label="Breadcrumb with custom separator">
   <ol>
     <li><a href="#">Home</a></li>
     <li aria-hidden="true"><svg class="lucide lucide-dot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.1" cy="12.1" r="1" /></svg></li>
@@ -95,7 +95,7 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 ### Dropdown
 
 <Preview>
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label="Breadcrumb with dropdown">
   <ol>
     <li><a href="#">Home</a></li>
     <li aria-hidden="true"><svg data-rtl-flip class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></li>
@@ -126,7 +126,7 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 ### Collapsed
 
 <Preview>
-<nav class="breadcrumb" aria-label="Breadcrumb">
+<nav class="breadcrumb" aria-label="Collapsed breadcrumb">
   <ol>
     <li><a href="#">Home</a></li>
     <li aria-hidden="true"><svg data-rtl-flip class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></li>
@@ -142,7 +142,7 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 ### RTL
 
 <Preview>
-<nav class="breadcrumb" aria-label="Breadcrumb" dir="rtl">
+<nav class="breadcrumb" lang="ar" aria-label="مسار التنقل" dir="rtl">
   <ol>
     <li><a href="#">الرئيسية</a></li>
     <li aria-hidden="true"><svg data-rtl-flip class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></li>

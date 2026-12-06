@@ -21,7 +21,7 @@ const styleUrls = {
 };
 ---
 
-<nav class="hidden items-center gap-2 sm:flex">
+<div class="hidden items-center gap-2 sm:flex">
   <select id="style-variant-select" class="select h-8 w-28 text-sm leading-none" aria-label="Style pack">
     <option value="vega" selected={defaultStyle === "vega"}>Vega</option>
     <option value="nova" selected={defaultStyle === "nova"}>Nova</option>
@@ -32,7 +32,7 @@ const styleUrls = {
     <option value="sera">Sera</option>
     <option value="rhea">Rhea</option>
   </select>
-</nav>
+</div>
 
 <script is:inline define:vars={{ styleUrls, defaultStyle }}>
   (() => {

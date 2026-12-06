@@ -199,7 +199,6 @@ const sidebarSections = [
           </select>
           <button
             type="button"
-            aria-label="Toggle dark mode"
             data-tooltip="Toggle dark mode"
             data-side="bottom"
             data-align="end"
@@ -208,6 +207,8 @@ const sidebarSections = [
             data-size="icon"
             data-variant="ghost"
           >
+  <span class="sr-only dark:hidden">Switch to dark mode</span>
+  <span class="sr-only hidden dark:inline">Switch to light mode</span>
             <span class="hidden dark:block"><Fragment set:html={Sun} /></span>
             <span class="block dark:hidden"><Fragment set:html={Moon} /></span>
           </button>
@@ -279,7 +280,7 @@ const sidebarSections = [
                           <div id="landing-quick-actions-popover" data-popover data-side="top" data-align="end" aria-hidden="true" class="w-40">
                             <div role="menu" id="landing-quick-actions-menu" aria-labelledby="landing-quick-actions-trigger">
                               <div role="group" aria-labelledby="landing-quick-actions-heading">
-                                <div role="heading" id="landing-quick-actions-heading">Quick Actions</div>
+                                <div data-group-label aria-hidden="true" id="landing-quick-actions-heading">Quick Actions</div>
                                 <div role="menuitem">Mute Conversation</div>
                                 <div role="menuitem">Mark as Read</div>
                                 <div role="menuitem">Block User</div>

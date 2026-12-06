@@ -9,8 +9,9 @@ Use Chart.js with Basecoat defaults for themed colors, tooltips, and legends.
 </Callout>
 
 <Preview class="w-full">
-  <canvas id="chart-example-overview" aria-label="Visitors by device"></canvas>
+  <canvas id="chart-example-overview" aria-label="Visitors by device" role="img"></canvas>
 </Preview>
+<details id="chart-example-overview-data"><summary>View chart data</summary></details>
 
 ## Usage
 
@@ -23,7 +24,7 @@ Serve the compiled Basecoat stylesheet from your assets directory, or use the [C
 <link rel="stylesheet" href="/assets/css/basecoat.cdn.min.css" />
 ```
 
-For a custom Tailwind build, import `basecoat-css/base.css`, `basecoat-css/components/chart.css`, and your style pack.
+For a custom Tailwind build, import `basecoat-css/base/base.css`, `basecoat-css/components/chart.css`, and your style pack.
 
   </Step>
   <Step title="Load Chart.js and the Basecoat Chart script">
@@ -40,11 +41,13 @@ Add the browser build of Chart.js, then load Basecoat’s runtime and Chart scri
   <Step title="Add the chart canvas">
 
 ```html
-<canvas id="visitors-chart" aria-label="Monthly visitors"></canvas>
+<canvas id="visitors-chart" role="img" aria-label="Monthly visitors"></canvas>
 ```
 
   </Step>
   <Step title="Draw the chart">
+
+Give the canvas an accessible name and provide a text summary or data table for readers who cannot use the plot.
 
 Pass the canvas selector, data, and series to Basecoat after the scripts have loaded.
 
@@ -78,7 +81,7 @@ Pass the canvas selector, data, and series to Basecoat after the scripts have lo
 
 Charts default to `aspect-video`. Use a height, `min-h-*`, or `aspect-*` utility on a parent element when you need a different measuring box.
 
-## Legend
+### Legend
 
 Set `legend: true` to generate a Basecoat-styled legend after the canvas.
 
@@ -94,7 +97,7 @@ window.basecoat.chart("#visitors-chart", {
 })
 ```
 
-## Series
+### Series
 
 `series` maps object keys from each data row to labels, colors, and optional Chart.js dataset settings.
 
@@ -124,7 +127,7 @@ window.basecoat.chart("#revenue-chart", {
 })
 ```
 
-## Escape Hatches
+### Escape Hatches
 
 Pass raw Chart.js options and plugins through `options` and `plugins`.
 
@@ -174,47 +177,7 @@ window.basecoat.chart("#custom-chart", {
 
 `basecoat.chart()` returns the Chart.js instance for single targets and an array of instances for multi-target selectors.
 
-## Examples
-
-### Bar chart - multiple
-
-<Preview class="w-full">
-  <canvas id="chart-example-visitors" aria-label="Monthly visitors by device"></canvas>
-</Preview>
-
-### Line chart - linear
-
-<Preview class="w-full">
-  <canvas id="chart-example-line" aria-label="Revenue line chart"></canvas>
-</Preview>
-
-### Line chart - step
-
-<Preview class="w-full">
-  <canvas id="chart-example-step" aria-label="Support queue step chart"></canvas>
-</Preview>
-
-### Bar chart - stacked
-
-<Preview class="w-full">
-  <canvas id="chart-example-stacked" aria-label="Stacked pipeline bar chart"></canvas>
-</Preview>
-
-### Pie chart - donut
-
-<Preview class="w-full">
-  <canvas id="chart-example-donut" aria-label="Traffic source donut chart"></canvas>
-</Preview>
-
-### Radar chart
-
-<Preview class="w-full">
-  <canvas id="chart-example-radar" aria-label="Channel performance radar chart"></canvas>
-</Preview>
-
-<ChartExamples />
-
-## API
+### JavaScript API
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -228,7 +191,7 @@ window.basecoat.chart("#custom-chart", {
 | `plugins` | `[]` | Raw Chart.js plugins. |
 | `chartData` | `undefined` | Complete Chart.js data object. Overrides the data mapper. |
 
-### Series options
+#### Series options
 
 | Option | Description |
 | --- | --- |
@@ -236,3 +199,49 @@ window.basecoat.chart("#custom-chart", {
 | `color` | Base color for the series stroke, fill, legend marker, and tooltip marker. |
 | `surface` | Derives a fill from `color`. Use `true` for a translucent fill, `"gradient"` for an upstream-style vertical fade, or `{ from, to }` for custom opacity stops. |
 | `dataset` | Raw Chart.js dataset options. |
+
+## Examples
+
+### Bar chart - multiple
+
+<Preview class="w-full">
+  <canvas id="chart-example-visitors" aria-label="Monthly visitors by device" role="img"></canvas>
+</Preview>
+<details id="chart-example-visitors-data"><summary>View chart data</summary></details>
+
+### Line chart - linear
+
+<Preview class="w-full">
+  <canvas id="chart-example-line" aria-label="Revenue line chart" role="img"></canvas>
+</Preview>
+<details id="chart-example-line-data"><summary>View chart data</summary></details>
+
+### Line chart - step
+
+<Preview class="w-full">
+  <canvas id="chart-example-step" aria-label="Support queue step chart" role="img"></canvas>
+</Preview>
+<details id="chart-example-step-data"><summary>View chart data</summary></details>
+
+### Bar chart - stacked
+
+<Preview class="w-full">
+  <canvas id="chart-example-stacked" aria-label="Stacked pipeline bar chart" role="img"></canvas>
+</Preview>
+<details id="chart-example-stacked-data"><summary>View chart data</summary></details>
+
+### Pie chart - donut
+
+<Preview class="w-full">
+  <canvas id="chart-example-donut" aria-label="Traffic source donut chart" role="img"></canvas>
+</Preview>
+<details id="chart-example-donut-data"><summary>View chart data</summary></details>
+
+### Radar chart
+
+<Preview class="w-full">
+  <canvas id="chart-example-radar" aria-label="Channel performance radar chart" role="img"></canvas>
+</Preview>
+<details id="chart-example-radar-data"><summary>View chart data</summary></details>
+
+<ChartExamples />

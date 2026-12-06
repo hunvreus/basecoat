@@ -18,13 +18,13 @@
     <label for="toggle-checkbox">Enable notifications</label>
   </div>
   <label>
-    <div role="group" class="field" data-orientation="horizontal">
-      <input type="checkbox" id="toggle-checkbox-2" name="toggle-checkbox-2" class="input" />
-      <section>
-        <h3>Enable notifications</h3>
-        <p>You can enable or disable notifications at any time.</p>
-      </section>
-    </div>
+    <span class="field" data-orientation="horizontal">
+      <input aria-labelledby="toggle-checkbox-2-label" aria-describedby="toggle-checkbox-2-description" type="checkbox" id="toggle-checkbox-2" name="toggle-checkbox-2" class="input" />
+      <span>
+        <strong id="toggle-checkbox-2-label">Enable notifications</strong>
+        <span id="toggle-checkbox-2-description">You can enable or disable notifications at any time.</span>
+      </span>
+    </span>
   </label>
 </div>
 </Preview>
@@ -41,11 +41,13 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Checkbox component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/label.css";
+@import "basecoat-css/components/field.css";
 @import "basecoat-css/components/checkbox.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -129,7 +131,7 @@ Use multiple fields to create a checkbox list.
 <fieldset class="fieldset">
   <legend data-variant="label">Show these items on the desktop:</legend>
   <p>Select the items you want to show on the desktop.</p>
-  <div role="group" aria-label="Desktop items" data-slot="checkbox-group">
+  <div role="group" aria-label="Desktop items">
     <div role="group" class="field" data-orientation="horizontal">
       <input class="input" type="checkbox" id="finder-pref-9k2-hard-disks-ljj-checkbox" name="finder-pref-9k2-hard-disks-ljj-checkbox" checked />
       <label for="finder-pref-9k2-hard-disks-ljj-checkbox" class="font-normal">Hard disks</label>
@@ -193,7 +195,7 @@ Use multiple fields to create a checkbox list.
 </div>
 </Preview>
 
-## RTL
+### RTL
 
 Add `dir="rtl"` to the field group or an ancestor.
 
@@ -215,13 +217,13 @@ Add `dir="rtl"` to the field group or an ancestor.
     <label for="toggle-checkbox-rtl">تفعيل الإشعارات</label>
   </div>
   <label>
-    <div role="group" class="field" data-orientation="horizontal">
-      <input type="checkbox" id="toggle-checkbox-2-rtl" name="toggle-checkbox-2" class="input" />
-      <section>
-        <h3>تفعيل الإشعارات</h3>
-        <p>يمكنك تفعيل أو إلغاء تفعيل الإشعارات في أي وقت.</p>
-      </section>
-    </div>
+    <span class="field" data-orientation="horizontal">
+      <input aria-labelledby="toggle-checkbox-2-rtl-label" aria-describedby="toggle-checkbox-2-rtl-description" type="checkbox" id="toggle-checkbox-2-rtl" name="toggle-checkbox-2" class="input" />
+      <span>
+        <strong id="toggle-checkbox-2-rtl-label">تفعيل الإشعارات</strong>
+        <span id="toggle-checkbox-2-rtl-description">يمكنك تفعيل أو إلغاء تفعيل الإشعارات في أي وقت.</span>
+      </span>
+    </span>
   </label>
 </div>
 </Preview>

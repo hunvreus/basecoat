@@ -34,7 +34,7 @@ const rows = payments.map(([key, status, email, amount]) => `        <tr data-pa
               <div data-popover data-side="inline-start" data-align="end" aria-hidden="true" class="w-44">
                 <div role="menu" id="${id}-${key}-menu" aria-label="${t('Payment actions', 'إجراءات الدفع')}">
                   <div role="group" aria-label="${t('Actions', 'الإجراءات')}">
-                    <div role="heading" aria-level="3">${t('Actions', 'الإجراءات')}</div>
+                    <div data-group-label aria-hidden="true">${t('Actions', 'الإجراءات')}</div>
                     <button type="button" role="menuitem" data-copy-payment>${t('Copy payment ID', 'نسخ معرف الدفع')}</button>
                   </div>
                   <hr />

@@ -5,7 +5,7 @@ A modal panel for viewing or editing information alongside the current page.
 <Preview>
 <button type="button" onclick="document.getElementById('sheet-profile').showModal()" class="btn" data-variant="outline">Open</button>
 <dialog id="sheet-profile" class="sheet" data-side="right" aria-labelledby="sheet-profile-title" aria-describedby="sheet-profile-description">
-  <article>
+  <div>
     <header>
       <h2 id="sheet-profile-title">Edit profile</h2>
       <p id="sheet-profile-description">Make changes to your profile here. Click save when you're done.</p>
@@ -29,7 +29,7 @@ A modal panel for viewing or editing information alongside the current page.
     <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
-  </article>
+  </div>
 </dialog>
 </Preview>
 
@@ -50,6 +50,9 @@ For individual imports, include the base CSS, the components you use, and one st
 ```css
 @import 'tailwindcss';
 @import 'basecoat-css/base/base.css';
+@import 'basecoat-css/components/scrollbar.css';
+@import 'basecoat-css/components/label.css';
+@import 'basecoat-css/components/input.css';
 @import 'basecoat-css/components/button.css';
 @import 'basecoat-css/components/sheet.css';
 @import 'basecoat-css/styles/vega.css';
@@ -83,7 +86,7 @@ Use `class="sheet"` on a native `<dialog>`. Sheet has its own component CSS and 
 ```html
 <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-example').showModal()">Project details</button>
 <dialog id="sheet-example" class="sheet" data-side="right" aria-labelledby="sheet-example-title">
-  <article>
+  <div>
     <header>
       <h2 id="sheet-example-title">Project details</h2>
       <p>Review the information for this project.</p>
@@ -91,7 +94,7 @@ Use `class="sheet"` on a native `<dialog>`. Sheet has its own component CSS and 
     <footer>
       <button type="button" class="btn" onclick="this.closest('dialog').close()">Done</button>
     </footer>
-  </article>
+  </div>
 </dialog>
 ```
 
@@ -105,7 +108,7 @@ Use `class="sheet"` on a native `<dialog>`. Sheet has its own component CSS and 
   <dd>
     Native dialog. Associate its heading with <code>aria-labelledby</code>; use <code>data-side</code> to choose an edge.
     <dl>
-      <dt><code>&lt;article&gt;</code></dt>
+      <dt><code>&lt;div&gt;</code></dt>
       <dd>
         Direct-child content surface. Another suitable container may be used.
         <dl>
@@ -131,7 +134,7 @@ Set `data-side` to `top`, `right`, `bottom`, or `left`. Make a scrolling body ke
 <div class="flex flex-wrap gap-2">
   <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-side-top').showModal()">Top</button>
   <dialog id="sheet-side-top" class="sheet" data-side="top" aria-labelledby="sheet-side-top-title">
-    <article class="max-h-[50vh]">
+    <div class="max-h-[50vh]">
       <header>
         <h2 id="sheet-side-top-title">Edit profile</h2>
         <p>Make changes to your profile here. Click save when you're done.</p>
@@ -155,11 +158,11 @@ Set `data-side` to `top`, `right`, `bottom`, or `left`. Make a scrolling body ke
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
       </button>
-    </article>
+    </div>
   </dialog>
   <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-side-right').showModal()">Right</button>
   <dialog id="sheet-side-right" class="sheet" data-side="right" aria-labelledby="sheet-side-right-title">
-    <article>
+    <div>
       <header>
         <h2 id="sheet-side-right-title">Edit profile</h2>
         <p>Make changes to your profile here. Click save when you're done.</p>
@@ -183,11 +186,11 @@ Set `data-side` to `top`, `right`, `bottom`, or `left`. Make a scrolling body ke
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
       </button>
-    </article>
+    </div>
   </dialog>
   <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-side-bottom').showModal()">Bottom</button>
   <dialog id="sheet-side-bottom" class="sheet" data-side="bottom" aria-labelledby="sheet-side-bottom-title">
-    <article class="max-h-[50vh]">
+    <div class="max-h-[50vh]">
       <header>
         <h2 id="sheet-side-bottom-title">Edit profile</h2>
         <p>Make changes to your profile here. Click save when you're done.</p>
@@ -211,11 +214,11 @@ Set `data-side` to `top`, `right`, `bottom`, or `left`. Make a scrolling body ke
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
       </button>
-    </article>
+    </div>
   </dialog>
   <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-side-left').showModal()">Left</button>
   <dialog id="sheet-side-left" class="sheet" data-side="left" aria-labelledby="sheet-side-left-title">
-    <article>
+    <div>
       <header>
         <h2 id="sheet-side-left-title">Edit profile</h2>
         <p>Make changes to your profile here. Click save when you're done.</p>
@@ -239,7 +242,7 @@ Set `data-side` to `top`, `right`, `bottom`, or `left`. Make a scrolling body ke
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
       </button>
-    </article>
+    </div>
   </dialog>
 </div>
 </Preview>
@@ -251,12 +254,12 @@ Omit the close button to dismiss through the backdrop or Escape. Backdrop dismis
 <Preview>
 <button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-no-close').showModal()">Open Sheet</button>
 <dialog id="sheet-no-close" class="sheet" data-side="right" aria-labelledby="sheet-no-close-title" aria-describedby="sheet-no-close-description">
-  <article>
+  <div>
     <header>
       <h2 id="sheet-no-close-title">No Close Button</h2>
       <p id="sheet-no-close-description">This sheet doesn't have a close button in the top-right corner. Click outside to close.</p>
     </header>
-  </article>
+  </div>
 </dialog>
 </Preview>
 
@@ -267,7 +270,7 @@ Set `dir="rtl"` on the dialog or an ancestor. Text and logical spacing follow th
 <Preview>
 <button type="button" onclick="document.getElementById('sheet-rtl-profile').showModal()" class="btn" data-variant="outline">فتح</button>
 <dialog id="sheet-rtl-profile" class="sheet" data-side="left" dir="rtl" lang="ar" aria-labelledby="sheet-rtl-profile-title" aria-describedby="sheet-rtl-profile-description">
-  <article>
+  <div>
     <header>
       <h2 id="sheet-rtl-profile-title">تعديل الملف الشخصي</h2>
       <p id="sheet-rtl-profile-description">قم بإجراء تغييرات على ملفك الشخصي هنا. انقر حفظ عند الانتهاء.</p>
@@ -291,6 +294,6 @@ Set `dir="rtl"` on the dialog or an ancestor. Text and logical spacing follow th
     <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="إغلاق" onclick="this.closest('dialog').close()">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
     </button>
-  </article>
+  </div>
 </dialog>
 </Preview>

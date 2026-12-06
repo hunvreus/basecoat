@@ -45,6 +45,24 @@ const initChart = (id, config) => {
   const canvas = document.getElementById(id);
   if (!canvas || canvas.chart) return;
   window.basecoat.chart(canvas, { ...config, Chart });
+  const details = document.getElementById(id + "-data");
+  if (!details || details.querySelector("table")) return;
+  const table = document.createElement("table");
+  table.createCaption().textContent = canvas.getAttribute("aria-label");
+  const heading = table.createTHead().insertRow();
+  const columns = Object.keys(config.series);
+  for (const label of [config.labelKey, ...columns.map(key => config.series[key].label)]) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = label;
+    heading.append(th);
+  }
+  const body = table.createTBody();
+  for (const data of config.data) {
+    const row = body.insertRow();
+    for (const key of [config.labelKey, ...columns]) row.insertCell().textContent = data[key];
+  }
+  details.append(table);
 };
 
 const initChartExamples = () => {

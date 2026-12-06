@@ -12,11 +12,11 @@ But maybe you're not using React. Maybe your app is built with plain HTML. Or Fl
 
 **That's where Basecoat comes in.** It gives you modern, accessible components with the simplicity of plain HTML and Tailwind. Basecoat is:
 
-- **Lightweight**: no runtime JS, just CSS and a tiny bit of vanilla JavaScript for the more interactive components.
+- **Lightweight**: CSS and a small vanilla JavaScript runtime for interactive components.
 - **Easy to use**: add classes like `btn` or `input` and you're done.
 - **Framework-agnostic**: works with any backend or frontend stack.
 - **Accessible**: components follow accessibility best practices.
-- **Dark mode ready**: respects your Tailwind config.
+- **Dark mode ready**: uses a `dark` class on the `html` element.
 - **Extendable**: tweak styles with Tailwind or CSS variables.
 - **Themable**: fully compatible with shadcn/ui themes.
 - **Readable**: no class soup, just clean markup.
@@ -26,7 +26,7 @@ But maybe you're not using React. Maybe your app is built with plain HTML. Or Fl
 
 Add a single CSS file to your Tailwind setup. Use components by dropping in simple classes like `btn`, `field`, or `card`.
 
-Some components (like modals or dropdowns) use a tiny bit of vanilla JavaScript. You can skip it if you don't need interactivity.
+Some components, such as dropdowns and drawers, use vanilla JavaScript. Dialogs use the browser’s native `<dialog>` element. You can skip it if you don't need interactivity.
 
 Optional Nunjucks and Jinja templates ship with the package for server-rendered apps.
 
