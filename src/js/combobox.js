@@ -1,3 +1,6 @@
+import { onFormReset } from './internal/form-reset.js';
+import { ensureId } from './internal/ensure-id.js';
+
 (() => {
   const states = new WeakMap();
 
@@ -117,7 +120,7 @@
     if (state.activeIndex > -1) {
       const activeOption = state.options[state.activeIndex];
       activeOption.classList.add('active');
-      if (!activeOption.id) activeOption.id = `${state.listbox.id || state.root.id || 'combobox'}-option-${state.activeIndex}`;
+      ensureId(activeOption, 'basecoat-combobox-option');
       state.input.setAttribute('aria-activedescendant', activeOption.id);
     } else {
       state.input.removeAttribute('aria-activedescendant');
@@ -440,6 +443,16 @@
       return;
     }
 
+    const initialSelection = getSelection(state);
+    const initialInput = state.input.value;
+    const removeReset = onFormReset(state.hiddenInput, () => {
+      setSelected(root, initialSelection, false);
+      state.input.value = initialInput;
+      filterOptions(state);
+      syncClearButton(state);
+      closePopover(state);
+    });
+
     root.close = (focusInput = false) => closePopover(state, focusInput);
 
     root.select = (value) => selectValue(root, value);
@@ -527,6 +540,7 @@
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
     root._destroy = () => {
+      removeReset();
       root.removeEventListener('focusout', handleFocusOut);
       root.removeEventListener('mousedown', keepInputFocus);
       state.input.removeEventListener('click', handleInputClick);

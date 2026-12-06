@@ -15,7 +15,7 @@
   };
 
   function initToaster(toasterElement) {
-    if (toasterElement.dataset.toasterInitialized) return;
+    if (toasterElement.dataset.toasterInitialized || toaster?.isConnected) return;
     toaster = toasterElement;
     isPaused = toaster.matches(':hover, :focus-within');
     let swipe;
@@ -359,7 +359,7 @@
   }
 
   if (window.basecoat) {
-    window.basecoat.register('toaster', '#toaster:not([data-toaster-initialized])', initToaster);
+    window.basecoat.register('toaster', ':is(#toaster, ol.toaster):not([data-toaster-initialized])', initToaster);
     window.basecoat.register('toast', '.toast:not([data-toast-initialized])', initToast);
   }
 })();

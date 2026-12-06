@@ -32,11 +32,7 @@
 
 ## Usage
 
-Escape dismisses the open popup containing focus and returns focus to its trigger. Press Escape again to dismiss an enclosing popover or modal dialog.
-
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#popover" }}>
-  This component ships a `popover()` macro for Jinja and Nunjucks.
-</Callout>
+Escape dismisses the open popup containing focus and returns focus to its trigger. The panel becomes inert as soon as it closes. Press Escape again to dismiss an enclosing popover or modal dialog.
 
 Basecoat popovers are inline-positioned relative to the `.popover` wrapper. This differs from shadcn/ui's portalled Base UI implementation, but keeps the markup dependency-free and works with Basecoat's existing dropdown/select positioning model.
 
@@ -50,11 +46,13 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Popover component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/button.css";
+@import "basecoat-css/components/input.css";
 @import "basecoat-css/components/popover.css";
 @import "basecoat-css/styles/vega.css";
 ```

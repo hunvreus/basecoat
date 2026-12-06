@@ -2,7 +2,9 @@
   const initSidebar = (sidebarComponent) => {
     if (sidebarComponent.dataset.sidebarInitialized && typeof sidebarComponent.toggle === 'function') return;
 
-    const initialOpen = sidebarComponent.dataset.initialOpen !== 'false';
+    const initialOpen = sidebarComponent.hasAttribute('data-initial-open')
+      ? sidebarComponent.dataset.initialOpen !== 'false'
+      : sidebarComponent.getAttribute('aria-hidden') !== 'true';
     const initialMobileOpen = sidebarComponent.dataset.initialMobileOpen === 'true';
     const breakpoint = parseInt(sidebarComponent.dataset.breakpoint) || 768;
 
@@ -10,8 +12,14 @@
       ? (window.innerWidth >= breakpoint ? initialOpen : initialMobileOpen)
       : initialOpen;
 
+    let opener;
     const updateState = () => {
       sidebarComponent.setAttribute('aria-hidden', String(!open));
+      if (sidebarComponent.id) {
+        for (const trigger of document.querySelectorAll(`button[aria-controls~="${CSS.escape(sidebarComponent.id)}"]`)) {
+          trigger.setAttribute('aria-expanded', String(open));
+        }
+      }
       if (open) {
         sidebarComponent.removeAttribute('inert');
       } else {
@@ -20,6 +28,7 @@
     };
 
     const setState = (state) => {
+      if (state && !open) opener = document.activeElement;
       open = Boolean(state);
       updateState();
     };
@@ -45,9 +54,18 @@
       }
     };
 
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !open || window.innerWidth >= breakpoint) return;
+      if (document.querySelector('dialog:modal')) return;
+      event.preventDefault();
+      sidebarComponent.close();
+      opener?.focus({ preventScroll: true });
+    };
+    document.addEventListener('keydown', handleEscape);
     sidebarComponent.addEventListener('click', handleClick);
 
     sidebarComponent._destroy = () => {
+      document.removeEventListener('keydown', handleEscape);
       sidebarComponent.removeEventListener('click', handleClick);
       delete sidebarComponent.open;
       delete sidebarComponent.close;

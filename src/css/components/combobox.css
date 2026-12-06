@@ -26,6 +26,10 @@
     @apply inline-flex size-6 shrink-0 cursor-default appearance-none items-center justify-center border-0 bg-transparent p-0 text-current disabled:pointer-events-none disabled:opacity-50;
   }
 
+  .combobox [data-clear] > svg {
+    @apply size-4;
+  }
+
   .combobox [data-clear][hidden] {
     @apply hidden;
   }

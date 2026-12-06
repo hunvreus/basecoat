@@ -13,20 +13,20 @@
     @apply flex w-full flex-col data-invalid:text-destructive data-[invalid=true]:text-destructive [&>*]:w-full [&>.sr-only]:w-auto;
 
     &[data-orientation='horizontal'] {
-      @apply flex-row items-center [&>*]:w-auto [&>label]:flex-auto has-[>section]:items-start [&_p]:text-balance;
+      @apply flex-row items-center [&>*]:w-auto [&>label]:flex-auto has-[>section,>span>strong]:items-start [&_p]:text-balance;
     }
 
     &[data-orientation='responsive'] {
-      @apply flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:[&>*]:w-auto @md/field-group:has-[>section]:items-start @md/field-group:[&>label]:flex-auto;
+      @apply flex-col @md/field-group:flex-row @md/field-group:items-center @md/field-group:[&>*]:w-auto @md/field-group:has-[>section,>span>strong]:items-start @md/field-group:[&>label]:flex-auto;
     }
 
     /* A checkbox belongs to its immediate field. Radios may be nested within a section. */
     --_field-checkbox-offset: initial;
-    &[data-orientation='horizontal']:has(> section) {
+    &[data-orientation='horizontal']:has(> section, > span > strong) {
       --_field-checkbox-offset: 1px;
       --_field-radio-offset: 1px;
     }
-    &[data-orientation='responsive']:has(> section) {
+    &[data-orientation='responsive']:has(> section, > span > strong) {
       @apply @md/field-group:[--_field-checkbox-offset:1px] @md/field-group:[--_field-radio-offset:1px];
     }
 
@@ -35,15 +35,15 @@
       [type='radio'] { margin-top: var(--_field-radio-offset, revert-rule); }
     }
     @supports not (margin-top: revert-rule) {
-      &[data-orientation='horizontal']:has(> section) {
+      &[data-orientation='horizontal']:has(> section, > span > strong) {
         > [type='checkbox'], [type='radio'] { @apply mt-px; }
       }
-      &[data-orientation='responsive']:has(> section) {
+      &[data-orientation='responsive']:has(> section, > span > strong) {
         > [type='checkbox'], [type='radio'] { @apply @md/field-group:mt-px; }
       }
     }
 
-    section {
+    :is(section, span:has(> strong)) {
       @apply flex flex-1 flex-col leading-snug;
     }
 
@@ -82,12 +82,14 @@
 
   .fieldset legend + p,
   .field > p,
-  .field section > p {
+  .field section > p,
+  label > .field strong + span {
     @apply leading-normal font-normal [&>a:hover]:text-primary [&>a]:underline [&>a]:underline-offset-4;
   }
 
   .field > p,
-  .field section > p {
+  .field section > p,
+  label > .field strong + span {
     @apply last:mt-0 nth-last-2:-mt-1;
   }
 

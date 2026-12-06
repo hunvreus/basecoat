@@ -9,9 +9,7 @@ A short notification for an action, status update, or asynchronous task.
 
 ## Usage
 
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#toast" }}>
-  This component ships `toaster()` and `toast()` macros for Jinja and Nunjucks.
-</Callout>
+Use one toaster per document. The runtime recognizes an ordered list with the `toaster` class, including when it has a custom ID.
 
 <Steps>
   <Step title="Include CSS">
@@ -27,7 +25,7 @@ Or import the base CSS, Toast and Button component CSS, and one style pack.
 
 ```css
 @import 'tailwindcss';
-@import 'basecoat-css/base.css';
+@import 'basecoat-css/base/base.css';
 @import 'basecoat-css/components/button.css';
 @import 'basecoat-css/components/toast.css';
 @import 'basecoat-css/styles/vega.css';
@@ -126,8 +124,6 @@ Basecoat keeps its existing `category`, `duration`, and DOM-element API. Its def
 <Callout type="warning" title="Text is escaped by default" icon="triangle-alert">
   `title`, `description`, and labels are plain text unless `html: true`. Only use that option with trusted content. `icon` is raw markup and `onclick` is JavaScript code; neither should contain user input.
 </Callout>
-
-The Jinja and Nunjucks macros use your template engine's autoescaping. For Jinja, enable autoescaping for `.html.jinja` files. Their optional `close_button` argument defaults to `true`; existing positional arguments are unchanged.
 
 ## Examples
 

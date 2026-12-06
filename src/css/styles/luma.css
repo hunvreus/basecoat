@@ -260,11 +260,11 @@
   .alert:has(> svg) > :is(h2, h3, h4, h5, h6, strong, [data-title]) {
     @apply col-start-2;
   }
-  .alert > section {
+  .alert > :is(section, div, p) {
     @apply text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4;
   }
 
-  .alert[data-variant='destructive'] > section {
+  .alert[data-variant='destructive'] > :is(section, div, p) {
     @apply text-destructive/90 text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4;
   }
 
@@ -389,11 +389,11 @@
     @apply ps-1.5 text-base md:text-sm placeholder:text-muted-foreground;
   }
 
-  .command [role='menu'] {
+  .command :is([role='listbox'], [role='menu']) {
     @apply max-h-72 scroll-py-1;
   }
 
-  .command [role='menu']:not(:has([role='menuitem']:not([aria-hidden='true'])))::before {
+  .command :is([role='listbox'], [role='menu']):not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'])))::before {
     @apply py-6 text-center text-sm;
   }
 
@@ -401,7 +401,7 @@
     @apply p-1.5 text-foreground;
   }
 
-  .command [role='heading'] {
+  .command :is([data-group-label], [role='heading']) {
     @apply text-muted-foreground px-3 py-2 text-xs font-medium;
   }
 
@@ -409,11 +409,11 @@
     @apply bg-border/50 my-1.5 h-px;
   }
 
-  .command [role='menuitem'] {
+  .command :is([role='option'], [role='menuitem']) {
     @apply gap-2 rounded-2xl px-3 py-2 text-sm font-medium [&_svg:not([class*='size-'])]:size-4 in-[.command-dialog]:rounded-3xl;
   }
 
-  .command [role='menuitem'].active {
+  .command :is([role='option'], [role='menuitem']).active {
     @apply bg-muted text-foreground [&_svg]:text-foreground;
   }
 
@@ -421,7 +421,7 @@
     @apply text-muted-foreground text-xs tracking-widest;
   }
 
-  .command [role='menuitem'].active [data-shortcut] {
+  .command :is([role='option'], [role='menuitem']).active [data-shortcut] {
     @apply text-foreground;
   }
 
@@ -452,7 +452,7 @@
     @apply px-3 py-2 text-center text-sm text-muted-foreground;
   }
 
-  .combobox [role='heading'] {
+  .combobox :is([data-group-label], [role='heading']) {
     @apply text-muted-foreground px-3 py-2.5 text-xs;
   }
 
@@ -524,7 +524,7 @@
     @apply py-6 text-center text-sm;
   }
 
-  .select:not(select) [role='heading'] {
+  .select:not(select) :is([data-group-label], [role='heading']) {
     @apply text-muted-foreground px-3 py-2.5 text-xs;
   }
 
@@ -698,6 +698,7 @@
 
   /* Menubar */
   .menubar {
+    --_menubar-min-width: 12rem;
     @apply h-9 rounded-3xl border p-1;
   }
 
@@ -834,11 +835,11 @@
     @apply text-muted-foreground text-sm;
   }
 
-  .card > section {
+  .card > :is(section, div) {
     @apply px-6;
   }
 
-  .card[data-size='sm'] > section {
+  .card[data-size='sm'] > :is(section, div) {
     @apply px-4;
   }
 
@@ -994,7 +995,7 @@
     @apply data-invalid:text-destructive data-[invalid=true]:text-destructive gap-3;
   }
 
-  .field > section {
+  .field > :is(section, span:has(> strong)) {
     @apply gap-1;
   }
 
@@ -1022,13 +1023,15 @@
     @apply p-4;
   }
   .field h2,
-  .field h3 {
+  .field h3,
+  label > .field strong {
     @apply gap-2 leading-snug text-sm font-medium in-data-[disabled=true]:opacity-50;
   }
 
   .fieldset legend + p,
   .field > p,
-  .field section > p {
+  .field section > p,
+  label > .field strong + span {
     @apply text-muted-foreground text-start text-sm [[data-variant=legend]+&]:-mt-1.5;
   }
 
@@ -1188,7 +1191,7 @@
     @apply text-muted-foreground text-sm/relaxed;
   }
 
-  .empty > :is(section, footer) {
+  .empty > :is(section, div, footer) {
     @apply gap-4 text-sm;
   }
 
@@ -1305,7 +1308,7 @@
     @apply text-sm;
   }
 
-  .item > aside,
+  .item > :is(aside, div),
   .item > :is(header, footer) {
     @apply gap-2;
   }

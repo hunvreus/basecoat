@@ -12,11 +12,11 @@
     @apply min-h-4;
   }
 
-  .alert > :is(h2, h3, h4, h5, h6, strong, [data-title], section) :where(a[href]:not(.btn)) {
+  .alert > :is(h2, h3, h4, h5, h6, strong, [data-title], section, div, p) :where(a[href]:not(.btn)) {
     @apply underline underline-offset-3 hover:text-foreground;
   }
 
-  .alert > section {
+  .alert > :is(section, div, p) {
     @apply grid justify-items-start gap-1;
 
     :where(p, ul, ol) {

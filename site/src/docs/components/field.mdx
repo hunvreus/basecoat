@@ -91,11 +91,18 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Field component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/label.css";
+@import "basecoat-css/components/button.css";
+@import "basecoat-css/components/input.css";
+@import "basecoat-css/components/native-select.css";
+@import "basecoat-css/components/switch.css";
+@import "basecoat-css/components/textarea.css";
+@import "basecoat-css/components/checkbox.css";
 @import "basecoat-css/components/field.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -114,12 +121,12 @@ Use `class="field"` for one control and `class="fieldset"` for related controls.
   <div role="group" aria-label="Profile fields">
     <div role="group" class="field">
       <label for="name">Full name</label>
-      <input id="name" autocomplete="off" placeholder="Evil Rabbit" />
+      <input id="name" type="text" autocomplete="off" placeholder="Evil Rabbit" />
       <p>This appears on invoices and emails.</p>
     </div>
     <div role="group" class="field" data-invalid>
       <label for="username">Username</label>
-      <input id="username" autocomplete="off" aria-invalid="true" aria-describedby="username-error" />
+      <input id="username" type="text" autocomplete="off" aria-invalid="true" aria-describedby="username-error" />
       <p id="username-error" role="alert">Choose another username.</p>
     </div>
     <div role="group" class="field" data-orientation="horizontal">
@@ -324,22 +331,22 @@ Wrap a `.field` inside a `<label>` to create selectable field cards. This works 
   <p>Select the compute environment for your cluster.</p>
   <div role="radiogroup" aria-label="Compute environment">
     <label for="compute-kubernetes">
-      <div role="group" class="field" data-orientation="horizontal">
-        <section>
-          <h3>Kubernetes</h3>
-          <p>Run GPU workloads on a K8s cluster.</p>
-        </section>
-        <input id="compute-kubernetes" type="radio" name="compute" value="kubernetes" checked />
-      </div>
+      <span class="field" data-orientation="horizontal">
+        <span>
+          <strong id="compute-kubernetes-label">Kubernetes</strong>
+          <span id="compute-kubernetes-description">Run GPU workloads on a K8s cluster.</span>
+        </span>
+        <input aria-labelledby="compute-kubernetes-label" aria-describedby="compute-kubernetes-description" id="compute-kubernetes" type="radio" name="compute" value="kubernetes" checked />
+      </span>
     </label>
     <label for="compute-vm">
-      <div role="group" class="field" data-orientation="horizontal">
-        <section>
-          <h3>Virtual Machine</h3>
-          <p>Access a cluster to run GPU workloads.</p>
-        </section>
-        <input id="compute-vm" type="radio" name="compute" value="vm" />
-      </div>
+      <span class="field" data-orientation="horizontal">
+        <span>
+          <strong id="compute-vm-label">Virtual Machine</strong>
+          <span id="compute-vm-description">Access a cluster to run GPU workloads.</span>
+        </span>
+        <input aria-labelledby="compute-vm-label" aria-describedby="compute-vm-description" id="compute-vm" type="radio" name="compute" value="vm" />
+      </span>
     </label>
   </div>
 </fieldset>

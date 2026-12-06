@@ -13,9 +13,13 @@
       return;
     }
 
+    const initiallyInert = content.inert;
+    content.inert = initiallyInert || content.getAttribute('aria-hidden') === 'true';
+
     const closePopover = (focusOnTrigger = true) => {
       if (trigger.getAttribute('aria-expanded') === 'false') return;
       trigger.setAttribute('aria-expanded', 'false');
+      content.inert = true;
       content.setAttribute('aria-hidden', 'true');
       if (focusOnTrigger) {
         trigger.focus();
@@ -28,6 +32,7 @@
       }));
 
       trigger.setAttribute('aria-expanded', 'true');
+      content.inert = false;
       content.setAttribute('aria-hidden', 'false');
       const autofocus = content.querySelector('[autofocus]');
       if (autofocus) autofocus.focus();
@@ -77,6 +82,7 @@
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
     popoverComponent._destroy = () => {
+      content.inert = initiallyInert;
       trigger.removeEventListener('click', handleTriggerClick);
       popoverComponent.removeEventListener('keydown', handleKeydown);
       document.removeEventListener('click', handleDocumentClick);

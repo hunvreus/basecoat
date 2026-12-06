@@ -4,7 +4,7 @@
 <section class="empty">
   <header>
     <figure><svg class="lucide lucide-folder-code" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10.5 8 13l2 2.5" /><path d="m14 10.5 2 2.5-2 2.5" /><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" /></svg></figure>
-    <h3>No Projects Yet</h3>
+    <h2>No Projects Yet</h2>
     <p>You haven't created any projects yet. Get started by creating your first project.</p>
   </header>
   <footer>
@@ -32,11 +32,12 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Empty component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/button.css";
 @import "basecoat-css/components/empty.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -90,7 +91,7 @@ Add `class="empty"` to a semantic container. The component styles common childre
           <dd>The empty-state description.</dd>
         </dl>
       </dd>
-      <dt><code>&lt;section&gt;</code> or <code>&lt;footer&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dt><code>&lt;div&gt;</code> or <code>&lt;footer&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
       <dd>Actions and supporting content.</dd>
     </dl>
   </dd>

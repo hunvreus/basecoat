@@ -1,4 +1,7 @@
+import { ensureId } from './internal/ensure-id.js';
+
 (() => {
+  const itemSelector = '[role="option"], [role="menuitem"]';
   const states = new WeakMap();
 
   const isDisabled = (item) =>
@@ -8,11 +11,14 @@
 
   const getElements = (container) => ({
     input: container.querySelector('header input'),
-    menu: container.querySelector('[role="menu"]'),
+    menu: container.querySelector('[role="listbox"], [role="menu"]'),
   });
 
   const getItems = (menu) => {
-    const allItems = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+    const allItems = Array.from(menu.querySelectorAll(itemSelector));
+    for (const item of allItems) {
+      if (item.matches('a[href], button, [tabindex]')) item.tabIndex = -1;
+    }
     return {
       allItems,
       items: allItems.filter(item => !isDisabled(item)),
@@ -40,11 +46,7 @@
     if (state.activeIndex > -1) {
       const activeItem = state.items[state.activeIndex];
       activeItem.classList.add('active');
-      if (activeItem.id) {
-        state.input.setAttribute('aria-activedescendant', activeItem.id);
-      } else {
-        state.input.removeAttribute('aria-activedescendant');
-      }
+      state.input.setAttribute('aria-activedescendant', ensureId(activeItem, 'basecoat-command-option'));
     } else {
       state.input.removeAttribute('aria-activedescendant');
     }
@@ -102,6 +104,7 @@
       return;
     }
 
+    setActiveItem(state, -1);
     Object.assign(state, elements, getItems(elements.menu));
     state.manualFilter = container.dataset.filter === 'manual';
     filterItems(state);
@@ -158,14 +161,21 @@
     const handleInput = () => filterItems(state);
     const handleInputKeydown = (event) => handleKeyNavigation(event, state);
     const handleMenuMousemove = (event) => {
-      const menuItem = event.target.closest('[role="menuitem"]');
+      const menuItem = event.target.closest(itemSelector);
       if (menuItem && state.visibleItems.includes(menuItem)) {
         const index = state.items.indexOf(menuItem);
         if (index !== state.activeIndex) setActiveItem(state, index);
       }
     };
+    const cancelDisabled = (event) => {
+      const item = event.target.closest(itemSelector);
+      if (item && isDisabled(item)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
     const handleMenuClick = (event) => {
-      const clickedItem = event.target.closest('[role="menuitem"]');
+      const clickedItem = event.target.closest(itemSelector);
       if (clickedItem && state.visibleItems.includes(clickedItem)) {
         const dialog = container.closest('dialog.command-dialog');
         if (dialog && !clickedItem.hasAttribute('data-keep-command-open')) dialog.close();
@@ -175,12 +185,16 @@
     state.input.addEventListener('input', handleInput);
     state.input.addEventListener('keydown', handleInputKeydown);
     state.menu.addEventListener('mousemove', handleMenuMousemove);
+    state.menu.addEventListener('click', cancelDisabled, true);
+    state.menu.addEventListener('auxclick', cancelDisabled, true);
     state.menu.addEventListener('click', handleMenuClick);
 
     container._destroy = () => {
       state.input.removeEventListener('input', handleInput);
       state.input.removeEventListener('keydown', handleInputKeydown);
       state.menu.removeEventListener('mousemove', handleMenuMousemove);
+      state.menu.removeEventListener('click', cancelDisabled, true);
+      state.menu.removeEventListener('auxclick', cancelDisabled, true);
       state.menu.removeEventListener('click', handleMenuClick);
       states.delete(container);
       delete container.refresh;
