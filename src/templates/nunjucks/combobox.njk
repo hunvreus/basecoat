@@ -45,7 +45,7 @@
       {% set selected_entries = (selected_entries.push({ value: item, label: item }), selected_entries) %}
     {% endif %}
   {% endfor %}
-{% elif selected is defined and selected %}
+{% elif selected is defined and selected is not none and (selected is not string or selected) %}
   {% if selected.value is defined %}
     {% set selected_values = [selected.value] %}
     {% set selected_entries = [{ value: selected.value, label: (selected.label if selected.label is defined else selected.value) }] %}
@@ -54,7 +54,7 @@
     {% set selected_entries = [{ value: selected, label: selected }] %}
   {% endif %}
 {% endif %}
-{% set hidden_value = ((selected_entries | dump if multiple else ((selected_entries[0] if selected_entries | length else None) | dump)) if format == "object" else (selected_values | dump if multiple else (selected_values[0] if selected_values | length else ''))) %}
+{% set hidden_value = ((selected_entries | dump if multiple else ((selected_entries[0] if selected_entries | length else none) | dump)) if format == "object" else (selected_values | dump if multiple else (selected_values[0] if selected_values | length else ''))) %}
 
 <div
   id="{{ id }}"
@@ -148,7 +148,7 @@
   <input
     type="hidden"
     {% if name %}name="{{ name }}"{% endif %}
-    value='{{ hidden_value }}'
+    value='{{ hidden_value | escape }}'
     {% for key, value in hidden_input_attrs %}
       {{ key }}="{{ value }}"
     {% endfor %}

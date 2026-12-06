@@ -81,7 +81,7 @@
   footer_attrs={},
   close_button=true
 ) %}
-{{ render_dialog("sheet", "article", id or ("sheet-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller else none, none, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, close_button, "Close sheet", false) }}
+{{ render_dialog("sheet", "div", id or ("sheet-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller else none, none, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, close_button, "Close sheet", false) }}
 {% endmacro %}
 
 {#
@@ -104,7 +104,7 @@
   footer_attrs={},
   close_button=false
 ) %}
-{{ render_dialog("drawer", "article", id or ("drawer-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller else none, none, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, close_button, "Close drawer", false) }}
+{{ render_dialog("drawer", "div", id or ("drawer-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller else none, none, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, close_button, "Close drawer", false) }}
 {% endmacro %}
 
 {# Internal renderer shared by the dialog-family macros. Not part of the public API. #}

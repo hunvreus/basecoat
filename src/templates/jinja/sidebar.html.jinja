@@ -89,7 +89,7 @@
   {% for item in items %}
     {% set item_id = parent_id_prefix ~ "-" ~ loop.index %}
 
-    {% set item_type = item.type | default("item") %}
+    {% set item_type = item.type | default("item", true) %}
     {% if item_type == "group" %}
       {% set group_label_id = item.id | default("group-label-" + item_id) %}
       <div

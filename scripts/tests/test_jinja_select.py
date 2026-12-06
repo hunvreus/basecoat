@@ -30,6 +30,30 @@ class SelectTest(unittest.TestCase):
                 markup.feed(html)
                 self.assertEqual(json.loads(markup.value), expected)
 
+    def test_optional_inputs(self):
+        root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
+        env = SandboxedEnvironment(loader=FileSystemLoader(root), autoescape=True)
+        select = env.get_template("select.html.jinja").module.select
+        self.assertIn("<span>Choose</span>", select(items=None, placeholder="Choose"))
+        html = select(items=[{"type": "group", "items": [{"type": None, "label": "<b>Zero</b>", "value": 0}]}], selected=0)
+        self.assertIn("<span>Zero</span>", html)
+        self.assertNotIn('aria-labelledby="group-label-', html)
+        combo = env.get_template("combobox.html.jinja").module.combobox
+        for selected in [None, "", 0, "today's choice"]:
+            markup = SelectMarkup()
+            markup.feed(combo(selected=selected, format="object"))
+            self.assertEqual(json.loads(markup.value), None if selected in (None, "") else {"label": selected, "value": selected})
+        for selected, expected in [("", []), (0, [0])]:
+            markup = SelectMarkup()
+            markup.feed(combo(selected=selected, multiple=True))
+            self.assertEqual(json.loads(markup.value), expected)
+        tabs = env.get_template("tabs.html.jinja").module.tabs
+        html = tabs(main_attrs=None, tablist_attrs=None, tabsets=[
+            {"tab": "One", "tab_attrs": {"disabled": ""}, "panel_attrs": None},
+            {"tab": "Two", "tab_attrs": None},
+        ])
+        self.assertNotRegex(html, r'<button[^>]*tabindex="0"[^>]*disabled')
+
     def test_object_defaults(self):
         root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
         env = SandboxedEnvironment(loader=FileSystemLoader(root), autoescape=True)

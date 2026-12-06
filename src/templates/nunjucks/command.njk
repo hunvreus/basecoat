@@ -91,7 +91,7 @@
 <dialog
   id="{{ id }}"
   class="command-dialog {{ dialog_attrs.class }}"
-  aria-label="Command menu"
+  {% if not dialog_attrs['aria-label'] and not dialog_attrs['aria-labelledby'] %}aria-label="Command menu"{% endif %}
   {% if open %}open{% endif %}
   onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
   {% for key, value in dialog_attrs %}
@@ -156,14 +156,14 @@
       {% set group_label_id = item.id if item.id else "group-label-" + item_id %}
       <div
         role="group"
-        aria-labelledby="{{ group_label_id }}"
+        {% if item.label %}aria-labelledby="{{ group_label_id }}"{% endif %}
         {% if item.attrs %}
           {% for key, value in item.attrs %}
             {{ key }}="{{ value }}"
           {% endfor %}
         {% endif %}
       >
-        <span data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | safe }}</span>
+        {% if item.label %}<span data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | safe }}</span>{% endif %}
         {{ render_command_items(item.items, item_id) if item.items }}
       </div>
     {% elif item.type == "separator" %}

@@ -128,7 +128,7 @@
     {% elif item.type == "item" or not item.type %}
        <li>
         <a
-          href="{{ item.url }}"
+          href="{{ item.url | default('#') }}"
           {% if item.current %}aria-current="page"{% endif %}
           {% if item.attrs %}
             {% for key, value in item.attrs %}

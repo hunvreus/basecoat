@@ -62,7 +62,19 @@ test('Nunjucks combobox accepts null and preserves a zero value', () => {
   const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(root), { autoescape: true });
   const template = '{% from "combobox.njk" import combobox %}{{ combobox(selected=selected) }}';
   assert.match(env.renderString(template, { selected: null }), /value=''/);
-  assert.match(env.renderString(template, { selected: [0] }), /value='0'/);
+  for (const selected of [0, [0]]) assert.match(env.renderString(template, { selected }), /value='0'/);
+  for (const [selected, expected] of [['', []], [0, [0]]]) {
+    const html = env.renderString(template.replace('selected=selected', 'selected=selected, multiple=true'), { selected });
+    assert.deepEqual(JSON.parse(parseHTML(html).document.querySelector('input[type=hidden]').value), expected);
+  }
+  for (const autoescape of [false, true]) {
+    const renderer = new nunjucks.Environment(new nunjucks.FileSystemLoader(root), { autoescape });
+    for (const selected of [null, '', 0, "today's choice"]) {
+      const html = renderer.renderString(template.replace('selected=selected', 'selected=selected, format="object"'), { selected });
+      const value = parseHTML(html).document.querySelector('input[type=hidden]').value;
+      assert.deepEqual(JSON.parse(value), selected === null || selected === '' ? null : { value: selected, label: selected });
+    }
+  }
 });
 
 test('Select serializes only selected options and uses the displayed text for missing keys', () => {
@@ -80,6 +92,7 @@ test('Select serializes only selected options and uses the displayed text for mi
     [{ multiple: true, selected: ['Blue', 'red'] }, 'Blue, red', [blue, red]],
   ]) {
     const { document } = parseHTML(env.renderString(template, { items, ...options }));
+    assert.equal(document.querySelector('[role=group]').hasAttribute('aria-labelledby'), false);
     assert.equal(document.querySelector('button span').textContent, label);
     assert.deepEqual(JSON.parse(document.querySelector('input[type=hidden]').value), payload);
   }

@@ -34,7 +34,7 @@
       {% set selected_entries.items = selected_entries.items + [{'value': item, 'label': item}] %}
     {% endif %}
   {% endfor %}
-{% elif selected is defined and selected %}
+{% elif selected is defined and selected is not none and (selected is not string or selected) %}
   {% if selected.value is defined %}
     {% set selected_entries.values = [selected.value] %}
     {% set selected_entries.items = [{'value': selected.value, 'label': selected.label if selected.label is defined else selected.value}] %}

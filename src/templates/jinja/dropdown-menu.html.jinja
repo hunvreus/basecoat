@@ -84,21 +84,21 @@
       {% set group_label_id = item.id | default(None) or ("group-label-" + item_id) %}
       <div
         role="group"
-        aria-labelledby="{{ group_label_id }}"
+        {% if item.label %}aria-labelledby="{{ group_label_id }}"{% endif %}
         {% if item.attrs is defined and item.attrs %}
           {% for key, value in item.attrs.items() %}
             {{ key }}="{{ value }}"
           {% endfor %}
         {% endif %}
       >
-        <div data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | default('') }}</div>
+        {% if item.label %}<div data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | default('') }}</div>{% endif %}
         {{ render_dropdown_items(item.get('items', []), item_id) if item.get('items') }}
       </div>
     {% elif item_type == "separator" %}
       <hr role="separator" />
     {% elif item_type == "checkbox" or item_type == "radio" %}
       <div id="{{ item_id }}" role="menuitem{{ item_type }}" aria-checked="{{ 'true' if item.checked | default(false) else 'false' }}"
-        {% for key, value in (item.get('attrs') or {}).items() %}{% if key != 'role' and key != 'aria-checked' %}{{ key }}="{{ value }}"{% endif %}{% endfor %}>
+        {% for key, value in (item.get('attrs') or {}).items() %}{% if key != 'role' and key != 'aria-checked' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>
         <span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>{{ item.label | default('') | safe }}</span>{% if item.shortcut | default('') %}<kbd>{{ item.shortcut }}</kbd>{% endif %}
       </div>
     {% elif item_type == "item" %}
