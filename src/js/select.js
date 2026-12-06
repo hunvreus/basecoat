@@ -56,7 +56,7 @@ import { ensureId } from './internal/ensure-id.js';
   const showPlaceholder = (state) => {
     state.selectedLabel.textContent = state.placeholder || '';
     state.selectedLabel.classList.toggle('text-muted-foreground', Boolean(state.placeholder));
-    state.input.value = state.isMultiple ? serializeSelection(state, []) : '';
+    state.input.value = serializeSelection(state, []);
   };
 
   const scrollOptionIntoListbox = (state, option) => {

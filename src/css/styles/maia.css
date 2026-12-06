@@ -248,11 +248,11 @@
   .alert:has(> svg) > :is(h2, h3, h4, h5, h6, strong, [data-title]) {
     @apply col-start-2;
   }
-  .alert > :is(section, div, p) {
+  .alert > :is(section, div, p):not([data-title]) {
     @apply text-muted-foreground text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4;
   }
 
-  .alert[data-variant='destructive'] > :is(section, div, p) {
+  .alert[data-variant='destructive'] > :is(section, div, p):not([data-title]) {
     @apply text-destructive/90 text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4;
   }
 
@@ -508,7 +508,7 @@
     @apply scroll-py-1;
   }
 
-  .select:not(select) [role='listbox']:not(:has([data-value]:not([aria-hidden='true'])))::before {
+  .select:not(select) [role='listbox']:not(:has([role='option']:not([aria-hidden='true'])))::before {
     @apply py-6 text-center text-sm;
   }
 
@@ -819,11 +819,11 @@
     @apply text-muted-foreground text-sm;
   }
 
-  .card > :is(section, div) {
+  .card > :where(section, div) {
     @apply px-6;
   }
 
-  .card[data-size='sm'] > :is(section, div) {
+  .card:where([data-size='sm']) > :where(section, div) {
     @apply px-4;
   }
 
@@ -1815,7 +1815,8 @@
   .questionnaire { @apply gap-6; }
   .questionnaire > output { @apply font-medium tabular-nums text-muted-foreground text-xs; }
   .questionnaire > fieldset > legend { @apply text-base font-semibold; }
-  .questionnaire > fieldset > p { @apply mb-5 text-muted-foreground text-sm; }
+  .questionnaire > fieldset > p:not([role='alert']) { @apply mb-5 text-muted-foreground text-sm; }
+  .questionnaire > fieldset > p[role='alert'] { @apply mt-2 text-sm text-destructive; }
   .questionnaire > fieldset > label { @apply mt-3; }
   .questionnaire > fieldset > label:has(> input:is([type="checkbox"], [type="radio"])) { @apply border-input hover:bg-input/40 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50 has-checked:border-primary/40 has-checked:bg-primary/10 gap-3 rounded-4xl border px-4 py-3.5 text-sm; }
   .questionnaire > fieldset > label small { @apply text-muted-foreground mt-0.5 font-normal; }

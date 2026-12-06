@@ -34,7 +34,7 @@ import { onFormReset } from './internal/form-reset.js';
     // History snapshots can contain Flatpickr's rendered grid without its instance.
     container.querySelector(':scope > .flatpickr-calendar')?.remove();
     const vendor = window.flatpickr;
-    const language = container.closest('[lang]')?.lang.split('-')[0] || 'en';
+    const language = container.closest('[lang]')?.lang.toLowerCase().split('-')[0] || 'en';
     const english = vendor.l10ns.en;
     const locale = language === 'en'
       ? { ...english, weekdays: { ...english.weekdays, shorthand: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] } }
@@ -53,13 +53,13 @@ import { onFormReset } from './internal/form-reset.js';
       inline: true, appendTo: container, disableMobile: true, closeOnSelect: false, clickOpens: false,
     });
 
-    function firstBlockedDay(date) {
-      const [start] = instance.selectedDates;
+    function firstBlockedDay(start, date) {
       if (instance.config.mode !== 'range' || instance.selectedDates.length !== 1 ||
           !(instance.config.enable || instance.config.disable.length)) return;
       const step = date < start ? -1 : 1;
       const cursor = new Date(start);
       cursor.setHours(0, 0, 0, 0);
+      if (!instance.isEnabled(cursor)) return cursor;
       while (step > 0 ? cursor < date : cursor > date) {
         cursor.setDate(cursor.getDate() + step);
         if (!instance.isEnabled(cursor)) return cursor;
@@ -85,12 +85,14 @@ import { onFormReset } from './internal/form-reset.js';
       const first = days[0].dateObj;
       const last = days[days.length - 1].dateObj;
       const anchor = instance.selectedDates[0];
-      const lower = first < anchor && firstBlockedDay(first);
-      const upper = last > anchor && firstBlockedDay(last);
+      // Flatpickr already marks intervening offscreen exclusions as notAllowed
+      // on redraw. Check only the visible interval for the remaining days.
+      const lower = first < anchor && firstBlockedDay(anchor < last ? anchor : last, first);
+      const upper = last > anchor && firstBlockedDay(anchor > first ? anchor : first, last);
       for (const day of days) {
         day.setAttribute('role', 'button');
         day.setAttribute('aria-pressed', String(day.matches('.selected, .inRange')));
-        if (day.matches('.flatpickr-disabled') || (lower && day.dateObj <= lower) || (upper && day.dateObj >= upper)) {
+        if (day.matches('.flatpickr-disabled, .notAllowed') || (lower && day.dateObj <= lower) || (upper && day.dateObj >= upper)) {
           day.setAttribute('aria-disabled', 'true');
         }
         day.tabIndex = -1;
@@ -185,7 +187,7 @@ import { onFormReset } from './internal/form-reset.js';
       while (direction > 0 ? date <= limit : date >= limit) {
         if (instance.config.minDate && date < instance.config.minDate || instance.config.maxDate && date > instance.config.maxDate) break;
         if (instance.isEnabled(date)) {
-          if (firstBlockedDay(date)) break;
+          if (firstBlockedDay(day.dateObj, date)) break;
           if (!dayFor(date)) instance.jumpToDate(date, true);
           dayFor(date)?.focus();
           break;
@@ -207,6 +209,7 @@ import { onFormReset } from './internal/form-reset.js';
         event.stopImmediatePropagation();
         if (target.matches('input.cur-year') && event.key === 'Enter') {
           event.preventDefault();
+          if (target.readOnly) return;
           if (target.value && target.checkValidity()) instance.changeYear(target.valueAsNumber);
           target.value = instance.currentYear;
         }
@@ -222,6 +225,10 @@ import { onFormReset } from './internal/form-reset.js';
           event.stopImmediatePropagation();
         }
       }
+    }, true);
+    // Flatpickr also treats keyup on every year caption as an edit to the first year.
+    calendar.addEventListener('keyup', event => {
+      if (event.target.matches('input.cur-year:read-only')) event.stopPropagation();
     }, true);
     instance.monthNav.addEventListener('focusout', event => {
       if (event.target.matches('input.cur-year')) event.target.value = new Date(instance.currentYear, instance.currentMonth + instance.yearElements.indexOf(event.target), 1).getFullYear();
@@ -303,9 +310,12 @@ import { onFormReset } from './internal/form-reset.js';
         input.setCustomValidity(value && !date ? 'Enter a valid date.' : '');
         const iso = date ? instance.formatDate(date, 'Y-m-d') : '';
         if (field.value === iso) return;
+        const { selectionStart, selectionEnd, selectionDirection } = input;
         field.value = iso;
         instance.setDate(date || [], false);
         input.value = draft;
+        if (selectionStart !== null) input.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+        updateLabel();
         field.dispatchEvent(new Event('input', { bubbles: true }));
       }, events);
       function commit() {

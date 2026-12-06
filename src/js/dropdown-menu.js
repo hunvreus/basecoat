@@ -1,5 +1,5 @@
 import { handleItemKey, isDisabled, setActiveItem } from './internal/flat-menu.js';
-import { getItems, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js';
+import { getItems, guardMenuClick, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js';
 
 (() => {
   const states = new WeakMap();
@@ -107,6 +107,7 @@ import { getItems, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js'
       }
 
       if (!isExpanded) {
+        if (event.target !== state.trigger) return;
         if (['Enter', ' '].includes(event.key)) {
           event.preventDefault();
           root.open();
@@ -158,6 +159,8 @@ import { getItems, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js'
     state.menu.addEventListener('mousemove', handleMenuMousemove);
     state.menu.addEventListener('mouseleave', handleMenuMouseleave);
     state.menu.addEventListener('click', handleMenuClick);
+    state.menu.addEventListener('click', guardMenuClick, true);
+    state.menu.addEventListener('auxclick', guardMenuClick, true);
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
@@ -168,6 +171,8 @@ import { getItems, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js'
       state.menu.removeEventListener('mousemove', handleMenuMousemove);
       state.menu.removeEventListener('mouseleave', handleMenuMouseleave);
       state.menu.removeEventListener('click', handleMenuClick);
+      state.menu.removeEventListener('click', guardMenuClick, true);
+      state.menu.removeEventListener('auxclick', guardMenuClick, true);
       document.removeEventListener('click', handleDocumentClick);
       document.removeEventListener('basecoat:popover', handleDocumentPopover);
       states.delete(root);

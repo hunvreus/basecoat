@@ -10,6 +10,13 @@ export function getItems(menu) {
     .filter(item => item.closest('[role="menu"]') === menu && available(item));
 }
 
+export function guardMenuClick(event) {
+  const item = event.target.closest('[role^="menuitem"]');
+  if (!item || item.closest('[role="menu"]') !== event.currentTarget || available(item)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
 export function selectMenuItem(menu, event) {
   const item = event.target.closest('[role^="menuitem"]');
   if (!item || item.closest('[role="menu"]') !== menu) return false;
@@ -25,8 +32,8 @@ export function ownsMenuKey(menu, target) {
   if (!menu) return false;
   if (target === menu) return true;
   const item = target.closest('[role^="menuitem"]');
-  return item && menu.contains(item) &&
-    target.closest('[role="menu"], dialog[open], input, textarea, select, [contenteditable="true"]') === menu;
+  return item && !target.isContentEditable && menu.contains(item) &&
+    target.closest('[role="menu"], dialog[open], input, textarea, select') === menu;
 }
 
 // One session per open panel. The owning component positions it and manages focus on close.
@@ -66,6 +73,8 @@ export function activatePanel(menu, onSelect, initialSelection) {
     if (pointerSelection) setActiveItem(state, -1);
     pointerSelection = false;
   }, { signal });
+  menu.addEventListener('click', guardMenuClick, { capture: true, signal });
+  menu.addEventListener('auxclick', guardMenuClick, { capture: true, signal });
   menu.addEventListener('click', event => {
     if (selectMenuItem(menu, event)) onSelect();
   }, { signal });

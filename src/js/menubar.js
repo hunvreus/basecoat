@@ -147,6 +147,7 @@ function init(root) {
     let index = triggers.indexOf(trigger || openTrigger);
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       const forward = (event.key === 'ArrowRight') !== (getComputedStyle(root).direction === 'rtl');
+      if (index < 0 && !forward) index = 0;
       index = (index + (forward ? 1 : -1) + triggers.length) % triggers.length;
     } else if (trigger && event.key === 'Home') index = 0;
     else if (trigger && event.key === 'End') index = triggers.length - 1;

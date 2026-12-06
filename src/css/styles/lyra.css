@@ -244,11 +244,11 @@
   .alert:has(> svg) > :is(h2, h3, h4, h5, h6, strong, [data-title]) {
     @apply col-start-2;
   }
-  .alert > :is(section, div, p) {
+  .alert > :is(section, div, p):not([data-title]) {
     @apply text-muted-foreground text-xs/relaxed text-balance md:text-pretty [&_p:not(:last-child)]:mb-2;
   }
 
-  .alert[data-variant='destructive'] > :is(section, div, p) {
+  .alert[data-variant='destructive'] > :is(section, div, p):not([data-title]) {
     @apply text-destructive/90 text-xs/relaxed text-balance md:text-pretty [&_p:not(:last-child)]:mb-2;
   }
 
@@ -492,7 +492,7 @@
     @apply scroll-py-1;
   }
 
-  .select:not(select) [role='listbox']:not(:has([data-value]:not([aria-hidden='true'])))::before {
+  .select:not(select) [role='listbox']:not(:has([role='option']:not([aria-hidden='true'])))::before {
     @apply py-6 text-center text-xs;
   }
 
@@ -820,11 +820,11 @@
     @apply text-muted-foreground text-xs/relaxed;
   }
 
-  .card > :is(section, div) {
+  .card > :where(section, div) {
     @apply px-4;
   }
 
-  .card[data-size='sm'] > :is(section, div) {
+  .card:where([data-size='sm']) > :where(section, div) {
     @apply px-3;
   }
 
@@ -1826,9 +1826,10 @@
   .questionnaire { @apply gap-4; }
   .questionnaire > output { @apply font-medium tabular-nums text-muted-foreground text-xs; }
   .questionnaire > fieldset > legend { @apply text-sm font-medium; }
-  .questionnaire > fieldset > p { @apply mb-4 text-muted-foreground text-xs/relaxed; }
+  .questionnaire > fieldset > p:not([role='alert']) { @apply mb-4 text-muted-foreground text-xs/relaxed; }
+  .questionnaire > fieldset > p[role='alert'] { @apply mt-2 text-xs text-destructive; }
   .questionnaire > fieldset > label { @apply mt-2; }
-  .questionnaire > fieldset > label:has(> input:is([type="checkbox"], [type="radio"])) { @apply border-input hover:bg-muted/50 has-checked:bg-muted has-checked:border-foreground/30 gap-2.5 rounded-none border bg-transparent px-3 py-2.5 text-xs; }
+  .questionnaire > fieldset > label:has(> input:is([type="checkbox"], [type="radio"])) { @apply border-input hover:bg-muted/50 has-checked:bg-muted has-checked:border-foreground/30 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring/50 gap-2.5 rounded-none border bg-transparent px-3 py-2.5 text-xs; }
   .questionnaire > fieldset > label small { @apply text-muted-foreground mt-0.5 font-normal; }
   .questionnaire > fieldset > label > kbd { @apply border-input bg-background text-muted-foreground size-4 rounded-none border font-mono text-[0.625rem] font-medium leading-none; }
   .questionnaire > footer { @apply gap-1.5 sm:min-h-8; }

@@ -55,7 +55,8 @@
   .calendar .flatpickr-weekday, .calendar .flatpickr-day {
     @apply grid min-w-0 place-content-center text-center;
   }
-  .calendar .flatpickr-day { block-size: var(--cell-size); }
+  .calendar .flatpickr-day { @apply select-none; block-size: var(--cell-size); }
+  .calendar .flatpickr-day:not([aria-disabled="true"]) { @apply cursor-pointer; }
 
   .calendar .flatpickr-weekwrapper { grid-area: 2 / 1 / 4; }
   .calendar .flatpickr-weekwrapper > .flatpickr-weekday { visibility: hidden; }

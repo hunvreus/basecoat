@@ -109,8 +109,8 @@
     if (!handle.hasAttribute('aria-orientation')) handle.setAttribute('aria-orientation', 'vertical');
     handle.setAttribute('aria-valuemin', String(min));
     handle.setAttribute('aria-valuemax', String(max));
-    const startingSize = getComputedStyle(root).getPropertyValue('--resizable-size');
-    setSize(readPercent('aria-valuenow', Number(startingSize.trim() || 50)));
+    const startingSize = Number(getComputedStyle(root).getPropertyValue('--resizable-size').trim() || 50);
+    setSize(readPercent('aria-valuenow', Number.isFinite(startingSize) ? startingSize : 50));
     root.setSize = setSize;
     root._destroy = () => {
       stopDrag();

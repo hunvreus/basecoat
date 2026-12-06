@@ -260,11 +260,11 @@ import { ensureId } from './internal/ensure-id.js';
   };
 
   const closePopover = (state, focusInput = false) => {
+    setActiveOption(state, -1);
     if (state.popover.getAttribute('aria-hidden') === 'true') return;
     state.popover.setAttribute('aria-hidden', 'true');
     state.input.setAttribute('aria-expanded', 'false');
     state.trigger?.setAttribute('aria-expanded', 'false');
-    setActiveOption(state, -1);
     if (focusInput) (state.popover.contains(state.input) ? state.trigger : state.input)?.focus();
   };
 

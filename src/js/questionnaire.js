@@ -14,12 +14,20 @@
 
     const controller = new AbortController();
     const { signal } = controller;
+    // Keep the explanation readable after the transient native constraint is cleared.
+    const message = document.createElement('p');
+    message.setAttribute('role', 'alert');
     let current;
+    let lostFocus;
+    form.addEventListener('focusout', event => {
+      lostFocus = !event.relatedTarget && event.target.matches(':disabled') ? stepOf(event.target) : null;
+    }, { signal });
     function show(step, focus = true) {
       const items = steps();
       const index = items.indexOf(step);
       if (index < 0 && (step || items.length)) return;
       observer.takeRecords();
+      if (step !== current || !step?.hasAttribute('data-required')) message.remove();
       current = step;
       for (const fieldset of form.querySelectorAll(':scope > fieldset')) fieldset.hidden = fieldset !== step;
       const last = index === items.length - 1;
@@ -30,8 +38,10 @@
       if (progress) progress.value = items.length ? 'Question ' + (index + 1) + ' of ' + items.length : '';
       if (!items.length) return;
       if (focus) {
-        const control = step.querySelector('input:checked:not(:disabled), select:not(:disabled), textarea:not(:disabled)')
-          || step.querySelector('input:not(:disabled, [type="hidden"]), button:not(:disabled)');
+        let control = step.querySelector(':is(input:not([type="hidden"]), select, textarea, button):not(:disabled)');
+        if (control?.type === 'radio' && control.name) {
+          control = Array.from(step.elements).find(field => field.type === 'radio' && field.name === control.name && field.checked && !field.matches(':disabled')) || control;
+        }
         (control || (last ? submit : next))?.focus();
       }
       form.dispatchEvent(new CustomEvent('basecoat:step', { bubbles: true, detail: { step, index, count: items.length } }));
@@ -39,7 +49,7 @@
     function advance() {
       if (!withGroupErrors([current], () => Array.from(current.elements).every(
         field => !field.willValidate || field.reportValidity()
-      ))) return;
+      ), true)) return;
       show(steps()[steps().indexOf(current) + 1]);
     }
 
@@ -48,7 +58,7 @@
     }
     // Programmatic value changes do not fire input. Compute group constraints
     // during validation so a previous answer never leaves a stale error.
-    function withGroupErrors(items, validate) {
+    function withGroupErrors(items, validate, report = false) {
       const errors = [];
       try {
         for (const step of items) {
@@ -61,7 +71,17 @@
             errors.push(first);
           }
         }
-        return validate();
+        const valid = validate();
+        const target = document.activeElement;
+        if (!valid && report && errors.includes(target)) {
+          const step = stepOf(target);
+          if (message.parentElement !== step) {
+            message.textContent = '';
+            step.append(message);
+          }
+          message.textContent = groupMessage;
+        } else if (valid) message.remove();
+        return valid;
       } finally {
         for (const field of errors) {
           if (!field.willValidate || field.validationMessage === groupMessage) field.setCustomValidity('');
@@ -73,7 +93,7 @@
     for (const name of ['checkValidity', 'reportValidity']) {
       const original = form[name];
       const descriptor = Object.getOwnPropertyDescriptor(form, name);
-      const validate = () => withGroupErrors(steps(), () => original.call(form));
+      const validate = () => withGroupErrors(steps(), () => original.call(form), name === 'reportValidity');
       form[name] = validate;
       signal.addEventListener('abort', () => {
         if (form[name] !== validate) return;
@@ -84,14 +104,19 @@
     form.refresh = () => {
       const items = steps();
       const step = items.includes(current) ? current : items[0];
-      show(step, step !== current && !!current?.contains(document.activeElement));
+      const restore = current?.contains(document.activeElement) || (lostFocus === current && document.activeElement === document.body);
+      lostFocus = null;
+      show(step, step !== current && restore);
     };
     const observer = new MutationObserver(records => {
       if (records.some(({ target, attributeName, oldValue }) =>
         target.parentElement === form && target.tagName === 'FIELDSET' &&
         target.hasAttribute(attributeName) !== (oldValue !== null))) form.refresh();
     });
-    observer.observe(form, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['disabled'] });
+    observer.observe(form, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['disabled', 'data-required'] });
+    form.addEventListener('input', event => {
+      if (message.parentElement === stepOf(event.target)) message.remove();
+    }, { signal });
     next?.addEventListener('click', advance, { signal });
     previous?.addEventListener('click', () => show(steps()[steps().indexOf(current) - 1]), { signal });
     skip?.addEventListener('click', () => {
@@ -103,8 +128,8 @@
       show(steps()[steps().indexOf(current) + 1]);
     }, { signal });
     form.addEventListener('keydown', event => {
-      if (!current || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (form.dataset.shortcuts && !event.target.matches('textarea, select, [contenteditable], input:not([type="radio"], [type="checkbox"])')) {
+      if (!current || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.target.isContentEditable) return;
+      if (form.dataset.shortcuts && !event.target.matches('textarea, select, input:not([type="radio"], [type="checkbox"])')) {
         const keys = form.dataset.shortcuts === 'numbers' ? '123456789' : 'abcdefghijklmnopqrstuvwxyz';
         const index = event.key.length === 1 ? keys.indexOf(event.key.toLowerCase()) : -1;
         const choice = current.querySelectorAll('input:is([type="radio"], [type="checkbox"]):not(:disabled)')[index];
@@ -114,7 +139,7 @@
           choice.click();
         }
       }
-      if (event.key === 'Enter' && next && !next.hidden && event.target.matches('input')) {
+      if (event.key === 'Enter' && next && !next.hidden && event.target.matches('input') && ['text', 'email', 'url', 'tel', 'search', 'password', 'number'].includes(event.target.type)) {
         event.preventDefault();
         if (!next.disabled) advance();
       }
@@ -129,6 +154,7 @@
     form.addEventListener('reset', event => {
       setTimeout(() => {
         if (!event.defaultPrevented && !signal.aborted) {
+          message.remove();
           show(steps().find(step => step.hasAttribute('data-current')) || steps()[0], false);
         }
       });
@@ -146,6 +172,7 @@
     form._destroy = () => {
       controller.abort();
       observer.disconnect();
+      message.remove();
       for (const step of form.querySelectorAll(':scope > fieldset')) {
         step.hidden = false;
       }
