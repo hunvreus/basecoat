@@ -18,7 +18,7 @@
   popover_attrs={},
   menu_attrs={}
 ) %}
-{% set id = id or ("dropdown-menu-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("dropdown-menu-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 
 <div
   id="{{ id }}"
@@ -86,16 +86,21 @@
           {% endfor %}
         {% endif %}
       >
-        <div role="heading" id="{{ group_label_id }}">{{ item.label }}</div>
+        <div data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label }}</div>
         {{ render_dropdown_items(item.items, item_id) if item.items }}
       </div>
     {% elif item.type == "separator" %}
       <hr role="separator" />
+    {% elif item.type == "checkbox" or item.type == "radio" %}
+      <div id="{{ item_id }}" role="menuitem{{ item.type }}" aria-checked="{{ 'true' if item.checked else 'false' }}"
+        {% for key, value in item.attrs %}{% if key != 'role' and key != 'aria-checked' %}{{ key }}="{{ value }}"{% endif %}{% endfor %}>
+        <span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>{{ item.label | safe }}</span>{% if item.shortcut %}<kbd>{{ item.shortcut }}</kbd>{% endif %}
+      </div>
     {% elif item.type == "item" or not item.type %}
       {% if item.url %}
         <a
           id="{{ item_id }}"
-          role="menuitem"
+          role="menuitem"{% if not item.attrs or item.attrs.tabindex is not defined %} tabindex="-1"{% endif %}
           href="{{ item.url }}"
           {% if item.attrs %}
             {% for key, value in item.attrs %}
@@ -105,6 +110,7 @@
         >
           {% if item.icon %}{{ item.icon | safe }}{% endif %}
           {{ item.label | safe }}
+          {% if item.shortcut %}<kbd>{{ item.shortcut }}</kbd>{% endif %}
         </a>
       {% else %}
         <div
@@ -118,6 +124,7 @@
         >
           {% if item.icon %}{{ item.icon | safe }}{% endif %}
           {{ item.label | safe }}
+          {% if item.shortcut %}<kbd>{{ item.shortcut }}</kbd>{% endif %}
         </div>
       {% endif %}
     {% endif %}

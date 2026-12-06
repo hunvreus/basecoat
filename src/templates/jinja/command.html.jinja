@@ -18,14 +18,13 @@
   input_attrs={},
   menu_attrs={}
 ) %}
-{% set id = id or ("command-" ~ range(100000, 999999) | random | string) %}
+{% set id = id or ("command-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 {% set main_attrs = main_attrs or {} %}
 {% set input_attrs = input_attrs or {} %}
 {% set menu_attrs = menu_attrs or {} %}
 <div
   id="{{ id }}"
   class="command {{ main_attrs.class | default('') }}"
-  aria-label="Command menu"
   {% for key, value in main_attrs.items() %}
     {% if key != 'class' %}{{ key }}="{{ value }}"{% endif %}
   {% endfor %}
@@ -41,6 +40,7 @@
       spellcheck="false"
       aria-autocomplete="list"
       role="combobox"
+      {% if not input_attrs.get('aria-label') and not input_attrs.get('aria-labelledby') %}aria-label="Search commands"{% endif %}
       aria-expanded="true"
       aria-controls="{{ id }}-menu"
       {% for key, value in input_attrs.items() %}
@@ -49,7 +49,8 @@
     >
   </header>
   <div
-    role="menu"
+    role="listbox"
+    {% if not menu_attrs.get('aria-label') and not menu_attrs.get('aria-labelledby') %}aria-label="Commands"{% endif %}
     id="{{ id }}-menu"
     aria-orientation="vertical"
     data-empty="{{ empty_text }}"
@@ -89,7 +90,7 @@
   menu_attrs={},
   open=False
 ) %}
-{% set id = id or ("command-dialog-" ~ range(100000, 999999) | random | string) %}
+{% set id = id or ("command-dialog-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 {% set dialog_attrs = dialog_attrs or {} %}
 {% set input_attrs = input_attrs or {} %}
 {% set menu_attrs = menu_attrs or {} %}
@@ -115,6 +116,7 @@
         spellcheck="false"
         aria-autocomplete="list"
         role="combobox"
+        {% if not input_attrs.get('aria-label') and not input_attrs.get('aria-labelledby') %}aria-label="Search commands"{% endif %}
         aria-expanded="true"
         aria-controls="{{ id }}-menu"
         {% for key, value in input_attrs.items() %}
@@ -123,7 +125,8 @@
       >
     </header>
     <div
-      role="menu"
+      role="listbox"
+      {% if not menu_attrs.get('aria-label') and not menu_attrs.get('aria-labelledby') %}aria-label="Commands"{% endif %}
       id="{{ id }}-menu"
       aria-orientation="vertical"
       data-empty="{{ empty_text }}"
@@ -149,7 +152,7 @@
     - { type: "item", label: "Text or HTML", icon: "HTML", url: "href", keywords: "search terms", disabled: true, attrs: {} }
     - { type: "group", label: "Group Title", items: [...] }
     - { type: "separator" }
-    Note: Use attrs to add data-label for alternative search text if needed. If url is provided, renders as <a role="menuitem"> instead of <div role="menuitem">. Label supports HTML (marked as safe).
+    Note: Use attrs to add data-label for alternative search text if needed. If url is provided, renders as <a role="option"> instead of <div role="option">. Label supports HTML (marked as safe).
   @param parent_id_prefix {string} [optional] - The prefix for the item id.
 #}
 {% macro render_command_items(items, parent_id_prefix="items") %}
@@ -167,22 +170,23 @@
           {% endfor %}
         {% endif %}
       >
-        <span role="heading" id="{{ group_label_id }}">{{ item.label | default('') | safe }}</span>
+        <span data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | default('') | safe }}</span>
         {{ render_command_items(item.get('items', []), item_id) if item.get('items') }}
       </div>
     {% elif item_type == "separator" %}
-      <hr role="separator" />
+      <hr aria-hidden="true" role="separator" />
     {% elif item_type == "item" %}
       {% if item.url is defined and item.url %}
         <a
           id="{{ item_id }}"
-          href="{{ item.url }}"
-          role="menuitem"
+          {% if not item.get("disabled") %}href="{{ item.url }}"{% endif %}
+          tabindex="-1"
+          role="option"
           {% if item.keywords is defined and item.keywords %}data-keywords="{{ item.keywords }}"{% endif %}
           {% if item.disabled is defined and item.disabled %}aria-disabled="true"{% endif %}
           {% if item.attrs is defined and item.attrs %}
             {% for key, value in item.attrs.items() %}
-              {% if key != "href" %}{{ key }}="{{ value }}"{% endif %}
+              {% if key != "href" and key != "tabindex" %}{{ key }}="{{ value }}"{% endif %}
             {% endfor %}
           {% endif %}
         >
@@ -192,7 +196,7 @@
       {% else %}
         <div
           id="{{ item_id }}"
-          role="menuitem"
+          role="option"
           {% if item.keywords is defined and item.keywords %}data-keywords="{{ item.keywords }}"{% endif %}
           {% if item.disabled is defined and item.disabled %}aria-disabled="true"{% endif %}
           {% if item.attrs is defined and item.attrs %}

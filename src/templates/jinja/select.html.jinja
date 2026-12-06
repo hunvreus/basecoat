@@ -29,7 +29,7 @@
   listbox_attrs={},
   input_attrs={}
 ) %}
-{% set id = id or ("select-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("select-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 {% set main_attrs = main_attrs or {} %}
 {% set trigger_attrs = trigger_attrs or {} %}
 {% set popover_attrs = popover_attrs or {} %}
@@ -43,48 +43,27 @@
 {% else %}
   {% set selectedArray = [] %}
 {% endif %}
-{% set first_option = namespace(item=None) %}
-{% set selected_options = namespace(items=[]) %}
-
-{% if items %}
-  {% for item in items %}
-    {% set item_type = item.type | default("item") %}
-    {% if item_type == "group" %}
-      {% for sub_item in item.get('items', []) %}
-        {% if not first_option.item %}
-          {% set first_option.item = sub_item %}
-        {% endif %}
-        {% if sub_item.value in selectedArray %}
-          {% set selected_options.items = selected_options.items + [sub_item] %}
-        {% endif %}
-      {% endfor %}
-    {% else %}
-      {% if not first_option.item %}
-        {% set first_option.item = item %}
-      {% endif %}
-      {% if item.value in selectedArray %}
-        {% set selected_options.items = selected_options.items + [item] %}
+{% set matches = namespace(items=[], first=none) %}
+{% macro collect(options) %}
+  {% for item in options %}
+    {% set kind = item.type | default('item') %}
+    {% if kind == 'group' %}
+      {{ collect(item.get('items', [])) }}
+    {% elif kind == 'item' %}
+      {% set label = item.label | default(item.value | default('')) %}
+      {% set value = item.value if item.value is defined and item.value is not none else label | striptags | trim %}
+      {% set option = {'value': value, 'label': label} %}
+      {% if matches.first is none %}{% set matches.first = option %}{% endif %}
+      {% if value in selectedArray %}
+        {% set matches.items = matches.items + [option] %}
       {% endif %}
     {% endif %}
   {% endfor %}
-{% endif %}
-
-{% set default_option = (selected_options.items[0] if selected_options.items else (none if placeholder else first_option.item)) %}
-{% set labels = [] %}
-{% if multiple and selected_options.items %}
-  {% for opt in selected_options.items %}
-    {% set labels = labels + [opt.label] %}
-  {% endfor %}
-{% endif %}
-{% set default_label = (', '.join(labels) if (multiple and selected_options.items) else ((placeholder or '') if (placeholder and not selected_options.items) else (default_option.label if default_option else ''))) %}
-{% set selected_payload = namespace(items=[]) %}
-{% if multiple and selected_options.items %}
-  {% for opt in selected_options.items %}
-    {% set selected_payload.items = selected_payload.items + [{'value': opt.value, 'label': opt.label}] %}
-  {% endfor %}
-{% elif default_option %}
-  {% set selected_payload.items = [{'value': default_option.value, 'label': default_option.label}] %}
-{% endif %}
+{% endmacro %}
+{% set ignored = collect(items) %}
+{% set options = matches.items %}
+{% set default_option = options[0] if options | length else (matches.first if not multiple and not placeholder else none) %}
+{% set default_label = options | join(', ', attribute='label') if multiple and options | length else (default_option.label if default_option else (placeholder or '')) %}
 
 <div
   id="{{ id }}"
@@ -107,8 +86,8 @@
       {% if key != 'class' %}{{ key }}="{{ value }}"{% endif %}
     {% endfor %}
   >
-    <span class="truncate">{{ default_label }}</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down-icon lucide-chevron-down text-muted-foreground opacity-50 shrink-0"><path d="m6 9 6 6 6-6"/></svg>
+    <span>{{ default_label }}</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </button>
   <div
     id="{{ id }}-popover"
@@ -138,7 +117,7 @@
   <input
     type="hidden"
     name="{{ name or id ~ '-value' }}"
-    value="{% if format == 'object' %}{{ (selected_payload.items if multiple else (selected_payload.items[0] if selected_payload.items else none)) | tojson }}{% elif multiple %}{{ selectedArray | tojson }}{% else %}{{ (default_option.value if default_option) or '' }}{% endif %}"
+    value="{% if format == 'object' %}{{ (options if multiple else default_option) | tojson | forceescape }}{% elif multiple %}{{ selectedArray | tojson | forceescape }}{% else %}{{ default_option.value if default_option else '' }}{% endif %}"
     {% for key, value in input_attrs.items() %}
       {% if key != 'name' and key != 'value' %}{{ key }}="{{ value }}"{% endif %}
     {% endfor %}
@@ -167,24 +146,26 @@
           {% endfor %}
         {% endif %}
       >
-        <div role="heading" id="{{ group_label_id }}">{{ item.label | default('') }}</div>
+        <div data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | default('') }}</div>
         {{ render_select_items(item.get('items', []), selectedArray, item_id) if item.get('items') }}
       </div>
     {% elif item_type == "separator" %}
       <hr role="separator" />
     {% elif item_type == "item" %}
+      {% set label = item.label | default(item.value | default('')) %}
+      {% set value = item.value if item.value is defined and item.value is not none else label | striptags | trim %}
       <div
         id="{{ item_id }}"
         role="option"
         {% if item.value is defined and item.value is not none %}data-value="{{ item.value }}"{% endif %}
-        {% if item.value is defined and item.value in selectedArray %}aria-selected="true"{% endif %}
+        {% if value in selectedArray %}aria-selected="true"{% endif %}
         {% if item.attrs is defined and item.attrs %}
           {% for key, value in item.attrs.items() %}
             {{ key }}="{{ value }}"
           {% endfor %}
         {% endif %}
       >
-        {{ item.label | default(item.value | default('')) | safe }}
+        {{ label | safe }}
       </div>
     {% endif %}
   {% endfor %}

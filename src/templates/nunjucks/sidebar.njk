@@ -26,14 +26,15 @@
   content_attrs={},
   footer_attrs={}
 ) %}
+{% set id = id or main_attrs.id or ("sidebar-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 <aside
-  {% if id %}id="{{ id }}"{% endif %}
+  id="{{ id }}"
   class="sidebar {{ main_attrs.class }}"
   data-side="{{ side if side else "left" }}"
   aria-hidden="{{ "true" if not open else "false" }}"
   {{ "inert" if not open }}
   {% for key, value in main_attrs %}
-    {% if key != "class" %}{{ key }}="{{ value }}"{% endif %}
+    {% if key != "class" and key != "id" %}{{ key }}="{{ value }}"{% endif %}
   {% endfor %}
 >
   <nav
@@ -55,7 +56,7 @@
       {% endfor %}
     >
       {% if menu %}
-        {{ render_sidebar_content(menu, id ~ "-content" if id else "content") }}
+        {{ render_sidebar_content(menu, id ~ "-content") }}
       {% else %}
         {{ caller() if caller }}
       {% endif %}

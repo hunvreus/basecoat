@@ -21,7 +21,7 @@
     default_tab_index=1
   )
 %}
-{% set id = id or ("tabs-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("tabs-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 {% set main_attrs = main_attrs or {} %}
 {% set tablist_attrs = tablist_attrs or {} %}
 {% set orientation = tablist_attrs.get('aria-orientation', 'horizontal') %}
@@ -60,22 +60,8 @@
   </nav>
 
   {% for tabset in tabsets %}
-    {% if tabset.panel is defined and tabset.panel %}
-      <div
-        role="tabpanel"
-        id="{{ id }}-panel-{{ loop.index }}"
-        aria-labelledby="{{ id }}-tab-{{ loop.index }}"
-        tabindex="-1"
-        {% if loop.index != default_tab_index %}hidden{% endif %}
-        {% if tabset.panel_attrs is defined and tabset.panel_attrs %}
-          {% for key, value in tabset.panel_attrs.items() %}
-            {{ key }}="{{ value }}"
-          {% endfor %}
-        {% endif %}
-      >
-        {{ tabset.panel | safe }}
-      </div>
-    {% endif %}
+    {% set attrs = tabset.panel_attrs | default({}) %}
+    <div role="tabpanel" id="{{ id }}-panel-{{ loop.index }}" aria-labelledby="{{ id }}-tab-{{ loop.index }}" tabindex="{{ attrs.tabindex | default(0) }}"{% if loop.index != default_tab_index %} hidden{% endif %}{% for key, value in attrs.items() %}{% if key != 'tabindex' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>{{ tabset.panel | default('') | safe }}</div>
   {% endfor %}
 </div>
 {% endmacro %}

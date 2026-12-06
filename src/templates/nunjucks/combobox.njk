@@ -32,10 +32,10 @@
   listbox_attrs={},
   hidden_input_attrs={}
 ) %}
-{% set id = id or ("combobox-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("combobox-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 {% set selected_values = [] %}
 {% set selected_entries = [] %}
-{% if selected is defined and selected is iterable and selected is not string %}
+{% if selected is defined and selected != null and selected is iterable and selected is not string %}
   {% for item in selected %}
     {% if item.value is defined %}
       {% set selected_values = (selected_values.push(item.value), selected_values) %}
@@ -54,7 +54,7 @@
     {% set selected_entries = [{ value: selected, label: selected }] %}
   {% endif %}
 {% endif %}
-{% set hidden_value = ((selected_entries | dump if multiple else ((selected_entries[0] if selected_entries[0] else None) | dump)) if format == "object" else (selected_values | dump if multiple else (selected_values[0] if selected_values[0] else ''))) %}
+{% set hidden_value = ((selected_entries | dump if multiple else ((selected_entries[0] if selected_entries | length else None) | dump)) if format == "object" else (selected_values | dump if multiple else (selected_values[0] if selected_values | length else ''))) %}
 
 <div
   id="{{ id }}"
@@ -100,7 +100,7 @@
     >
     <span role="group" data-align="inline-end">
       <button type="button" data-clear aria-label="Clear selection">
-        <svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
       <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="Open suggestions" aria-haspopup="listbox" aria-expanded="false" aria-controls="{{ id }}-listbox">
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>

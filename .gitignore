@@ -13,7 +13,7 @@ node_modules/
 # Logs
 npm-debug.log*
 dist/
-templates/
+/templates/
 site/dist/
 site/public/assets/js/
 site/public/fragments/

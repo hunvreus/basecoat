@@ -1,16 +1,93 @@
 {#
-  Renders a dialog component with optional trigger, header, body, and footer.
+  Dialog-family macros: dialog(), alert_dialog(), sheet(), and drawer().
+  Each renders an optional trigger button and a native <dialog> with an optional header, body, and footer.
 
-  @param id {string} - Unique identifier for the dialog component.
-  @param trigger {string} [optional] - Text or HTML for the button that triggers the dialog.
-  @param title {string} [optional] - Title text displayed in the dialog header.
-  @param description {string} [optional] - Description text displayed below the title.
-  @param footer {string} [optional] - HTML content for the dialog footer.
+  Shared arguments:
+  @param id {string} [optional] - Unique identifier for the dialog. Generated when omitted.
+  @param trigger {string} [optional] - Text or HTML for the button that opens the dialog.
+  @param title {string} [optional] - Title displayed in the header and referenced by aria-labelledby.
+  @param description {string} [optional] - Description displayed below the title and referenced by aria-describedby.
+  @param footer {string} [optional] - HTML content for the footer.
   @param trigger_attrs {object} [optional] - Additional HTML attributes for the trigger button.
-  @param dialog_attrs {object} [optional] - Additional HTML attributes for the dialog content container.
-  @param header_attrs {object} [optional] - Additional HTML attributes for the dialog header.
-  @param body_attrs {object} [optional] - Additional HTML attributes for the dialog body section.
-  @param footer_attrs {object} [optional] - Additional HTML attributes for the dialog footer.
+  @param dialog_attrs {object} [optional] - Additional HTML attributes for the <dialog> element.
+  @param header_attrs {object} [optional] - Additional HTML attributes for the header.
+  @param body_attrs {object} [optional] - Additional HTML attributes for the body section (call block content).
+  @param footer_attrs {object} [optional] - Additional HTML attributes for the footer.
+#}
+
+{# Internal renderer shared by the dialog-family macros. Not part of the public API. #}
+{% macro render_dialog(component, wrapper, id, trigger, title, description, footer, body, media, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, open, close_button, close_label, close_on_overlay_click) %}
+{% set dialog_attrs = dialog_attrs or {} %}
+{% set trigger_attrs = trigger_attrs or {} %}
+{% set header_attrs = header_attrs or {} %}
+{% set body_attrs = body_attrs or {} %}
+{% set footer_attrs = footer_attrs or {} %}
+{% if trigger %}
+<button
+  type="button"
+  onclick="document.getElementById('{{ id }}').showModal()"
+  {% for key, value in trigger_attrs.items() %}
+    {{ key }}="{{ value }}"
+  {% endfor %}
+>
+  {{ trigger | safe }}
+</button>
+{% endif %}
+<dialog
+  {% if component == "alert-dialog" and not dialog_attrs.get("role") %}role="alertdialog"{% endif %}
+  id="{{ id }}"
+  class="{{ component }} {{ dialog_attrs.class | default('') }}"
+  {% if side %}data-side="{{ side }}"{% endif %}
+  {% if title %}aria-labelledby="{{ id }}-title"{% endif %}
+  {% if description %}aria-describedby="{{ id }}-description"{% endif %}
+  {% if open %}open{% endif %}
+  {% if close_on_overlay_click %}onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"{% endif %}
+  {% for key, value in dialog_attrs.items() %}
+    {% if key != 'class' and not (side and key == 'data-side') %}{{ key }}="{{ value }}"{% endif %}
+  {% endfor %}
+>
+  <{{ wrapper }}>
+    {% if title or description or media %}
+      <header
+        {% for key, value in header_attrs.items() %}
+          {{ key }}="{{ value }}"
+        {% endfor %}
+      >
+        {% if media %}<figure>{{ media | safe }}</figure>{% endif %}
+        {% if title %}<h2 id="{{ id }}-title">{{ title | safe }}</h2>{% endif %}
+        {% if description %}<p id="{{ id }}-description">{{ description | safe }}</p>{% endif %}
+      </header>
+    {% endif %}
+    {% if body %}
+      <section
+        {% for key, value in body_attrs.items() %}
+          {{ key }}="{{ value }}"
+        {% endfor %}
+      >
+        {{ body }}
+      </section>
+    {% endif %}
+    {% if footer %}
+      <footer
+        {% for key, value in footer_attrs.items() %}
+          {{ key }}="{{ value }}"
+        {% endfor %}
+      >
+        {{ footer | safe }}
+      </footer>
+    {% endif %}
+    {% if close_button %}
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="{{ close_label }}" onclick="this.closest('dialog').close()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    {% endif %}
+  </{{ wrapper }}>
+</dialog>
+{% endmacro %}
+
+{#
+  Renders a dialog.
+
   @param open {boolean} [optional] [default=false] - Whether the dialog should be open initially.
   @param close_button {boolean} [optional] [default=true] - Whether to include a close button.
   @param close_on_overlay_click {boolean} [optional] [default=true] - Whether clicking the overlay closes the dialog.
@@ -30,68 +107,72 @@
   close_button=true,
   close_on_overlay_click=true
 ) %}
-{% set id = id or ("dialog-" + (range(100000, 999999) | random | string)) %}
-{% set dialog_attrs = dialog_attrs or {} %}
-{% set trigger_attrs = trigger_attrs or {} %}
-{% set header_attrs = header_attrs or {} %}
-{% set body_attrs = body_attrs or {} %}
-{% set footer_attrs = footer_attrs or {} %}
-{% if trigger %}
-<button
-  type="button"
-  onclick="document.getElementById('{{ id }}').showModal()"
-  {% for key, value in trigger_attrs.items() %}
-    {{ key }}="{{ value }}"
-  {% endfor %}
->
-  {{ trigger | safe }}
-</button>
-{% endif %}
-<dialog
-  id="{{ id }}"
-  class="dialog {{ dialog_attrs.class | default('') }}"
-  {% if title %}aria-labelledby="{{ id }}-title"{% endif %}
-  {% if description %}aria-describedby="{{ id }}-description"{% endif %}
-  {% if open %}open{% endif %}
-  {% if close_on_overlay_click %}onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"{% endif %}
-  {% for key, value in dialog_attrs.items() %}
-    {% if key != 'class' %}{{ key }}="{{ value }}"{% endif %}
-  {% endfor %}
->
-  <div>
-    {% if title or description %}
-      <header
-        {% for key, value in header_attrs.items() %}
-          {{ key }}="{{ value }}"
-        {% endfor %}
-      >
-        {% if title %}<h2 id="{{ id }}-title">{{ title | safe }}</h2>{% endif %}
-        {% if description %}<p id="{{ id }}-description">{{ description | safe }}</p>{% endif %}
-      </header>
-    {% endif %}
-    {% if caller is defined %}
-      <section
-        {% for key, value in body_attrs.items() %}
-          {{ key }}="{{ value }}"
-        {% endfor %}
-      >
-        {{ caller() }}
-      </section>
-    {% endif %}
-    {% if footer %}
-      <footer
-        {% for key, value in footer_attrs.items() %}
-          {{ key }}="{{ value }}"
-        {% endfor %}
-      >
-        {{ footer | safe }}
-      </footer>
-    {% endif %}
-    {% if close_button %}
-      <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-    {% endif %}
-  </div>
-</dialog>
+{{ render_dialog("dialog", "div", id or ("dialog-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller is defined else none, none, none, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, open, close_button, "Close dialog", close_on_overlay_click) }}
+{% endmacro %}
+
+{#
+  Renders an alert dialog. It has no close button and ignores overlay clicks, so the user must choose an action.
+
+  @param media {string} [optional] - Trusted HTML for an icon or image, rendered in a <figure> in the header.
+#}
+{% macro alert_dialog(
+  id=None,
+  trigger=None,
+  title=None,
+  description=None,
+  footer=None,
+  media=None,
+  dialog_attrs={},
+  trigger_attrs={},
+  header_attrs={},
+  body_attrs={},
+  footer_attrs={}
+) %}
+{{ render_dialog("alert-dialog", "div", id or ("alert-dialog-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller is defined else none, media, none, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, false, none, false) }}
+{% endmacro %}
+
+{#
+  Renders a sheet. Requires the Drawer script, which handles overlay clicks and animated closing.
+
+  @param side {string} [optional] [default="right"] - Edge to attach to: top, right, bottom, or left.
+  @param close_button {boolean} [optional] [default=true] - Whether to include a close button.
+#}
+{% macro sheet(
+  id=None,
+  trigger=None,
+  title=None,
+  description=None,
+  footer=None,
+  side="right",
+  dialog_attrs={},
+  trigger_attrs={},
+  header_attrs={},
+  body_attrs={},
+  footer_attrs={},
+  close_button=true
+) %}
+{{ render_dialog("sheet", "article", id or ("sheet-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller is defined else none, none, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, close_button, "Close sheet", false) }}
+{% endmacro %}
+
+{#
+  Renders a drawer. Requires the Drawer script, which handles overlay clicks and animated closing.
+
+  @param side {string} [optional] - Edge to attach to: top, right, bottom, or left. Defaults to bottom when omitted.
+  @param close_button {boolean} [optional] [default=false] - Whether to include a close button.
+#}
+{% macro drawer(
+  id=None,
+  trigger=None,
+  title=None,
+  description=None,
+  footer=None,
+  side=None,
+  dialog_attrs={},
+  trigger_attrs={},
+  header_attrs={},
+  body_attrs={},
+  footer_attrs={},
+  close_button=false
+) %}
+{{ render_dialog("drawer", "article", id or ("drawer-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))), trigger, title, description, footer, caller() if caller is defined else none, none, side, dialog_attrs, trigger_attrs, header_attrs, body_attrs, footer_attrs, false, close_button, "Close drawer", false) }}
 {% endmacro %}
