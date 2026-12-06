@@ -173,8 +173,8 @@ function checkSite() {
   if (!download || !fs.existsSync(path.join(dist, download)) || !table.includes('data-payments-example')) {
     errors.push('The Data Table Markdown must include the example markup and a downloadable script');
   }
-  for (const file of ['components/data-table.md', 'components/code-block.md', 'components/chart.md', 'llms-full.txt']) {
-    if (/<(?:DataTableExample|CodeBlockExample|ChartExamples)\b/.test(fs.readFileSync(path.join(dist, file), 'utf8'))) {
+  for (const file of ['components/data-table.md', 'components/code-block.md', 'components/chart.md', 'components/calendar.md', 'components/date-picker.md', 'components/message-scroller.md', 'llms-full.txt']) {
+    if (/<(?:DataTableExample|CodeBlockExample|ChartExamples|CalendarDependency|NaturalDateExample|MessageScrollerExample)\b/.test(fs.readFileSync(path.join(dist, file), 'utf8'))) {
       errors.push(`${file} contains an unrendered example component`);
     }
   }

@@ -10,7 +10,7 @@ Select a day or a date range using a keyboard-accessible calendar.
 <div class="calendar rounded-lg border" id="calendar-demo">
   <input hidden />
 </div>
-<script>{`
+<script type="module">{`
 {
   const root = document.getElementById('calendar-demo');
   basecoat.calendar(root, {
@@ -28,7 +28,7 @@ Load [Flatpickr](https://flatpickr.js.org/) before the Basecoat scripts on pages
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 ```
 
-Load `basecoat.js` followed by `date-picker.js` (`basecoat-css/date-picker` with npm). If your page already loads `all.js`, add only `date-picker.js` after it. Every Basecoat style bundle includes the calendar CSS. The theme controls colors and the `--cell-size` and `--cell-radius` properties. You can also target Flatpickr elements directly, such as `.calendar .flatpickr-day.selected`.
+Load `basecoat.js` followed by `date-picker.js` (`basecoat-css/date-picker` with npm). If your page already loads `all.js`, add only `date-picker.js` after it. Place the example’s module script after those imports or deferred scripts so the helper is available before configuration. Every Basecoat style bundle includes the calendar CSS. The theme controls colors and the `--cell-size` and `--cell-radius` properties. You can also target Flatpickr elements directly, such as `.calendar .flatpickr-day.selected`.
 
 ```html
 <div class="calendar rounded-lg border">
@@ -56,7 +56,7 @@ Basecoat initializes `.calendar` automatically. To configure a standalone calend
 <div class="calendar rounded-lg border" id="calendar-range-demo">
   <input hidden />
 </div>
-<script>{`
+<script type="module">{`
 {
   const year = new Date().getFullYear();
   const root = document.getElementById('calendar-range-demo');
@@ -75,7 +75,7 @@ Flatpickr provides a month dropdown and an editable numeric year.
 <div class="calendar rounded-lg border" id="caption-calendar">
   <input hidden />
 </div>
-<script>{`
+<script type="module">{`
 {
   const root = document.getElementById('caption-calendar');
   basecoat.calendar(root, {
@@ -104,20 +104,24 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
     <button type="button" class="btn flex-1" data-size="sm" data-variant="outline" value="14">In 2 weeks</button>
   </footer>
 </div>
-<script>{`
+<script type="module">{`
 {
   const year = new Date().getFullYear();
   const root = document.getElementById('preset-date');
+  const footer = root.closest('.card').querySelector('footer');
   basecoat.calendar(root, {
     defaultDate: new Date(year, 1, 12),
-    onReady(_, __, calendar) { calendar.jumpToDate(new Date()); }
-  });
-  root.closest('.card').querySelector('footer').addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    const date = new Date();
-    date.setDate(date.getDate() + Number(button.value));
-    root.querySelector('input')._flatpickr.setDate(date, true);
+    onReady(_, __, calendar) {
+      calendar.jumpToDate(new Date());
+      footer.onclick = event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const date = new Date();
+        date.setDate(date.getDate() + Number(button.value));
+        calendar.setDate(date, true);
+      };
+    },
+    onDestroy() { footer.onclick = null; }
   });
 }
 `}</script>
@@ -149,7 +153,7 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
     </div>
   </footer>
 </div>
-<script>{`
+<script type="module">{`
 {
   const year = new Date().getFullYear();
   const root = document.getElementById('time-calendar');
@@ -168,7 +172,7 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
     <input hidden />
   </div>
 </div>
-<script>{`
+<script type="module">{`
 {
   const year = new Date().getFullYear();
   const root = document.getElementById('booked-calendar');
@@ -189,7 +193,7 @@ This booking example shows nightly rates of $100 on weekdays and $120 on weekend
     <input hidden />
   </div>
 </div>
-<script>{`
+<script type="module">{`
 {
   const year = new Date().getFullYear();
   const root = document.getElementById('nightly-rates');
@@ -218,7 +222,7 @@ Enable Flatpickr’s `weekNumbers` option to display the week number beside each
     <input hidden />
   </div>
 </div>
-<script>{`
+<script type="module">{`
 {
   const year = new Date().getFullYear();
   const root = document.getElementById('weeks-calendar');
@@ -239,11 +243,17 @@ Enable Flatpickr’s `weekNumbers` option to display the week number beside each
 
 Load Flatpickr’s Arabic locale after the main script and set `lang="ar"` and `dir="rtl"` on the calendar. Flatpickr uses the Gregorian calendar. The Persian and Hijri calendars shown upstream require a different calendar engine.
 
+With npm, import `flatpickr/dist/l10n/ar.js`. With browser scripts, load the locale after Flatpickr.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/ar.js"></script>
+```
+
 <Preview class="grid w-full grid-cols-[minmax(0,1fr)] min-h-[334px] max-w-full place-items-center">
 <div class="calendar rounded-lg border [--cell-size:2.25rem]" id="rtl-calendar" dir="rtl" lang="ar">
   <input hidden />
 </div>
-<script>{`
+<script type="module">{`
 {
   const root = document.getElementById('rtl-calendar');
   basecoat.calendar(root, {

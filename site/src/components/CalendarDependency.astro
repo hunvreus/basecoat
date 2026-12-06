@@ -9,6 +9,6 @@ window.basecoat?.init('calendar');
 window.basecoat?.init('date-picker');`;
 ---
 {Astro.locals.markdownExamples && <template data-md-example="CalendarDependency" data-source=""></template>}
-<!-- Preview scripts configure calendars synchronously, including during an htmx swap. -->
+<!-- Register the adapter before the preview modules configure their calendars. -->
 <script is:inline set:html={`if (!window.basecoat.calendar) { ${adapter} }`}></script>
 <script is:inline type="module" set:html={setup}></script>
