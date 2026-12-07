@@ -1,0 +1,147 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+import arrowUp from 'lucide-static/icons/arrow-up.svg?raw';
+import arrowDown from 'lucide-static/icons/arrow-down.svg?raw';
+import resetIcon from 'lucide-static/icons/rotate-cw.svg?raw';
+import emptyIcon from 'lucide-static/icons/message-circle-dashed.svg?raw';
+import plus from 'lucide-static/icons/plus.svg?raw';
+import paperclip from 'lucide-static/icons/paperclip.svg?raw';
+import imageIcon from 'lucide-static/icons/image.svg?raw';
+import telescope from 'lucide-static/icons/telescope.svg?raw';
+import globe from 'lucide-static/icons/globe.svg?raw';
+import examples from '../data/message-scroller.json';
+import { exampleScript } from '../scripts/message-scroller-examples';
+
+const { variant = 'demo', title = 'New Chat' } = Astro.props;
+const id = 'conversation-' + variant;
+const example = examples[variant];
+const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const icon = svg => svg.slice(svg.indexOf('<svg')).replace('<svg', '<svg aria-hidden="true"').replace(/\s+/g, ' ').trim();
+const indent = (html, spaces) => html.replace(/^/gm, ' '.repeat(spaces));
+const contents = text => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+const statusMessages = () => Array.from({ length: 12 }, (_, i) => i % 2 === 0
+  ? ['user', `Review scroll checkpoint ${i + 1}.`]
+  : ['assistant', `Checkpoint ${i + 1} is synced. The footer updates as the viewport moves.\n\nAt the first message, you can only scroll down. Move into the middle of the transcript to scroll in both directions.\n\nAt the latest message, you can only scroll up.`]);
+const messages = variant === 'status' ? statusMessages() : (example.messages ?? examples.demo.messages);
+const initial = { context: 2, group: 3, opening: 4, history: 5, commands: messages.length, visibility: messages.length, status: messages.length }[variant] ?? 0;
+const first = variant === 'history' ? messages.length - initial : 0;
+const peek = { demo: 64, anchoring: 64, group: 64, context: 88, streaming: 64, opening: 64, animation: 64, visibility: 12 }[variant];
+const composer = ['demo', 'context', 'streaming'].includes(variant);
+const scripted = composer || variant === 'animation';
+const canReset = !['commands', 'opening', 'visibility', 'status'].includes(variant);
+const button = (label, svg, attributes, size = 'icon-sm', className = '') => `<button type="button" aria-label="${label}" class="btn${className ? ' ' + className : ''}" data-size="${size}" ${attributes}>${icon(svg)}</button>`;
+const send = button('Send', arrowUp, 'data-send', composer ? 'icon-sm' : 'icon', composer ? 'ms-auto' : '');
+function message([role, text], index) {
+  if (role === 'event') return `<p class="marker" data-variant="separator" data-anchor><span>${escape(text)}</span></p>`;
+  const user = role === 'user';
+  const anchor = user && !['history', 'anchoring'].includes(variant) && (variant !== 'group' || index === 2);
+  const sender = variant === 'group' && !user
+    ? `<header>${role === 'assistant' ? 'Mary (Agent)' : 'Rocky'}</header>`
+    : `<span class="sr-only">${user ? 'You' : 'Assistant'}:</span>`;
+  const paragraphs = text.split('\n\n').map(p => `<p${p.includes('\n') ? ' class="whitespace-pre-line"' : ''}>${contents(p)}</p>`);
+  const body = paragraphs.length === 1 ? paragraphs[0] : `<div class="space-y-3">
+${indent(paragraphs.join('\n'), 2)}
+</div>`;
+  const target = user && ['commands', 'visibility'].includes(variant) ? ` data-message="${index}"` : '';
+  return `<article class="message"${target}${user ? ' data-align="end"' : ''}${anchor ? ' data-anchor' : ''}>
+  <div>
+    ${sender}
+    <div class="bubble" data-variant="${user ? 'muted' : role === 'Rocky' ? 'tinted' : 'ghost'}">
+${indent(body, 6)}
+    </div>
+  </div>
+</article>`;
+}
+const rows = messages.map(message);
+const empty = example.empty ? `<section class="empty">
+  <header>
+    <figure>${icon(emptyIcon)}</figure>
+    <h3>${example.empty[0]}</h3>
+    <p>${example.empty[1]}</p>
+  </header>
+</section>` : '';
+const jumpItems = messages.flatMap(([role, text], i) => role === 'user' ? [`<button type="button" role="menuitem" data-jump="${i}"><span class="truncate">${escape(text)}</span></button>`] : []);
+function menu(label, triggerAttrs, triggerContent, items, options, className = '') {
+  const name = id + '-menu';
+  return `<div class="dropdown-menu${className ? ' ' + className : ''}">
+  <button type="button" id="${name}-trigger" aria-label="${label}" aria-haspopup="menu" aria-expanded="false" aria-controls="${name}" class="btn" ${triggerAttrs}>${triggerContent}</button>
+  <div data-popover aria-hidden="true" ${options}>
+    <div role="menu" id="${name}" aria-labelledby="${name}-trigger">
+${indent(items.join('\n'), 6)}
+    </div>
+  </div>
+</div>`;
+}
+const files = () => menu('Add files', 'data-size="icon-sm" data-variant="outline"', icon(plus),
+  ['Add Photos &amp; Files', 'Create Image', 'Deep Research', 'Web Search'].map((label, i) =>
+    `${i === 1 ? '<hr role="separator" />\n' : ''}<button type="button" role="menuitem">${icon([paperclip, imageIcon, telescope, globe][i])}${label}</button>`), 'data-side="top" class="w-44"');
+const reset = button('Reset ' + title, resetIcon, 'data-variant="outline" data-reset' + (variant === 'context' || variant === 'demo' ? '' : ' disabled'), 'icon', 'card-action');
+const headerAction = canReset ? reset : variant === 'commands' ? menu('Jump to a message', 'data-variant="secondary"', 'Jump to...', ['<div data-group-label>Conversations</div>', ...jumpItems], 'data-align="end" class="w-64"', 'card-action') : '';
+const outline = variant === 'visibility' ? `<div class="popover absolute end-1 top-1/2 z-10 -translate-y-1/2 sm:start-full sm:end-auto">
+  <button type="button" class="btn flex-col gap-1" data-variant="ghost" data-size="icon" aria-label="Open transcript outline" aria-expanded="false" aria-controls="${id}-outline">
+    ${jumpItems.map((_, i) => `<span data-line="${i}" class="h-0.5 w-4 rounded-full bg-muted-foreground/40 data-current:bg-foreground"></span>`).join('\n    ')}
+  </button>
+  <div data-popover id="${id}-outline" aria-hidden="true" data-side="inline-start" data-align="center" class="flex w-64 flex-col gap-1 p-1 aria-[hidden=false]:transition-opacity">
+    ${messages.flatMap(([role, text], i) => role === 'user' ? [`<button type="button" class="btn justify-start aria-[current=location]:bg-accent" data-size="sm" data-variant="ghost" data-jump="${i}"><span class="truncate">${escape(text)}</span></button>`] : []).join('\n    ')}
+  </div>
+</div>` : '';
+function toggles(label, values, selected) {
+  return `<fieldset aria-label="${label}" class="button-group">${values.map(value =>
+    `<label class="btn" data-variant="outline"><input type="radio" name="${id}-mode" value="${value}"${value === selected ? ' checked' : ''} />${value}</label>`).join('')}</fieldset>`;
+}
+let controls = '';
+if (composer) {
+  const slider = variant === 'context' ? `<output for="${id}-peek" class="text-xs tabular-nums">64px</output>
+<input id="${id}-peek" class="input w-20 min-w-0" type="range" min="64" max="128" value="64" aria-label="Previous context peek" />` : '';
+  controls = `<div class="input-group">
+  <p data-prompt class="mx-3 my-2 h-10 line-clamp-2">${escape(messages[initial][1])}</p>
+  <div role="group" aria-label="Message actions" data-align="block-end">
+${indent(files(), 4)}${slider ? '\n' + indent(slider, 4) : ''}
+    ${send}
+  </div>
+</div>`;
+} else if (variant === 'group' || variant === 'history') {
+  const group = variant === 'group';
+  controls = `<button type="button" class="btn w-full" data-action data-variant="secondary">${group ? 'Add Rocky' : 'Load History'}</button><p class="text-xs text-muted-foreground">${group ? 'This will create a marker and make it the anchor' : 'Restore earlier messages while keeping your place.'}</p>`;
+} else if (variant === 'anchoring') {
+  controls = toggles('Select scroll anchor role', ['User', 'Assistant'], 'User') + send;
+} else if (variant === 'opening') {
+  controls = toggles('Opening position', ['start', 'end', 'last-anchor'], 'last-anchor');
+} else if (variant === 'animation') {
+  controls = `<select class="select w-auto" aria-label="Animation preset">${['Fade', 'Slide Up', 'Slide Side', 'Pop', 'Spring Bounce', 'Blur Fade', 'Scale Fade'].map(s => `<option>${s}</option>`).join('')}</select>${send}`;
+} else if (variant === 'status') {
+  controls = '<output class="text-center text-sm text-muted-foreground">At the top. Scroll down.</output>';
+}
+const footerClass = ['history', 'group'].includes(variant) ? 'flex-col gap-2 border-t' : ['status', 'opening'].includes(variant) ? 'justify-center border-t' : 'justify-between gap-2';
+const heading = variant === 'demo' ? 'h2' : 'h3';
+const html = `<div id="${id}"${outline ? ' class="relative"' : ''}>
+  <section class="card h-140 gap-0 overflow-visible">
+    <header class="border-b">
+      <${heading}>${title}</${heading}>
+      <p>${contents(example.description)}</p>${headerAction ? '\n' + indent(headerAction, 6) : ''}
+    </header>
+    <div class="relative min-h-0 min-w-0 flex-1 px-0">
+      <section class="h-full overflow-y-auto overscroll-contain [overflow-anchor:none] [scrollbar-gutter:stable] [scrollbar-width:thin]" tabindex="0" aria-label="${title} conversation"${peek ? ` style="scroll-padding-block-start:${peek}px"` : ''}>
+        <div role="log" aria-label="Messages" aria-relevant="additions" class="flex min-h-full flex-col gap-6 p-4 [&>*]:min-w-0 [&>*]:shrink-0">
+${indent(initial ? rows.slice(first, first + initial).join('\n') : empty, 10)}${variant === 'history' ? '\n          <p class="marker" data-variant="separator"><span>End of Conversation</span></p>' : ''}
+        </div>
+      </section>
+      ${button('Scroll to latest message', arrowDown, 'data-variant="secondary" hidden', 'icon-sm', 'absolute start-1/2 bottom-4 -translate-x-1/2 rtl:translate-x-1/2 hidden:hidden')}
+    </div>${controls ? `\n    <footer class="${footerClass}">
+${indent(controls, 6)}
+    </footer>` : ''}
+  </section>${outline ? '\n' + indent(outline, 2) : ''}
+  <p class="mt-4 text-center text-xs text-balance text-muted-foreground">${contents(example.hint)}</p>${canReset ? `
+  <template>
+${indent((variant === 'history' ? rows.slice(0, first) : rows.slice(initial)).join('\n'), 4)}
+  </template>` : ''}
+</div>`;
+const script = exampleScript(id, variant, scripted);
+const source = html + '\n<script>\n' + script + '\n</' + 'script>';
+---
+{Astro.locals.markdownExamples ? <template data-md-example="MessageScrollerExample" data-source={encodeURIComponent(source)}></template> : (
+  <Preview code={source} class="w-full max-w-sm">
+    <Fragment set:html={html} />
+    <script is:inline set:html={script}></script>
+  </Preview>
+)}

@@ -21,8 +21,8 @@
       </form>
     </section>
     <footer>
-      <button class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
-      <button class="btn" onclick="this.closest('dialog').close()">Save changes</button>
+      <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="button" class="btn" onclick="this.closest('dialog').close()">Save changes</button>
     </footer>
     <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
   </div>
@@ -30,10 +30,6 @@
 </Preview>
 
 ## Usage
-
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#dialog" }}>
-  This component ships a `dialog()` macro for Jinja and Nunjucks.
-</Callout>
 
 <Steps>
   <Step title="Include CSS">
@@ -50,6 +46,9 @@ For individual imports, include the base CSS, the components you use, and one st
 ```css
 @import "tailwindcss";
 @import "basecoat-css/base/base.css";
+@import "basecoat-css/components/scrollbar.css";
+@import "basecoat-css/components/label.css";
+@import "basecoat-css/components/input.css";
 @import "basecoat-css/components/button.css";
 @import "basecoat-css/components/dialog.css";
 @import "basecoat-css/styles/vega.css";
@@ -83,8 +82,8 @@ Basecoat uses the native `<dialog>` element and `showModal()`. This differs from
       </form>
     </section>
     <footer>
-      <button class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
-      <button class="btn" onclick="this.closest('dialog').close()">Save changes</button>
+      <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="button" class="btn" onclick="this.closest('dialog').close()">Save changes</button>
     </footer>
     <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close dialog" onclick="this.closest('dialog').close()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
   </div>
@@ -101,7 +100,7 @@ Basecoat uses the native `<dialog>` element and `showModal()`. This differs from
   <dd>Trigger button. Basecoat intentionally uses the native <code>HTMLDialogElement.showModal()</code> method.</dd>
   <dt><code>&lt;dialog class="dialog" id="&#123; DIALOG_ID &#125;"&gt;</code></dt>
   <dd>
-    Native modal dialog. Add <code>aria-labelledby="&#123; TITLE_ID &#125;"</code> and <code>aria-describedby="&#123; DESCRIPTION_ID &#125;"</code> when title and description are present. Add width utilities to the inner <code>&lt;div&gt;</code> when a dialog needs a custom size. The macro also adds backdrop-click close handling.
+    Native modal dialog. Add <code>aria-labelledby="&#123; TITLE_ID &#125;"</code> and <code>aria-describedby="&#123; DESCRIPTION_ID &#125;"</code> when title and description are present. Add width utilities to the inner <code>&lt;div&gt;</code> when a dialog needs a custom size. The example uses pointer handlers to close on a backdrop click while keeping clicks inside the dialog open.
     <dl>
       <dt><code>&lt;div&gt;</code></dt>
       <dd>

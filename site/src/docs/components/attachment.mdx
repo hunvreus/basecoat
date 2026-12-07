@@ -82,11 +82,24 @@ With a [Basecoat style bundle](/installation) loaded, use a `<div class="attachm
 
 ### HTML structure
 
-The root is not tied to an element: use `<div>` for a standalone attachment or `<li>` inside a file list. The first element in `<section>` is the filename; a `<p>` is sufficient unless the page needs a heading. Following elements contain metadata. Hide decorative icon figures with `aria-hidden="true"`. A neutral `<div>` wrapper avoids adding a page-footer landmark. Image media is detected from `<figure><img ...></figure>`; no extra variant is needed. Actions reuse [Button](/components/button) with `data-variant="ghost" data-size="icon-xs"`.
+<dl>
+  <dt><code>&lt;div class="attachment"&gt;</code> or <code>&lt;li class="attachment"&gt;</code></dt>
+  <dd>
+    Use a list item inside a file list or a div for a standalone file.
+    <dl>
+      <dt><code>&lt;figure&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>File icon or image preview. Hide decorative icons with <code>aria-hidden="true"</code>. An image inside the figure gets preview styling automatically.</dd>
+      <dt><code>&lt;section&gt;</code></dt>
+      <dd>The first child names the file. Use a paragraph or a heading that fits the page. Following elements hold metadata.</dd>
+      <dt><code>&lt;a&gt;</code> or <code>&lt;button&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>Optional full-card action. Give it an accessible name and place it before the actions wrapper.</dd>
+      <dt><code>&lt;div&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>Groups independent actions such as Cancel or Remove. Use ghost icon buttons here and keep them outside the full-card link or button.</dd>
+    </dl>
+  </dd>
+</dl>
 
-An optional direct child `<a>` or `<button>` makes the entire card clickable. Give it an accessible name. Place the full-card trigger before the final `<div>` and keep action buttons inside that wrapper so they remain independent of the full-card trigger; do not nest buttons inside a link or another button.
-
-Attachment presents your files and upload status. Your application supplies the actual upload, cancellation, retry, and removal behavior. The demo removal buttons remove their sample cards and move focus to the containing list or example. In your application, return focus to the next attachment or file input after removal. These examples do not manage files on a server.
+The application handles uploads, cancellation, retries, and removal. After removing a file, move focus to the next attachment or the file input.
 
 ## Examples
 

@@ -155,6 +155,13 @@ function checkSite() {
   const index = fs.readFileSync(llms, 'utf8');
   const links = [...index.matchAll(/^- \[[^\]]*\]\(([^)]+)\)/gm)].map((m) => m[1]);
   if (links.length === 0) errors.push('site/dist/llms.txt has no links');
+  // Single controls and example-only compositions have no Basecoat child markup to document.
+  const structureOptional = new Set([
+    'aspect-ratio', 'badge', 'chart', 'checkbox', 'data-table',
+    'direction', 'input', 'kbd', 'label', 'message-scroller',
+    'pagination', 'scroll-area', 'separator', 'skeleton', 'spinner',
+    'textarea', 'theme-switcher', 'tooltip',
+  ]);
   for (const link of links) {
     const file = path.join(dist, new URL(link).pathname);
     if (!file.endsWith('.md') || !fs.existsSync(file)) {
@@ -162,6 +169,16 @@ function checkSite() {
       continue;
     }
     const markdown = fs.readFileSync(file, 'utf8');
+    if (new URL(link).pathname.startsWith('/components/')) {
+      // Fenced samples can contain headings or a <dl> unrelated to the docs layout.
+      const prose = markdown.replace(/^[ \t]*```[^\n]*\n[\s\S]*?^[ \t]*```[ \t]*$/gm, '');
+      const structure = prose.split(/^### HTML structure[ \t]*$/m)[1]?.split(/^#{1,3} /m, 1)[0];
+      if (structure === undefined && !structureOptional.has(path.basename(file, '.md'))) {
+        errors.push(`${link}: missing required HTML structure section`);
+      } else if (structure !== undefined && !/<dl>\s*<dt>\s*<code>[\s\S]*?<\/dt>\s*<dd>/.test(structure)) {
+        errors.push(`${link}: HTML structure must use a definition list with code terms and descriptions`);
+      }
+    }
     if (/^ *```(?:html|mdx) *\n\s*``` *$/m.test(markdown)) {
       errors.push(`${link} contains an empty example`);
     }
@@ -173,8 +190,8 @@ function checkSite() {
   if (!download || !fs.existsSync(path.join(dist, download)) || !table.includes('data-payments-example')) {
     errors.push('The Data Table Markdown must include the example markup and a downloadable script');
   }
-  for (const file of ['components/data-table.md', 'components/code-block.md', 'components/chart.md', 'llms-full.txt']) {
-    if (/<(?:DataTableExample|CodeBlockExample|ChartExamples)\b/.test(fs.readFileSync(path.join(dist, file), 'utf8'))) {
+  for (const file of ['components/data-table.md', 'components/code-block.md', 'components/chart.md', 'components/calendar.md', 'components/date-picker.md', 'components/message-scroller.md', 'components/questionnaire.md', 'llms-full.txt']) {
+    if (/<(?:DataTableExample|CodeBlockExample|ChartExample|CalendarDependency|NaturalDateExample|MessageScrollerExample|QuestionnaireExample)\b/.test(fs.readFileSync(path.join(dist, file), 'utf8'))) {
       errors.push(`${file} contains an unrendered example component`);
     }
   }

@@ -2,20 +2,49 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
 ### Added
 
-- Added Hover Card and single-level Navigation Menu components.
+- Added Calendar and Date Picker with a separate `date-picker.js` helper for Flatpickr, keyboard navigation and native form values.
+- Added copyable Questionnaire and Message Scroller examples with their own form and scrolling behavior.
+- Added Jinja and Nunjucks macros for Context Menu, Menubar, and Navigation Menu, including checkbox and radio menu items.
+- Added Jinja and Nunjucks `alert_dialog()`, `sheet()`, and `drawer()` macros sharing the Dialog template.
+- Added Resizable with pointer and keyboard resizing for two panels, including full-size and closed positions, five-point arrow key steps, and a CSS starting size for the first render.
+- Added Menubar with keyboard navigation between top-level menus and aligned selection indicators, inset labels, and shortcuts in both text directions.
+- Added Context Menu with pointer and keyboard invocation on buttons and focusable regions.
+- Added CSS-only Hover Card and single-level Navigation Menu components.
 - Added a copyable prompt and an installable Basecoat skill for building interfaces from the component docs.
 - Added `basecoat.deferMutations()` to delay automatic initialization and cleanup until DOM updates settle. Thanks to [@sgruendel](https://github.com/hunvreus/basecoat/pull/223).
 
 ### Changed
 
+- CSS tooltips provide a visual hint. If an icon-only control relied on `data-tooltip` for its accessible name, give it an `aria-label`.
+- Sheet and Drawer templates now emit a `<div>` surface. Existing `<article>` surfaces remain supported.
 - The observer now cleans up detached components before initializing additions in the same batch. Elements added and removed within one batch skip initialization.
 
 ### Fixed
 
+- Fixed copied Calendar, Date Picker, and Chart examples so their Code tabs include executable setup.
+- Closed Date Picker when tabbing out of the calendar, kept Message Scroller outline entries stationary when opening, and preserved inline text in Alert and Field descriptions.
+- Fixed Calendar preset buttons after client-side navigation, styled Questionnaire validation errors, and treated an empty Combobox template value as no selection while preserving numeric zero.
+- Rejected unavailable saved and typed dates in Date Picker, restored its placeholder on Back navigation, and kept form resets in sync when controls move between forms.
+- Preserved Navigation Menu links with empty child lists in Nunjucks and optional Menubar alignment and unlabeled Menu, Command, and Select groups in strict Jinja environments.
+- Preserved the caret and synchronized the trigger when editing dates. Limited Basecoat’s range checks to the displayed dates on redraw and kept read-only year captions unchanged on Enter.
+- Aligned Calendar padding, Alert titles, Questionnaire focus styles and Mira Menubar width with their style packs.
+- Fixed Select macro labels and submitted values for empty and preselected multiple selections and options with omitted labels or values.
+- Kept Input OTP slots in sync when a reset comes from a newly associated form.
+- Skipped menu buttons disabled by an ancestor fieldset and restored the Menubar tab stop when the fieldset is enabled.
+- Kept keyboard focus on the trigger when a closing Popover contains a control that tries to refocus itself.
+- Restored component preview widths when examples specify a custom maximum.
+- Excluded hidden Command options from the empty-state count and prevented hidden options, disabled links, and hidden menu actions from activating. Selecting a menu radio item clears its previously checked sibling, including a disabled one. Command results now expose their active option to assistive technology.
+- Reduced the cost of automatic template IDs and made them usable in sandboxed Jinja environments.
+- Restored Select, Combobox and Slider state on form reset and kept Combobox option IDs unique after refreshing dynamic results.
+- Fixed linked Item semantics, control labels, centered RTL popovers, and Sidebar, Tabs and Toast template behavior.
+- Kept keyboard-selected menu items highlighted when a stationary pointer leaves a repositioned menu.
+- Sized the Combobox clear icon to 16px in the standalone stylesheets.
+- Fixed Jinja Combobox serialization for selected objects and arrays of objects.
 - Kept bottom drawer fields and footer actions visible above the on-screen keyboard. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/233).
-
 - Restored foreground color for nested definition-list terms in Typeset.
 - Restored component preview markup and versioned CDN examples in the Markdown docs and `llms-full.txt`.
 - Reduced Chrome style recalculation during DOM updates. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/pull/236) for profiling the slowdown and supplying the benchmark.

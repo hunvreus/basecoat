@@ -1,12 +1,71 @@
 @layer components {
-  .hover-card { @apply relative inline-flex; }
-  .hover-card > [data-popover]:not([data-align]):is(:not([data-side]), [data-side='top'], [data-side='bottom']) {
-    @apply start-1/2 -translate-x-1/2 rtl:translate-x-1/2;
+  .hover-card { @apply relative; }
+
+  .hover-card > [data-popover] {
+    @apply block invisible opacity-0 scale-95 overflow-visible;
+    transition-delay: 150ms;
+
+    /* Bridge the placement gap so the pointer can reach the preview. */
+    &::before { @apply absolute -inset-1; content: ""; z-index: -1; }
+
+    &:not([data-side]),
+    &[data-side='bottom'] {
+      @apply -translate-y-2;
+    }
+
+    &[data-side='top'] {
+      @apply translate-y-2;
+    }
+
+    &[data-side='left'],
+    &[data-side='inline-start'],
+    &[data-side='inline-end']:dir(rtl) {
+      @apply translate-x-2;
+    }
+
+    &[data-side='right'],
+    &[data-side='inline-end'],
+    &[data-side='inline-start']:dir(rtl) {
+      @apply -translate-x-2;
+    }
+
+    &:not([data-align]):is(:not([data-side]), [data-side='top'], [data-side='bottom']) {
+      @apply start-1/2 -translate-x-1/2 rtl:translate-x-1/2;
+    }
+
+    &:not([data-align]):is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) {
+      @apply top-1/2 -translate-y-1/2;
+    }
   }
-  .hover-card > [data-popover]:not([data-align]):is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) {
-    @apply top-1/2 -translate-y-1/2;
+
+  .hover-card:has(> :first-child:not(:disabled, [aria-disabled="true"]):focus-visible) > [data-popover],
+  .hover-card > [data-popover]:focus-within {
+    @apply visible opacity-100 scale-100;
+    transition-delay: 0ms;
+
+    &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }
+    &:is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) { @apply translate-x-0; }
   }
+
+  @media (hover: hover) {
+    .hover-card > :first-child:not(:disabled, [aria-disabled="true"]):hover + [data-popover] {
+      @apply visible opacity-100 scale-100;
+      transition-delay: 200ms;
+
+      &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }
+      &:is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) { @apply translate-x-0; }
+    }
+
+    .hover-card > [data-popover]:hover {
+      @apply visible opacity-100 scale-100;
+      transition-delay: 0ms;
+
+      &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }
+      &:is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) { @apply translate-x-0; }
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .hover-card > [data-popover] { transition: none; }
+    .hover-card > [data-popover] { transition-duration: 0s; }
   }
 }

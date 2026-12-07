@@ -1,0 +1,103 @@
+import QuestionnaireExample from "../../components/QuestionnaireExample.astro"
+
+# Questionnaire
+
+Guide someone through a short form, one question at a time.
+
+<ol id="toaster" class="toaster" role="list" aria-label="Notifications" data-not-typeset></ol>
+
+<QuestionnaireExample name="demo" class="grid content-center min-h-[510px] w-full max-w-md" />
+
+## Usage
+
+Use a native form with a fieldset and legend for each question. The Basecoat stylesheet supplies the shared choice layout. A single question can submit without JavaScript.
+
+```html
+<form class="questionnaire" method="post">
+  <fieldset>
+    <legend>What should we review?</legend>
+    <label><input class="input" type="radio" name="review" value="code" required /><span>Code</span></label>
+    <label><input class="input" type="radio" name="review" value="docs" /><span>Documentation</span></label>
+  </fieldset>
+  <footer><button class="btn" type="submit">Submit</button></footer>
+</form>
+```
+
+The examples include their own scripts for step navigation, keyboard shortcuts, and validation. To show the submitted answers, the demos require [Toast](/components/toast#usage). Follow its Usage instructions once per page and give the toaster the ID `toaster`. You can also replace the toast handler with your own submission code.
+
+### HTML structure
+
+<dl>
+  <dt><code>&lt;form class="questionnaire"&gt;</code></dt>
+  <dd>
+    Groups the questions and submits the named controls.
+    <dl>
+      <dt><code>&lt;fieldset&gt;</code></dt>
+      <dd>
+        Groups the controls for one question.
+        <dl>
+          <dt><code>&lt;legend&gt;</code></dt>
+          <dd>The question text.</dd>
+          <dt><code>&lt;label&gt;</code></dt>
+          <dd>For a choice row, wrap the input and a span containing its answer. An optional kbd displays the shortcut.</dd>
+        </dl>
+      </dd>
+      <dt><code>&lt;footer&gt;</code></dt>
+      <dd>Holds the example’s navigation or submit buttons.</dd>
+    </dl>
+  </dd>
+</dl>
+
+## Examples
+
+### Multiple selection
+
+<QuestionnaireExample name="multiple" class="grid content-center min-h-[370px] w-full max-w-md" />
+
+### Freeform answer
+
+<QuestionnaireExample name="freeform" class="grid content-center min-h-[370px] w-full max-w-md" />
+
+### Explicit skip
+
+<QuestionnaireExample name="skip" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Shortcuts
+
+<QuestionnaireExample name="shortcuts" class="grid content-center min-h-[430px] w-full max-w-md" />
+
+### Custom validation
+
+<QuestionnaireExample name="validation" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Controlled navigation
+
+<QuestionnaireExample name="controlled" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Resume
+
+<QuestionnaireExample name="resume" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Conditional items
+
+<QuestionnaireExample name="conditional" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Navigation state
+
+<QuestionnaireExample name="navigation-state" class="grid content-center min-h-[430px] w-full max-w-md" />
+
+### Custom progress
+
+<QuestionnaireExample name="progress" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Animated items
+
+<QuestionnaireExample name="animated" class="grid content-center min-h-[470px] w-full max-w-md" />
+
+### Card
+
+<QuestionnaireExample name="card" class="grid content-center min-h-[510px] w-full max-w-md" />
+
+### Dialog
+
+<QuestionnaireExample name="dialog" class="grid place-items-center min-h-[270px] w-full max-w-md" />

@@ -32,7 +32,7 @@
     @apply flex-none;
   }
 
-  .item > aside {
+  .item > :is(aside, div) {
     @apply flex items-center;
   }
 

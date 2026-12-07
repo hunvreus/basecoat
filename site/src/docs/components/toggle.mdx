@@ -26,6 +26,19 @@ Put a checkbox directly inside a `.btn` label. Use `data-variant="ghost"` or `da
 
 Unlike upstream’s pressed button, this control is announced as a checkbox. In forced-colors mode, an inset outline identifies checked controls.
 
+### HTML structure
+
+<dl>
+  <dt><code>&lt;label class="btn"&gt;</code></dt>
+  <dd>
+    Wrap the checkbox and its visible label together.
+    <dl>
+      <dt><code>&lt;input type="checkbox"&gt;</code></dt>
+      <dd>Owns the checked state. Follow it with text or a decorative icon. Give an icon-only control an accessible name.</dd>
+    </dl>
+  </dd>
+</dl>
+
 ## Examples
 
 ### Outline

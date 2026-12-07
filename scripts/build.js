@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { transform } from 'esbuild';
+import { bundleComponents, moduleEntries } from './bundle-components.js';
 import { generateCssEntrypoints } from './generate-css-entrypoints.js';
 
 const execPromise = promisify(exec);
@@ -136,29 +137,25 @@ async function build() {
       const minifiedFileName = `${baseName}.min.js`;
 
       // Copy original file to destination
-      await fs.copyFile(srcFile, path.join(cssJsDistDir, jsFile));
+      const output = path.join(cssJsDistDir, jsFile);
+      if (moduleEntries.includes(jsFile)) await fs.writeFile(output, bundleComponents([jsFile]));
+      else await fs.copyFile(srcFile, output);
 
       // Create minified file
-      await execPromise(`npx terser ${srcFile} -o ${path.join(cssJsDistDir, minifiedFileName)} --compress --mangle`);
+      await execPromise(`npx terser ${output} -o ${path.join(cssJsDistDir, minifiedFileName)} --compress --mangle`);
     }
   }
 
   // Create combined component files
   console.log('Creating combined component files...');
-  const componentsToCombine = ['basecoat.js', 'accordion.js', 'carousel.js', 'code-block.js', 'command.js', 'combobox.js', 'drawer.js', 'dropdown-menu.js', 'hover-card.js', 'input-otp.js', 'navigation-menu.js', 'popover.js', 'range.js', 'select.js', 'sidebar.js', 'tabs.js', 'toast.js'];
-  const componentPaths = componentsToCombine.map(f => path.join(srcJsDir, f));
-
-  // Create non-minified bundle
-  let combinedContent = '';
-  for (const p of componentPaths) {
-    combinedContent += await fs.readFile(p, 'utf-8') + '\n';
-  }
+  const componentsToCombine = ['basecoat.js', 'accordion.js', 'carousel.js', 'code-block.js', 'command.js', 'combobox.js', 'context-menu.js', 'menubar.js', 'drawer.js', 'dropdown-menu.js', 'input-otp.js', 'navigation-menu.js', 'popover.js', 'range.js', 'resizable.js', 'select.js', 'sidebar.js', 'tabs.js', 'toast.js'];
+  const combinedContent = bundleComponents(componentsToCombine);
   const allJsPath = path.join(cssJsDistDir, 'all.js');
   await fs.writeFile(allJsPath, combinedContent);
   
   // Create minified bundle
   const allMinJsPath = path.join(cssJsDistDir, 'all.min.js');
-  await execPromise(`npx terser ${componentPaths.join(' ')} -o ${allMinJsPath} --compress --mangle`);
+  await execPromise(`npx terser ${allJsPath} -o ${allMinJsPath} --compress --mangle`);
 
   console.log(`Copied and minified JS to ${cssJsDistDir}`);
 

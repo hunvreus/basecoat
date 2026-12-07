@@ -4,7 +4,9 @@
     @apply relative;
 
     &:before {
-      @apply absolute block z-[60] w-fit max-w-xs origin-(--transform-origin) scale-95 truncate invisible opacity-0 transition-all pointer-events-none content-[attr(data-tooltip)];
+      @apply absolute block z-[60] w-fit max-w-xs origin-(--transform-origin) scale-95 truncate invisible opacity-0 transition-all pointer-events-none;
+      content: attr(data-tooltip);
+      content: attr(data-tooltip) / "";
     }
 
     &:hover:before,
@@ -25,10 +27,10 @@
     &[data-side='top'],
     &[data-side='bottom'] {
       &[data-align='start'] {
-        @apply before:left-0;
+        @apply before:start-0;
       }
       &[data-align='end'] {
-        @apply before:right-0;
+        @apply before:end-0;
       }
       &:not([data-align]),
       &[data-align='center'] {

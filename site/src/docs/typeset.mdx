@@ -142,7 +142,7 @@ Typeset styles plain elements without requiring classes on each child.
 
 ### Opting out
 
-Add `not-typeset` or `data-not-typeset` to a subtree that should keep its own component styles. This also excludes automatic flow spacing; add `mt-(--typeset-flow)` when an embedded component follows text.
+Add `not-typeset` or `data-not-typeset` to a subtree that should keep its own component styles. This also excludes automatic flow spacing; add `mt-(--typeset-flow)` in a Tailwind build when an embedded component follows text. With a prebuilt CDN stylesheet, use `style="margin-top: var(--typeset-flow)"` instead.
 
 ```html
 <article class="typeset">

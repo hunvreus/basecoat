@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { bundleComponents } from '../bundle-components.js';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const source = fs.readFileSync(new URL('../../src/js/navigation-menu.js', import.meta.url), 'utf8');
+const source = bundleComponents(['navigation-menu.js']);
 
 test('hovering a top-level link closes an open menu and cancels pending opens', () => {
   const element = () => {
     const attrs = new Map();
     return Object.assign(new EventTarget(), {
       dataset: {}, style: {},
-      getClientRects: () => [{ width: 100 }], closest: () => null,
+      matches: () => false, getClientRects: () => [{ width: 100 }], closest: () => null,
       getAttribute: name => attrs.get(name),
       setAttribute: (name, value) => attrs.set(name, value),
       getBoundingClientRect: () => ({ left: 0, right: 100 }),
@@ -58,10 +58,11 @@ test('hovering a top-level link closes an open menu and cancels pending opens', 
   enter(trigger);
   pending();
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-  assert.equal(viewport.style.left, '916px', 'the panel stays inside the viewport');
-  document.documentElement.clientWidth = 500;
+  assert.equal(viewport.style.width, '100px');
+  panel.offsetWidth = 80;
   window.dispatchEvent(new Event('resize'));
-  assert.equal(viewport.style.left, '392px', 'the panel repositions on resize');
+  assert.equal(viewport.style.width, '80px');
+  assert.equal(viewport.style.left, undefined, 'CSS owns alignment');
   enter(link);
   assert.equal(trigger.getAttribute('aria-expanded'), 'false');
   assert.equal(viewport.getAttribute('aria-hidden'), 'true');

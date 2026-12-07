@@ -1,0 +1,7 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+const { code, ...props } = Astro.props;
+// MDX quotes inline scripts so braces are literal. Show the executable HTML in Code.
+const html = code.replace(/(<script\b[^>]*>)\{`([\s\S]*?)`\}(<\/script>)/gi, '$1$2$3');
+---
+<Preview {...props} code={html}><slot /></Preview>

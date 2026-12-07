@@ -44,7 +44,7 @@ Or import only the base CSS, Accordion component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
 @import "basecoat-css/components/accordion.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -110,9 +110,7 @@ Basecoat uses native `<details>` and `<summary>` elements for disclosure semanti
   </dd>
 </dl>
 
-### JavaScript API
-
-Accordion does not expose custom methods or events. Programmatically open or close an item with the native `details.open` boolean.
+Programmatically open or close an item with the native `details.open` boolean.
 
 ```js
 document.querySelector("#billing").open = true

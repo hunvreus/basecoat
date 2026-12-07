@@ -80,22 +80,6 @@ document.addEventListener("keydown", (event) => {
   dialog.querySelector("header input")?.focus();
 });
 
-document.addEventListener("click", (event) => {
-  const checkbox = event.target.closest("#dropdown-checkboxes [role='menuitemcheckbox']");
-  if (checkbox) {
-    if (checkbox.getAttribute("aria-disabled") === "true") return;
-    checkbox.setAttribute("aria-checked", checkbox.getAttribute("aria-checked") !== "true");
-    return;
-  }
-
-  const radio = event.target.closest("#dropdown-radio-group [role='menuitemradio']");
-  if (radio) {
-    const group = radio.closest("#dropdown-radio-group");
-    group?.querySelectorAll("[role='menuitemradio']").forEach((item) => item.setAttribute("aria-checked", "false"));
-    radio.setAttribute("aria-checked", "true");
-  }
-});
-
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initDemos, { once: true });
 } else {

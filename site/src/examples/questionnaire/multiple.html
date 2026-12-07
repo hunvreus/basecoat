@@ -1,0 +1,47 @@
+<form class="questionnaire" id="questionnaire-multiple">
+  <fieldset name="step-context" data-required aria-describedby="multiple-answer-error">
+    <legend>What context should the agent inspect?</legend>
+    <p>Select every source that may affect the implementation.</p>
+    <label>
+      <input class="input" type="checkbox" name="context" value="source" aria-keyshortcuts="A" />
+      <span>Relevant source files</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="context" value="tests" aria-keyshortcuts="B" />
+      <span>Existing tests</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="context" value="docs" aria-keyshortcuts="C" />
+      <span>Architecture documentation</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="context" value="history" aria-keyshortcuts="D" />
+      <span>Recent commit history</span>
+      <kbd aria-hidden="true">D</kbd>
+    </label>
+    <p id="multiple-answer-error" role="alert" class="empty:hidden"></p>
+  </fieldset>
+  <footer>
+    <button type="submit" class="btn">Share context</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-multiple');
+  /* shortcuts */
+  /* group */
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!groupAnswered(form.querySelector("fieldset"), true)) return;
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Context selected',
+      description: 'Context: ' + (answers.getAll('context').join(', ') || 'None'),
+    });
+  });
+}
+</script>

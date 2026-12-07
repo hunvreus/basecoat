@@ -35,6 +35,21 @@ Use `.marker` on a semantic element. Place an optional decorative SVG before a `
 
 Use `role="status"` when the text updates dynamically, and hide decorative icons from assistive technology. A labeled separator needs no `role="separator"`; its text remains available to screen readers. Use a real `<a>` or `<button>` for actions.
 
+### HTML structure
+
+<dl>
+  <dt><code>class="marker"</code></dt>
+  <dd>
+    Apply the class to the element that describes the content or action.
+    <dl>
+      <dt><code>&lt;svg&gt;</code></dt>
+      <dd>Optional decorative icon before the text.</dd>
+      <dt><code>&lt;span&gt;</code></dt>
+      <dd>Contains the marker text.</dd>
+    </dl>
+  </dd>
+</dl>
+
 ## Examples
 
 ### Variants

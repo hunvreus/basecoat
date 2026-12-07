@@ -1,0 +1,18 @@
+@layer components {
+  :is(.card, [data-popover]) .calendar { @apply bg-transparent; }
+  .calendar .multiMonth { @apply gap-x-4; }
+  .calendar .flatpickr-current-month { @apply text-sm font-medium; }
+  .calendar :is(.flatpickr-prev-month, .flatpickr-next-month) button { @apply rounded-(--cell-radius) hover:bg-accent; }
+  .calendar .flatpickr-weekday { @apply mt-2 h-5 text-muted-foreground text-[0.8rem] font-normal; }
+  .calendar .flatpickr-day { @apply mt-2 rounded-(--cell-radius) text-sm; }
+  .calendar :is(.prevMonthDay, .nextMonthDay), .calendar .flatpickr-weeks { @apply text-muted-foreground; }
+  .calendar .today { @apply bg-muted; }
+  .calendar .selected::before { @apply bg-muted; }
+  .calendar .flatpickr-day.inRange { @apply rounded-none bg-muted; }
+  .calendar .flatpickr-day.inRange:nth-child(7n + 1) { @apply rounded-s-(--cell-radius); }
+  .calendar .flatpickr-day.inRange:nth-child(7n) { @apply rounded-e-(--cell-radius); }
+  .calendar .dayContainer :where(.flatpickr-day:not([aria-disabled="true"])):hover { @apply bg-accent text-accent-foreground; }
+  .calendar .flatpickr-day.selected, .calendar .flatpickr-day.selected:hover { @apply bg-primary text-primary-foreground; }
+  .calendar .flatpickr-day[aria-disabled="true"] { @apply text-muted-foreground line-through opacity-50; }
+  .calendar :is(button, select, input, .flatpickr-day):focus-visible { @apply outline-2 outline-ring -outline-offset-2; }
+}

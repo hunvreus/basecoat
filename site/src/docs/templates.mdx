@@ -8,23 +8,38 @@ Basecoat ships optional Nunjucks and Jinja macros for components with larger HTM
 
 The templates are versioned with `basecoat-css`, so the generated markup matches the CSS and JavaScript files you installed.
 
+## Escaping
+
+Enable autoescaping in your template engine, including for `.html.jinja` files. Some macro arguments deliberately render HTML as trusted markup. Pass trusted or separately escaped content for the `trigger`, `title`, `description`, and `footer` of Dialog, Alert Dialog, Sheet, and Drawer, and Alert Dialog's `media`; Context Menu targets; Popover and Dropdown Menu triggers; Select item labels; Command group and item labels and icons; Dropdown Menu, Context Menu, and Menubar item labels and icons; Navigation Menu link icons; Sidebar headers, footers, item labels, and icons; Tabs labels and panels; and Toast icons.
+
 ## Macros
 
 | Component | Macro | Nunjucks | Jinja |
 | --- | --- | --- | --- |
+| [Alert Dialog](/components/alert-dialog) | `alert_dialog()` | [dialog.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/dialog.njk) | [dialog.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/dialog.html.jinja) |
 | [Combobox](/components/combobox) | `combobox()` | [combobox.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/combobox.njk) | [combobox.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/combobox.html.jinja) |
 | [Command](/components/command) | `command()` | [command.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/command.njk) | [command.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/command.html.jinja) |
 | [Command](/components/command) | `command_dialog()` | [command.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/command.njk) | [command.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/command.html.jinja) |
+| [Context Menu](/components/context-menu) | `context_menu()` | [context-menu.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/context-menu.njk) | [context-menu.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/context-menu.html.jinja) |
 | [Dialog](/components/dialog) | `dialog()` | [dialog.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/dialog.njk) | [dialog.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/dialog.html.jinja) |
+| [Drawer](/components/drawer) | `drawer()` | [dialog.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/dialog.njk) | [dialog.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/dialog.html.jinja) |
 | [Dropdown Menu](/components/dropdown-menu) | `dropdown_menu()` | [dropdown-menu.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/dropdown-menu.njk) | [dropdown-menu.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/dropdown-menu.html.jinja) |
+| [Menubar](/components/menubar) | `menubar()` | [menubar.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/menubar.njk) | [menubar.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/menubar.html.jinja) |
+| [Navigation Menu](/components/navigation-menu) | `navigation_menu()` | [navigation-menu.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/navigation-menu.njk) | [navigation-menu.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/navigation-menu.html.jinja) |
 | [Popover](/components/popover) | `popover()` | [popover.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/popover.njk) | [popover.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/popover.html.jinja) |
 | [Select](/components/select) | `select()` | [select.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/select.njk) | [select.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/select.html.jinja) |
+| [Sheet](/components/sheet) | `sheet()` | [dialog.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/dialog.njk) | [dialog.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/dialog.html.jinja) |
 | [Sidebar](/components/sidebar) | `sidebar()` | [sidebar.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/sidebar.njk) | [sidebar.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/sidebar.html.jinja) |
 | [Tabs](/components/tabs) | `tabs()` | [tabs.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/tabs.njk) | [tabs.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/tabs.html.jinja) |
 | [Toast](/components/toast) | `toaster()` | [toast.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/toast.njk) | [toast.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/toast.html.jinja) |
 | [Toast](/components/toast) | `toast()` | [toast.njk](https://github.com/hunvreus/basecoat/blob/main/src/templates/nunjucks/toast.njk) | [toast.html.jinja](https://github.com/hunvreus/basecoat/blob/main/src/templates/jinja/toast.html.jinja) |
 
 Some macro files include internal recursive helpers such as `render_select_items()`. Those helpers are implementation details and are not part of the public API.
+
+
+Select `items` contain options with `value` and `label`, groups with `type: "group"`, `label`, and nested `items`, or separators with `type: "separator"`. Command and Dropdown Menu items support `label`, `icon`, `url`, and `attrs`, as well as groups and separators. Command items also support `keywords` and `disabled`. Sidebar `menu` items support groups, separators, links, and `type: "submenu"` entries with nested `items`.
+
+Context Menu, Menubar, and Dropdown Menu share the Dropdown Menu item renderer. Items support an optional `shortcut`; checkbox and radio items also use `type: "checkbox"` or `"radio"` and `checked`. Use groups to separate radio sets. Pass application-controlled URLs for menu and navigation links. Context Menu and Menubar import the Dropdown Menu template. If copying individual files, copy it too. Their `menu_template` argument defaults to `basecoat/dropdown-menu.njk` or `basecoat/dropdown-menu.html.jinja` and can be changed to match your template loader. Nunjucks requires a synchronous loader for these two macros. In Jinja, supply menu and navigation items as dictionaries.
 
 ## Usage
 
@@ -99,6 +114,8 @@ Some macro files include internal recursive helpers such as `render_select_items
 
 ## Macro Reference
 
+The menu examples below use Nunjucks. In Jinja, import the corresponding `.html.jinja` file and quote dictionary keys.
+
 ### `combobox()`
 
 | Prop | Type | Default | Description |
@@ -113,7 +130,7 @@ Some macro files include internal recursive helpers such as `render_select_items
 | `auto_highlight` | `boolean` | `false` | Highlights the first matching option while filtering. |
 | `format` | `"value" \| "object"` | `"value"` | Hidden input serialization format. |
 | `main_attrs` | `object` | `{}` | Extra attributes for the `.combobox` root. |
-| `input_attrs` | `object` | `{}` | Extra attributes for the visible input or chip input wrapper. |
+| `input_attrs` | `object` | `{}` | Extra attributes for the visible input. With `clear`, `class` applies to the input-group wrapper. |
 | `popover_attrs` | `object` | `{}` | Extra attributes for the popover element. |
 | `listbox_attrs` | `object` | `{}` | Extra attributes for the listbox. |
 | `hidden_input_attrs` | `object` | `{}` | Extra attributes for the hidden input. |
@@ -143,6 +160,28 @@ Some macro files include internal recursive helpers such as `render_select_items
 | `menu_attrs` | `object` | `{}` | Extra attributes for the command menu. |
 | `open` | `boolean` | `false` | Renders the dialog open by default. |
 
+### `context_menu()`
+
+Renders a focusable right-click target and its menu. `target` is trusted HTML; escape untrusted content before passing it. Pass `items` using the shared menu item format, or use a call block for custom menu content.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `string` | Required | Target text or trusted HTML. |
+| `items` | `array` | `None` / `none` | Menu items. |
+| `id` | `string` | Generated | Root ID, also used for target and menu IDs. |
+| `main_attrs` | `object` | `{}` | Additional root attributes. |
+| `target_attrs` | `object` | `{}` | Additional target attributes. |
+| `menu_attrs` | `object` | `{}` | Additional menu attributes. |
+| `menu_template` | `string` | `basecoat/dropdown-menu.njk` / `basecoat/dropdown-menu.html.jinja` | Loader path for the shared item renderer. |
+
+```jinja
+{% from "basecoat/context-menu.njk" import context_menu %}
+{{ context_menu("Right click here", items=[
+  { label: "Open", url: "/open" },
+  { type: "checkbox", label: "Show bookmarks", checked: true }
+]) }}
+```
+
 ### `dialog()`
 
 | Prop | Type | Default | Description |
@@ -161,6 +200,41 @@ Some macro files include internal recursive helpers such as `render_select_items
 | `close_button` | `boolean` | `true` | Includes the generated close button. |
 | `close_on_overlay_click` | `boolean` | `true` | Adds backdrop-click close behavior. |
 
+Alert Dialog, Sheet, and Drawer use the same file and the same `id`, `trigger`, `title`, `description`, `footer`, and `*_attrs` arguments as `dialog()`. Call-block content becomes the body `<section>`.
+
+```jinja
+{% from "basecoat/dialog.njk" import sheet %}
+{% call sheet(title="Edit profile", trigger="Open", trigger_attrs={ class: "btn" }, footer='<button type="submit" class="btn">Save</button>') %}
+  <form method="dialog" class="grid gap-3">...</form>
+{% endcall %}
+```
+
+### `alert_dialog()`
+
+Renders `<dialog class="alert-dialog">` without a close button or backdrop-click handler, so the user must choose an action in the footer. Add `dialog_attrs={ "data-size": "sm" }` for the compact size.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `media` | `string` | `None` / `none` | Trusted HTML for an icon or image, rendered in a `<figure>` in the header. |
+
+### `sheet()`
+
+Renders `<dialog class="sheet">` with a `<div>` surface. Load the Drawer script for backdrop clicks and animated closing.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"right"` | Edge the sheet attaches to. |
+| `close_button` | `boolean` | `true` | Includes the generated close button. |
+
+### `drawer()`
+
+Renders `<dialog class="drawer">` with a `<div>` surface. Load the Drawer script for backdrop clicks and animated closing.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `None` / `none` | Edge the drawer attaches to. Omit for bottom. |
+| `close_button` | `boolean` | `false` | Includes the generated close button. |
+
 ### `dropdown_menu()`
 
 | Prop | Type | Default | Description |
@@ -172,6 +246,46 @@ Some macro files include internal recursive helpers such as `render_select_items
 | `trigger_attrs` | `object` | `{}` | Extra attributes for the trigger button. |
 | `popover_attrs` | `object` | `{}` | Extra attributes for the popover element. |
 | `menu_attrs` | `object` | `{}` | Extra attributes for the menu element. |
+
+### `menubar()`
+
+Pass `menus` as a list of objects with `label`, `items`, and an optional `align` (`start`, `center`, or `end`). Items use the shared menu format.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `menus` | `array` | Required | Menu labels and item lists. |
+| `label` | `string` | `Application menu` | Accessible name for the bar. |
+| `id` | `string` | Generated | Root ID, used to generate trigger and menu IDs. |
+| `main_attrs` | `object` | `{}` | Additional root attributes. |
+| `menu_template` | `string` | `basecoat/dropdown-menu.njk` / `basecoat/dropdown-menu.html.jinja` | Loader path for the shared item renderer. |
+
+```jinja
+{% from "basecoat/menubar.njk" import menubar %}
+{{ menubar(menus=[
+  { label: "File", items: [{ label: "Open", url: "/open" }] },
+  { label: "Edit", items: [{ label: "Undo" }] }
+]) }}
+```
+
+### `navigation_menu()`
+
+Pass `items` as top-level links with `label` and `url`, or dropdowns with `label` and an `items` list of links. Dropdown links can include `description` text and a trusted HTML `icon`. Use `list_attrs` on a dropdown to add attributes such as a width class to its list. Dropdown content supports one level of links.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `array` | Required | Top-level links and dropdowns. |
+| `align` | `string` | `None` / `none` | Shared panel alignment. Omit for `start`, or pass `start`, `center`, or `end`. |
+| `label` | `string` | `Main navigation` | Accessible name for the navigation landmark. |
+| `id` | `string` | Generated | Root ID, used to generate panel list IDs. |
+| `main_attrs` | `object` | `{}` | Additional root attributes. |
+
+```jinja
+{% from "basecoat/navigation-menu.njk" import navigation_menu %}
+{{ navigation_menu(items=[
+  { label: "Docs", list_attrs: { class: "w-96" }, items: [{ label: "Introduction", description: "Get started with Basecoat.", url: "/introduction" }] },
+  { label: "About", url: "/about" }
+]) }}
+```
 
 ### `popover()`
 
@@ -205,7 +319,7 @@ Some macro files include internal recursive helpers such as `render_select_items
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `id` | `string` | `None` / `none` | Optional sidebar id. Use one when multiple sidebars exist. |
+| `id` | `string` | Generated | Optional sidebar id. |
 | `label` | `string` | `"Sidebar navigation"` | Navigation landmark label. |
 | `open` | `boolean` | `true` | Initial open state. |
 | `side` | `"left" \| "right"` | `"left"` | Side of the viewport. |
@@ -239,11 +353,12 @@ Some macro files include internal recursive helpers such as `render_select_items
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `category` | `"success" \| "error" \| "info" \| "warning"` | `"success"` | Toast category. Controls icon and ARIA role. |
+| `category` | `"success" \| "error" \| "info" \| "warning" \| "loading"` | `"success"` | Toast category. Controls icon and ARIA role. The JavaScript API defaults to `info`. |
 | `title` | `string` | `""` | Toast title. |
 | `description` | `string` | `""` | Toast description. |
 | `duration` | `number` | default timeout | Timeout in milliseconds. Use `-1` to keep the toast open. |
 | `icon` | `string` | category icon | Custom icon HTML. |
 | `action` | `object` | `None` / `none` | Action button/link config. Supports `label`, `onclick`, and `href`. |
 | `cancel` | `object` | `None` / `none` | Cancel button/link config. Supports `label`, `onclick`, and `href`. |
+| `close_button` | `boolean` | `true` | Includes the close button. |
 | `attrs` | `object` | `{}` | Extra attributes for the `.toast` element. |

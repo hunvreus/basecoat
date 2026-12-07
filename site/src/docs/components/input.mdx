@@ -20,7 +20,7 @@ Or import only the base CSS, Input component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
 @import "basecoat-css/components/input.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -91,7 +91,7 @@ Use `field` with a label and description to create an accessible field.
 ### File
 
 <Preview class="w-full max-w-xs">
-<input class="input" type="file" />
+<input aria-label="Upload file" class="input" type="file" />
 </Preview>
 
 ### Inline
@@ -128,7 +128,7 @@ Use `field` with a label and description to create an accessible field.
 <div role="group" class="field">
   <label for="input-badge" class="flex w-full items-center gap-2">
     Email
-    <span class="badge ml-auto" data-variant="secondary">Recommended</span>
+    <span class="badge ms-auto" data-variant="secondary">Recommended</span>
   </label>
   <input id="input-badge" type="email" placeholder="m@example.com" />
 </div>
@@ -136,13 +136,12 @@ Use `field` with a label and description to create an accessible field.
 
 ### Input group
 
-Use the [Input Group](/components/input-group/) patterns to add icons, text, or buttons inside an input.
+Use the [Input Group](/components/input-group) patterns to add icons, text, or buttons inside an input.
 
 <Preview class="w-full max-w-xs">
-<div class="relative">
-  <input class="input ps-9" type="search" placeholder="Search..." />
-  <div class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground [&>svg]:size-4"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
-  </div>
+<div class="input-group">
+  <input type="search" placeholder="Search..." />
+  <span data-align="start" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
 </div>
 </Preview>
 

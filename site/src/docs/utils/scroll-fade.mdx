@@ -25,10 +25,10 @@ Fade the edge of a scrollable region when more content lies beyond it. Scroll to
 
 ## Usage
 
-Use `scroll-fade` on a vertical scroller or `scroll-fade-x` on a horizontal one. Both ship with each Basecoat style bundle and work with Tailwind’s `@apply`. Put the border on a wrapper so the mask affects only the scrolling content.
+Use `scroll-fade` on a vertical scroller or `scroll-fade-x` on a horizontal one. Both ship with each Basecoat style bundle and work with Tailwind’s `@apply`. In a selective build, import `basecoat-css/components/code-block.css` or `basecoat-css/components/attachment.css` to include the utility. Put the border on a wrapper so the mask affects only the scrolling content.
 
 ```html
-<div class="scroll-fade max-h-48 overflow-y-auto" tabindex="0" aria-label="Release notes">
+<div role="region" class="scroll-fade max-h-48 overflow-y-auto" tabindex="0" aria-label="Release notes">
   <!-- Release notes -->
 </div>
 ```

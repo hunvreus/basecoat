@@ -20,10 +20,6 @@
 
 Click the input, type, or press an arrow key to open suggestions. Tabbing into the input leaves the list closed. Moving focus outside the combobox dismisses it.
 
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#combobox" }}>
-  This component ships a `combobox()` macro for Jinja and Nunjucks.
-</Callout>
-
 <Steps>
   <Step title="Include CSS">
 
@@ -38,7 +34,9 @@ Or import only the base CSS, Combobox component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/scrollbar.css";
+@import "basecoat-css/components/popover.css";
 @import "basecoat-css/components/combobox.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -94,7 +92,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
 <dl>
   <dt><code>&lt;div class="combobox"&gt;</code></dt>
   <dd>
-    Root element. Add <code>data-auto-highlight="true"</code> to make the first visible option active when the list opens or filters. Add <code>data-format="object"</code> to serialize selected values as objects. Add <code>data-filter="manual"</code> when your app owns filtering.
+    Root element. Add <code>data-auto-highlight="true"</code> to make the first visible option active when the list opens or filters. Add <code>data-close-on-select="true"</code> to close after choosing in multiple mode. Add <code>data-format="object"</code> to serialize selected values as objects. Add <code>data-filter="manual"</code> when your app owns filtering.
     <dl>
       <dt><code>&lt;input type="text" role="combobox"&gt;</code></dt>
       <dd>The editable control. It can be a direct child, inside <code>.input-group</code>, or inside <code>data-popover</code> for popup mode.</dd>
@@ -109,7 +107,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
       <dt><code>&lt;div role="listbox"&gt;</code></dt>
       <dd>The suggestions list. Add <code>aria-multiselectable="true"</code> in multiple mode. The component uses that attribute to render selected chips around the input.</dd>
       <dt><code>&lt;div role="option" data-value="..."&gt;</code></dt>
-      <dd>Selectable option. Options can contain custom HTML; use <code>data-label</code> when the input should display different text than the rendered content.</dd>
+      <dd>Selectable option. Options can contain custom HTML; use <code>data-label</code> when the input should display different text than the rendered content. Optional <code>data-filter</code> overrides matching text, <code>data-keywords</code> adds search terms, and <code>data-force</code> keeps an option visible regardless of the query.</dd>
       <dt><code>&lt;input type="hidden"&gt;</code></dt>
       <dd>Submitted value. Single mode stores a string; multiple mode stores a JSON array. With <code>data-format="object"</code>, selected values are stored as objects.</dd>
     </dl>
@@ -121,9 +119,19 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
 | API | Type | Description |
 | --- | --- | --- |
 | `change` | Event | Dispatched on selection changes with `event.detail.value` and `event.detail.selected`. |
+| `combobox.value` | Property | Gets or sets the current value (string in single mode, array in multiple mode). |
+| `combobox.selected` | Property | Read-only current selection (`{ value, label }`, `null` when empty, or an array of objects in multiple mode). |
 | `combobox.setValue(value)` | Method | Sets the selected value from a plain value or `{ value, label }` object. |
 | `combobox.clear()` | Method | Clears the selected value. |
 | `combobox.refresh()` | Method | Rescans options after children change inside the existing `role="listbox"` element. |
+| `combobox.close()` | Method | Closes the suggestions list. |
+| `combobox.select(value)` | Method | Selects an option by value. `selectByValue(value)` is an alias. |
+| `combobox.deselect(value)` | Method | Removes a selected value in multiple mode. |
+| `combobox.toggle(value)` | Method | Toggles a value in multiple mode. |
+| `combobox.selectAll()` | Method | Selects all available options in multiple mode. |
+| `combobox.selectNone()` | Method | Clears the selection in multiple mode. |
+
+After the owning form resets, Basecoat restores the initial selection and submitted value on the next task, without emitting a change event. If you call `form.reset()` and immediately need the restored `FormData`, read it in a `setTimeout` callback.
 
 ## Examples
 
@@ -131,7 +139,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
 
 <Preview class="w-full max-w-xs">
 <div id="frameworks-combobox" class="combobox w-full" data-auto-highlight="true">
-  <input type="text" role="combobox" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="frameworks-combobox-listbox" />
+  <input type="text" role="combobox" aria-label="Frameworks" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="frameworks-combobox-listbox" />
   <div id="frameworks-combobox-popover" data-popover aria-hidden="true">
     <div role="listbox" id="frameworks-combobox-listbox" aria-orientation="vertical" aria-multiselectable="true" data-empty="No items found.">
       <div role="option" data-value="Next.js">Next.js</div>
@@ -152,7 +160,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
   <div class="input-group">
     <input type="text" role="combobox" placeholder="Select a framework" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="clear-combobox-listbox" />
     <span role="group" data-align="inline-end">
-      <button type="button" data-clear aria-label="Clear selection"><svg class="size-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button type="button" data-clear aria-label="Clear selection"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="Open suggestions" aria-haspopup="listbox" aria-expanded="false" aria-controls="clear-combobox-listbox"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></button>
     </span>
   </div>
@@ -177,7 +185,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
   <div id="timezone-combobox-popover" data-popover aria-hidden="true">
     <div role="listbox" id="timezone-combobox-listbox" class="scrollbar scrollbar-thin" aria-orientation="vertical" data-empty="No timezones found.">
       <div role="group" aria-labelledby="timezone-americas">
-        <div role="heading" id="timezone-americas">Americas</div>
+        <div data-group-label aria-hidden="true" id="timezone-americas">Americas</div>
         <div role="option" data-value="(GMT-5) New York">(GMT-5) New York</div>
         <div role="option" data-value="(GMT-8) Los Angeles">(GMT-8) Los Angeles</div>
         <div role="option" data-value="(GMT-6) Chicago">(GMT-6) Chicago</div>
@@ -187,7 +195,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
       </div>
       <hr role="separator" />
       <div role="group" aria-labelledby="timezone-europe">
-        <div role="heading" id="timezone-europe">Europe</div>
+        <div data-group-label aria-hidden="true" id="timezone-europe">Europe</div>
         <div role="option" data-value="(GMT+0) London">(GMT+0) London</div>
         <div role="option" data-value="(GMT+1) Paris">(GMT+1) Paris</div>
         <div role="option" data-value="(GMT+1) Berlin">(GMT+1) Berlin</div>
@@ -197,7 +205,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
       </div>
       <hr role="separator" />
       <div role="group" aria-labelledby="timezone-asia-pacific">
-        <div role="heading" id="timezone-asia-pacific">Asia/Pacific</div>
+        <div data-group-label aria-hidden="true" id="timezone-asia-pacific">Asia/Pacific</div>
         <div role="option" data-value="(GMT+9) Tokyo">(GMT+9) Tokyo</div>
         <div role="option" data-value="(GMT+8) Shanghai">(GMT+8) Shanghai</div>
         <div role="option" data-value="(GMT+8) Singapore">(GMT+8) Singapore</div>
@@ -320,13 +328,13 @@ Auto highlight makes the first visible option active when the list opens or filt
   <div id="input-group-combobox-popover" data-popover aria-hidden="true">
     <div role="listbox" id="input-group-combobox-listbox" aria-orientation="vertical" data-empty="No timezones found.">
       <div role="group" aria-labelledby="input-group-americas">
-        <div role="heading" id="input-group-americas">Americas</div>
+        <div data-group-label aria-hidden="true" id="input-group-americas">Americas</div>
         <div role="option" data-value="(GMT-5) New York">(GMT-5) New York</div>
         <div role="option" data-value="(GMT-8) Los Angeles">(GMT-8) Los Angeles</div>
       </div>
       <hr role="separator" />
       <div role="group" aria-labelledby="input-group-europe">
-        <div role="heading" id="input-group-europe">Europe</div>
+        <div data-group-label aria-hidden="true" id="input-group-europe">Europe</div>
         <div role="option" data-value="(GMT+0) London">(GMT+0) London</div>
         <div role="option" data-value="(GMT+1) Paris">(GMT+1) Paris</div>
       </div>

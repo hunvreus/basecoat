@@ -1,6 +1,8 @@
+import { onFormReset } from './internal/form-reset.js';
+import { ensureId } from './internal/ensure-id.js';
+
 (() => {
   const states = new WeakMap();
-  let nextOptionId = 0;
 
   const getElements = (root) => {
     const trigger = root.querySelector(':scope > button');
@@ -14,16 +16,7 @@
   const getValue = (option) => option.dataset.value ?? option.textContent.trim();
   const getLabel = (option) => option.dataset.label || option.textContent.trim();
   const getFormat = (root) => root.dataset.format === 'object' ? 'object' : 'value';
-  const isDisabled = (option) => option.getAttribute('aria-disabled') === 'true';
   const toSelected = (option) => ({ value: getValue(option), label: getLabel(option) });
-
-  const getOptions = (listbox) => {
-    const allOptions = Array.from(listbox.querySelectorAll('[role="option"]'));
-    return {
-      allOptions,
-      options: allOptions.filter(option => !isDisabled(option)),
-    };
-  };
 
   const parseStoredValues = (storedValue, { isMultiple, format }) => {
     if (isMultiple) {
@@ -63,7 +56,7 @@
   const showPlaceholder = (state) => {
     state.selectedLabel.textContent = state.placeholder || '';
     state.selectedLabel.classList.toggle('text-muted-foreground', Boolean(state.placeholder));
-    state.input.value = state.isMultiple ? serializeSelection(state, []) : '';
+    state.input.value = serializeSelection(state, []);
   };
 
   const scrollOptionIntoListbox = (state, option) => {
@@ -87,12 +80,7 @@
     if (state.activeIndex > -1) {
       const activeOption = state.options[state.activeIndex];
       activeOption.classList.add('active');
-      if (!activeOption.id) {
-        let id;
-        do { id = `basecoat-select-option-${++nextOptionId}`; }
-        while (document.getElementById(id));
-        activeOption.id = id;
-      }
+      ensureId(activeOption, 'basecoat-select-option');
       state.trigger.setAttribute('aria-activedescendant', activeOption.id);
     } else {
       state.trigger.removeAttribute('aria-activedescendant');
@@ -184,8 +172,8 @@
     }
 
     const previousValue = elements.input.value;
-    Object.assign(state, elements, getOptions(elements.listbox));
-    state.visibleOptions = [...state.options];
+    Object.assign(state, elements);
+    state.options = Array.from(state.listbox.querySelectorAll('[role="option"]:not([aria-disabled="true"])'));
     state.isMultiple = state.listbox.getAttribute('aria-multiselectable') === 'true';
     state.format = getFormat(root);
     state.placeholder = root.dataset.placeholder || '';
@@ -289,12 +277,12 @@
       state.searchAt = now;
       const repeated = [...state.search].every(char => char === key);
       const query = repeated ? key : state.search;
-      const current = state.visibleOptions.indexOf(option);
-      const start = repeated ? current + 1 : Math.max(current, 0);
-      for (let offset = 0; offset < state.visibleOptions.length; offset++) {
-        const match = state.visibleOptions[(start + offset) % state.visibleOptions.length];
+      const start = repeated ? state.activeIndex + 1 : Math.max(state.activeIndex, 0);
+      for (let offset = 0; offset < state.options.length; offset++) {
+        const index = (start + offset) % state.options.length;
+        const match = state.options[index];
         if (getLabel(match).toLocaleLowerCase().startsWith(query)) {
-          setActiveOption(state, state.options.indexOf(match));
+          setActiveOption(state, index);
           scrollOptionIntoListbox(state, match);
           break;
         }
@@ -318,27 +306,26 @@
       return;
     }
 
-    if (state.visibleOptions.length === 0) return;
+    if (state.options.length === 0) return;
 
-    const currentVisibleIndex = state.activeIndex > -1 ? state.visibleOptions.indexOf(state.options[state.activeIndex]) : -1;
-    let nextVisibleIndex = currentVisibleIndex;
+    const current = state.activeIndex;
+    let next = current;
 
-    if (event.key === 'ArrowDown' && currentVisibleIndex < state.visibleOptions.length - 1) nextVisibleIndex = currentVisibleIndex + 1;
-    if (event.key === 'ArrowUp') nextVisibleIndex = currentVisibleIndex > 0 ? currentVisibleIndex - 1 : 0;
-    if (event.key === 'Home') nextVisibleIndex = 0;
-    if (event.key === 'End') nextVisibleIndex = state.visibleOptions.length - 1;
+    if (event.key === 'ArrowDown' && current < state.options.length - 1) next = current + 1;
+    if (event.key === 'ArrowUp') next = current > 0 ? current - 1 : 0;
+    if (event.key === 'Home') next = 0;
+    if (event.key === 'End') next = state.options.length - 1;
 
-    if (nextVisibleIndex !== currentVisibleIndex) {
-      const newActiveOption = state.visibleOptions[nextVisibleIndex];
-      setActiveOption(state, state.options.indexOf(newActiveOption));
-      scrollOptionIntoListbox(state, newActiveOption);
+    if (next !== current) {
+      setActiveOption(state, next);
+      scrollOptionIntoListbox(state, state.options[next]);
     }
   };
 
   const initSelect = (root) => {
     if (root.dataset.selectInitialized) return;
 
-    const state = { activeIndex: -1, selectedOptions: null, options: [], allOptions: [], visibleOptions: [], format: 'value' };
+    const state = { activeIndex: -1, selectedOptions: null, options: [], format: 'value' };
     states.set(root, state);
     root.refresh = () => refreshSelect(root);
 
@@ -349,6 +336,12 @@
       return;
     }
 
+    const defaults = new Set(state.options.filter(option => option.getAttribute('aria-selected') === 'true').map(getValue));
+    const removeReset = onFormReset(state.input, () => {
+      const selected = state.options.filter(option => defaults.has(getValue(option)));
+      updateValue(root, state.isMultiple ? selected : selected[0], false);
+      closePopover(state, false);
+    });
     state.trigger.setAttribute('role', 'combobox');
 
     root.open = () => {
@@ -370,10 +363,8 @@
     const handleTriggerClick = root.togglePopover;
     const handleListboxMousemove = (event) => {
       const option = event.target.closest('[role="option"]');
-      if (option && state.visibleOptions.includes(option)) {
-        const index = state.options.indexOf(option);
-        if (index !== state.activeIndex) setActiveOption(state, index);
-      }
+      const index = state.options.indexOf(option);
+      if (index !== -1 && index !== state.activeIndex) setActiveOption(state, index);
     };
     const handleListboxMouseleave = () => {
       const selectedOption = state.listbox.querySelector('[role="option"][aria-selected="true"]');
@@ -410,6 +401,7 @@
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
     root._destroy = () => {
+      removeReset();
       state.trigger.removeEventListener('keydown', handleTriggerKeydown);
       state.trigger.removeEventListener('click', handleTriggerClick);
       state.listbox.removeEventListener('mousemove', handleListboxMousemove);

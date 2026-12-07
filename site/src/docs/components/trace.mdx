@@ -31,11 +31,11 @@ Show the steps in an agent’s turn, with optional status, timing, and expandabl
           <details>
             <summary class="trace-line">
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-              <span>{'Ran pnpm --version'}</span>
+              <span>Ran pnpm --version</span>
             </summary>
             <div>
               <div class="code-block" data-size="sm">
-                <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>10.18.0</code></pre>
+                <pre class="scrollbar"><code>10.18.0</code></pre>
               </div>
             </div>
           </details>
@@ -44,11 +44,11 @@ Show the steps in an agent’s turn, with optional status, timing, and expandabl
           <details>
             <summary class="trace-line">
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-              <span>{'Ran git diff --stat HEAD~1'}</span>
+              <span>Ran git diff --stat HEAD~1</span>
             </summary>
             <div>
               <div class="code-block" data-size="sm">
-                <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>package.json | 2 +-</code></pre>
+                <pre role="region" tabindex="0" class="scrollbar" aria-label="Commit diff statistics"><code>package.json | 2 +-</code></pre>
               </div>
             </div>
           </details>
@@ -57,11 +57,11 @@ Show the steps in an agent’s turn, with optional status, timing, and expandabl
           <details open>
             <summary class="trace-line text-destructive hover:text-destructive">
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-              <span>{'Failed to run pnpm install --frozen-lockfile'}</span>
+              <span>Failed to run pnpm install --frozen-lockfile</span>
             </summary>
             <div>
               <div class="code-block" data-size="sm">
-                <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>ERR_PNPM_OUTDATED_LOCKFILE: pnpm-lock.yaml is out of sync with package.json.</code></pre>
+                <pre role="region" tabindex="0" class="scrollbar" aria-label="Frozen lockfile install error"><code>ERR_PNPM_OUTDATED_LOCKFILE: pnpm-lock.yaml is out of sync with package.json.</code></pre>
               </div>
             </div>
           </details>
@@ -108,7 +108,7 @@ Use a `trace-line` on a paragraph for a static step, a link for navigation, or a
   <li>
     <details>
       <summary class="trace-line">
-        <span>{'Ran node --version'}</span>
+        <span>Ran node --version</span>
         <small>1s</small>
       </summary>
       <div><code>v24.18.0</code></div>
@@ -117,7 +117,7 @@ Use a `trace-line` on a paragraph for a static step, a link for navigation, or a
 </ol>
 ```
 
-Trace needs only a [Basecoat style bundle](/installation). Use [Message](/components/message) for the reply and [Marker](/components/marker) for notes between turns. These examples render a transcript directly in HTML. Your application supplies updates if the response streams.
+Trace needs only a [Basecoat style bundle](/installation). In a selective CSS build, include Trace, Code Block, and Scrollbar component CSS for the output examples. Use [Message](/components/message) for the reply and [Marker](/components/marker) for notes between turns. These examples render a transcript directly in HTML. Your application supplies updates if the response streams.
 
 ### HTML structure
 
@@ -236,11 +236,11 @@ Use a native disclosure to reveal command output. Trace applies [Transition Deta
     <details>
       <summary class="trace-line">
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-        <span>{'Ran node --version'}</span>
+        <span>Ran node --version</span>
       </summary>
       <div>
         <div class="code-block" data-size="sm">
-          <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>v24.18.0</code></pre>
+          <pre class="scrollbar"><code>v24.18.0</code></pre>
         </div>
       </div>
     </details>
@@ -258,11 +258,11 @@ Add `open` to expand a step initially. Application code can read or set the nati
     <details open>
       <summary class="trace-line">
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-        <span>{'Ran node --version'}</span>
+        <span>Ran node --version</span>
       </summary>
       <div>
         <div class="code-block" data-size="sm">
-          <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>v24.18.0</code></pre>
+          <pre class="scrollbar"><code>v24.18.0</code></pre>
         </div>
       </div>
     </details>
@@ -271,11 +271,11 @@ Add `open` to expand a step initially. Application code can read or set the nati
     <details>
       <summary class="trace-line">
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-        <span>{'Ran pnpm --version'}</span>
+        <span>Ran pnpm --version</span>
       </summary>
       <div>
         <div class="code-block" data-size="sm">
-          <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>10.18.0</code></pre>
+          <pre class="scrollbar"><code>10.18.0</code></pre>
         </div>
       </div>
     </details>
@@ -358,7 +358,7 @@ Open a [Dialog](/components/dialog) when the details need more room.
 
 ### Sheet
 
-Use the [Sheet setup](/components/sheet/#usage) to open the file list alongside the conversation.
+Use the [Sheet setup](/components/sheet#usage) to open the file list alongside the conversation.
 
 <Preview class="w-full">
 <ol role="list" aria-label="Activity" class="trace mx-auto max-w-sm">
@@ -549,7 +549,7 @@ Expand a commit to see its changed files and line counts.
               </summary>
               <div>
                 <div class="code-block" data-size="sm">
-                  <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>- return redirect("/")&#10;+ return redirect(next)</code></pre>
+                  <pre role="region" tabindex="0" class="scrollbar" aria-label="Login redirect diff"><code>- return redirect("/")&#10;+ return redirect(next)</code></pre>
                 </div>
               </div>
             </details>
@@ -605,11 +605,11 @@ Keep successful and failed steps together under the turn summary.
                     <details>
                       <summary class="trace-line">
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-                        <span>{'Ran node --version'}</span>
+                        <span>Ran node --version</span>
                       </summary>
                       <div>
                         <div class="code-block" data-size="sm">
-                          <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>v24.18.0</code></pre>
+                          <pre class="scrollbar"><code>v24.18.0</code></pre>
                         </div>
                       </div>
                     </details>
@@ -618,11 +618,11 @@ Keep successful and failed steps together under the turn summary.
                     <details>
                       <summary class="trace-line text-destructive hover:text-destructive">
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-                        <span>{'Failed to run pnpm --version'}</span>
+                        <span>Failed to run pnpm --version</span>
                       </summary>
                       <div>
                         <div class="code-block" data-size="sm">
-                          <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>pnpm: command not found</code></pre>
+                          <pre role="region" tabindex="0" class="scrollbar" aria-label="pnpm version check error"><code>pnpm: command not found</code></pre>
                         </div>
                       </div>
                     </details>
@@ -702,11 +702,11 @@ A finished tool call can expose its output. A denied tool call is a text row.
           <details>
             <summary class="trace-line">
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-              <span>{'Ran node --version'}</span>
+              <span>Ran node --version</span>
             </summary>
             <div>
               <div class="code-block" data-size="sm">
-                <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>v24.18.0</code></pre>
+                <pre class="scrollbar"><code>v24.18.0</code></pre>
               </div>
             </div>
           </details>
@@ -715,11 +715,11 @@ A finished tool call can expose its output. A denied tool call is a text row.
           <details>
             <summary class="trace-line">
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></svg>
-              <span>{'Ran npm --version'}</span>
+              <span>Ran npm --version</span>
             </summary>
             <div>
               <div class="code-block" data-size="sm">
-                <pre tabindex="0" class="scrollbar" aria-label="Command output"><code>11.6.2</code></pre>
+                <pre class="scrollbar"><code>11.6.2</code></pre>
               </div>
             </div>
           </details>

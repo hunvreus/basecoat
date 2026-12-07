@@ -1,3 +1,4 @@
+import { onFormReset } from './internal/form-reset.js';
 (() => {
   function updateRange(element) {
     const min = parseFloat(element.min || '0');
@@ -10,10 +11,12 @@
   function initRange(element) {
     if (element.dataset.rangeInitialized) return;
 
+    const removeReset = onFormReset(element, () => updateRange(element));
     updateRange(element);
     const handleInput = () => updateRange(element);
     element.addEventListener('input', handleInput);
     element._destroy = () => {
+      removeReset();
       element.removeEventListener('input', handleInput);
     };
     element.dataset.rangeInitialized = 'true';

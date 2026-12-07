@@ -16,7 +16,7 @@
     @apply overflow-hidden [&_img]:size-full [&_img]:object-cover;
   }
 
-  .empty > :is(section, footer) {
+  .empty > :is(section, div, footer) {
     @apply flex w-full max-w-sm min-w-0 flex-col items-center text-balance;
   }
 

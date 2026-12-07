@@ -1,3 +1,4 @@
+import { onFormReset } from './internal/form-reset.js';
 (() => {
   function initInputOtp(root) {
     if (root.dataset.inputOtpInitialized) return;
@@ -48,8 +49,6 @@
       input.setSelectionRange(Math.min(input.value.length, input.maxLength - 1), input.value.length);
       input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: text }));
     };
-    let frame;
-    const onReset = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(refresh); };
     const controller = new AbortController();
     const options = { signal: controller.signal };
     input.addEventListener('focus', onFocus, options);
@@ -57,12 +56,12 @@
     input.addEventListener('selectionchange', refresh, options);
     input.addEventListener('input', onInput, { ...options, capture: true });
     if (CSS.supports('-webkit-touch-callout', 'none')) input.addEventListener('paste', onPasteIOS, options);
-    input.form?.addEventListener('reset', onReset, options);
+    const removeReset = onFormReset(input, refresh);
     root.refresh = refresh;
     root.dataset.inputOtpInitialized = 'true';
     refresh();
     root._destroy = () => {
-      cancelAnimationFrame(frame);
+      removeReset();
       controller.abort();
       slots.forEach(slot => { slot.textContent = ''; delete slot.dataset.active; delete slot.dataset.caret; });
       delete root.refresh;

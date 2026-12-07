@@ -1,0 +1,80 @@
+<form class="questionnaire" id="questionnaire-animated">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-task">
+    <legend>What should the agent do?</legend>
+    <p>Choose the task for this run.</p>
+    <label>
+      <input class="input" type="radio" name="task" value="implement" required />
+      <span>Implement the requested change</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="debug" />
+      <span>Debug the current behavior</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="review" />
+      <span>Review the implementation</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-review">
+    <legend>How should the work be reviewed?</legend>
+    <p>Select the verification depth.</p>
+    <label>
+      <input class="input" type="radio" name="review" value="targeted" required />
+      <span>Targeted checks</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="complete" />
+      <span>Complete test suite</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="manual" />
+      <span>Tests and manual QA</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-delivery">
+    <legend>How should the result be delivered?</legend>
+    <p>Choose the final handoff format.</p>
+    <label>
+      <input class="input" type="radio" name="delivery" value="summary" required />
+      <span>Concise summary</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="diff" />
+      <span>Summary and changed files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="handoff" />
+      <span>Detailed review handoff</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save workflow</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-animated');
+  /* steps */
+  function onStep(step, index, count) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) step.animate([{ opacity: 0 }, { opacity: 1 }], 180);
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent workflow saved',
+      description: 'Task: ' + answers.get('task') + ' · ' +
+        'Review: ' + answers.get('review') + ' · ' +
+        'Delivery: ' + answers.get('delivery'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

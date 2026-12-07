@@ -1,0 +1,67 @@
+<button type="button" class="btn" data-variant="outline" onclick="document.getElementById('brief-dialog').showModal()">Open clarification</button>
+<dialog class="dialog" id="brief-dialog" aria-label="Clarification">
+  <div>
+    <form class="questionnaire" id="questionnaire-dialog">
+      <output aria-label="Question progress"></output>
+      <fieldset name="step-scope">
+        <legend>Which files are in scope?</legend>
+        <p>Choose how broadly the agent can update the workspace.</p>
+        <label>
+          <input class="input" type="radio" name="scope" value="component" required />
+          <span>Component only</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="scope" value="feature" />
+          <span>Complete feature directory</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="scope" value="workspace" />
+          <span>Any related workspace file</span>
+        </label>
+      </fieldset>
+      <fieldset name="step-tests">
+        <legend>How much verification is needed?</legend>
+        <p>Choose the checks the agent should run before handoff.</p>
+        <label>
+          <input class="input" type="radio" name="tests" value="targeted" required />
+          <span>Targeted tests</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="tests" value="package" />
+          <span>Package tests</span>
+        </label>
+        <label>
+          <input class="input" type="radio" name="tests" value="full" />
+          <span>Full workspace verification</span>
+        </label>
+      </fieldset>
+      <footer>
+        <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Cancel</button>
+        <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+        <button type="button" class="btn" data-next>Next</button>
+        <button type="submit" class="btn">Send answer</button>
+      </footer>
+    </form>
+  </div>
+</dialog>
+<script>
+{
+  const form = document.getElementById('questionnaire-dialog');
+  /* steps */
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    form.closest('dialog').close();
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Clarification sent',
+      description: 'Scope: ' + answers.get('scope') + ' · ' +
+        'Verification: ' + answers.get('tests'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

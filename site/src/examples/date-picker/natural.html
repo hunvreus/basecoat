@@ -1,0 +1,16 @@
+<div class="date-picker field">
+  <label for="schedule-phrase">Schedule Date</label>
+  <input type="date" name="schedule" hidden id="schedule-value" />
+  <div class="input-group">
+    <input type="text" id="schedule-phrase" value="In 2 days" placeholder="Tomorrow or next week" />
+    <div class="popover" data-align="end">
+      <button class="btn" aria-label="Choose date" data-size="icon-xs" type="button" id="schedule-trigger" data-variant="ghost" aria-haspopup="dialog" aria-controls="schedule-popup" aria-expanded="false"><svg aria-hidden="true" class="size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></button>
+      <div id="schedule-popup" data-popover role="dialog" aria-label="Schedule date" data-align="end" aria-hidden="true" class="w-max max-w-[min(90vw,40rem)] p-0">
+        <div class="calendar">
+          <input hidden data-month-selector-type="dropdown" data-shorthand-current-month="true" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="px-1 text-sm text-muted-foreground" hidden>Your post will be published on <output for="schedule-phrase" class="font-medium"></output>.</p>
+</div>

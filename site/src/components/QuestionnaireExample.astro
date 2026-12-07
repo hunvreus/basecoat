@@ -1,0 +1,14 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+import { questionnaireSource } from '../scripts/questionnaire-examples.js';
+const examples = import.meta.glob('../examples/questionnaire/*.html', { eager: true, query: '?raw', import: 'default' });
+const { name } = Astro.props;
+const source = questionnaireSource(examples[`../examples/questionnaire/${name}.html`]);
+const [html, script] = source.split('\n<script>\n');
+---
+{Astro.locals.markdownExamples ? <template data-md-example="QuestionnaireExample" data-source={encodeURIComponent(source)}></template> : (
+  <Preview code={source} class={Astro.props.class}>
+    <Fragment set:html={html.replace('<form ', '<form hx-boost="false" ')} />
+    <script is:inline set:html={script.replace(/\n<\/script>$/, '')}></script>
+  </Preview>
+)}

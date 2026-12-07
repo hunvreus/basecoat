@@ -1,0 +1,11 @@
+{# A right-click target followed by its menu. #}
+{% macro context_menu(target, items=None, id=None, main_attrs={}, target_attrs={}, menu_attrs={}, menu_template="basecoat/dropdown-menu.njk") %}
+{% from menu_template import render_dropdown_items %}
+{% set id = id or ("context-menu-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
+<div id="{{ id }}" class="context-menu {{ main_attrs.class }}" {% for key, value in main_attrs %}{% if key != 'class' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>
+  <div id="{{ id }}-target" tabindex="0" aria-controls="{{ id }}-menu" {% for key, value in target_attrs %} {{ key }}="{{ value }}"{% endfor %}>{{ target | safe }}</div>
+  <div id="{{ id }}-menu" role="menu" aria-labelledby="{{ id }}-target" popover="manual" hidden {% for key, value in menu_attrs %} {{ key }}="{{ value }}"{% endfor %}>
+    {% if items %}{{ render_dropdown_items(items, id ~ "-items") }}{% else %}{{ caller() if caller else '' }}{% endif %}
+  </div>
+</div>
+{% endmacro %}

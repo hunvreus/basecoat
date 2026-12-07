@@ -1,0 +1,332 @@
+{
+  "demo": {
+    "description": "How can I help you today?",
+    "hint": "Demo is read only. Press send to send messages.",
+    "empty": [
+      "Morning, Basecoat!",
+      "What are we working on today? Press send to start a new conversation"
+    ],
+    "messages": [
+      [
+        "user",
+        "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."
+      ],
+      [
+        "assistant",
+        "That's the classic streaming scroll problem. Check the scroll position before appending each token. If the reader is at the bottom, scroll to the new end, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
+      ],
+      [
+        "user",
+        "Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top."
+      ],
+      [
+        "assistant",
+        "Mark a message with `data-anchor` on the turn that should settle near the top instead of blindly snapping to the document bottom.\n\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn't lost. The reply starts in view without that disorienting jump you get from a plain overflow container."
+      ],
+      [
+        "user",
+        "And if they've scrolled up to re-read an older answer? I don't want to yank them back down."
+      ],
+      [
+        "assistant",
+        "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\n\nWhen there is content they haven't seen yet, the jump button appears at the bottom of the viewport. One tap jumps them back to the newest message and re-engages auto-scroll. Same pattern as Slack or iMessage: quiet when you're caught up, helpful when you're not."
+      ],
+      [
+        "user",
+        "Last one — does this work with assistive tech?"
+      ],
+      [
+        "assistant",
+        "The transcript uses `role=\"log\"` and `aria-relevant=\"additions\"` by default, so screen readers announce new messages as they stream in.\n\nThe scroll button is a real `<button>` with an sr-only label, and it's removed from the tab order when you're already at the bottom — no ghost focus stops."
+      ]
+    ]
+  },
+  "anchoring": {
+    "description": "Choose which role settles near the top edge.",
+    "hint": "Toggle the anchor role, then send messages to compare where turns settle.",
+    "empty": [
+      "No anchored messages yet",
+      "Send the first message to see the selected role anchor."
+    ],
+    "messages": [
+      [
+        "user",
+        "Can you show me how anchoring behaves when a new prompt starts the turn?"
+      ],
+      [
+        "assistant",
+        "Append the user prompt first, then append the assistant response. With User selected, the prompt settles near the top and the assistant response fills in below it."
+      ],
+      [
+        "user",
+        "What changes when assistant messages are the anchor?"
+      ],
+      [
+        "assistant",
+        "Now each assistant response is the item `MessageScroller` keeps in view. This is useful when the reply is the moment you want readers to land on after each turn."
+      ],
+      [
+        "user",
+        "Can I switch roles and keep adding turns?"
+      ],
+      [
+        "assistant",
+        "Switching roles restarts the demo. Send the same messages again to compare where user and assistant turns settle."
+      ]
+    ]
+  },
+  "group": {
+    "description": "A group chat with several participants and an assistant. The Marker is marked as a turn.",
+    "hint": "When a user joins, a marker is created. An anchor on the marker marks it as the next turn",
+    "messages": [
+      [
+        "user",
+        "@mary, the astrophage line keeps matching Venus energy output. Can you check my math?"
+      ],
+      [
+        "assistant",
+        "Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need."
+      ],
+      [
+        "user",
+        "ping @rocky"
+      ],
+      [
+        "event",
+        "Rocky has joined the chat"
+      ],
+      [
+        "Rocky",
+        "Amaze. Astrophage eats light, makes heat, goes to carbon dioxide. Rocky has fuel model. Grace is smart."
+      ]
+    ]
+  },
+  "context": {
+    "description": "New turns keep part of the previous reply in view.",
+    "hint": "Adjust the slider and send. Observe the previous message peek"
+  },
+  "streaming": {
+    "description": "Auto-scroll follows the live edge of the conversation.",
+    "hint": "Scroll up during a reply to pause following. Jump to the latest message to resume.",
+    "empty": [
+      "Ready to Stream",
+      "Press send to stream a scripted launch summary."
+    ],
+    "messages": [
+      [
+        "user",
+        "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."
+      ],
+      [
+        "assistant",
+        "That's the classic streaming scroll problem. Check the scroll position before appending each token. If the reader is at the bottom, scroll to the new end, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
+      ],
+      [
+        "user",
+        "Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top."
+      ],
+      [
+        "assistant",
+        "Mark a message with `data-anchor` on the turn that should settle near the top instead of blindly snapping to the document bottom.\n\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn't lost. The reply starts in view without that disorienting jump you get from a plain overflow container."
+      ],
+      [
+        "user",
+        "And if they've scrolled up to re-read an older answer? I don't want to yank them back down."
+      ],
+      [
+        "assistant",
+        "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\n\nWhen there is content they haven't seen yet, the jump button appears at the bottom of the viewport. One tap jumps them back to the newest message and re-engages auto-scroll. Same pattern as Slack or iMessage: quiet when you're caught up, helpful when you're not."
+      ],
+      [
+        "user",
+        "Last one — does this work with assistive tech?"
+      ],
+      [
+        "assistant",
+        "The transcript uses `role=\"log\"` and `aria-relevant=\"additions\"` by default, so screen readers announce new messages as they stream in.\n\nThe scroll button is a real `<button>` with an sr-only label, and it's removed from the tab order when you're already at the bottom — no ghost focus stops."
+      ]
+    ]
+  },
+  "opening": {
+    "description": "Choose where a saved transcript opens.",
+    "hint": "Toggle the opening position to see where the transcript starts when you open the thread",
+    "messages": [
+      [
+        "user",
+        "This is the first message the user sent in the conversation."
+      ],
+      [
+        "assistant",
+        "Workspace creation rose 8%, but first invite completion only rose 2%."
+      ],
+      [
+        "user",
+        "This is the last message the user sent in the conversation."
+      ],
+      [
+        "assistant",
+        "Start with the invite step. Teams are creating workspaces but waiting to add collaborators.\n\nRecommended follow-up:\n\n1. Compare invite drop-off by account size.\n2. Check whether users who skip invites still return within 24 hours.\n3. Review the empty-state copy on the first project screen.\n4. Segment activation by template, since template users may not need invites right away.\n\nIf that pattern holds, the next experiment should make collaboration useful earlier instead of prompting for invites harder."
+      ]
+    ]
+  },
+  "history": {
+    "description": "Prepended messages keep your place.",
+    "hint": "Click Load History to load the entire conversation",
+    "messages": [
+      [
+        "user",
+        "Can you summarize the incident channel?"
+      ],
+      [
+        "assistant",
+        "The first alert was a delayed export job. It started backing up around 09:42 UTC and triggered the warning once the retry queue crossed the threshold.\n\nNo customer-facing checkout paths were affected, but exports for larger workspaces were running about 12 minutes behind."
+      ],
+      [
+        "user",
+        "Was checkout affected?"
+      ],
+      [
+        "assistant",
+        "No checkout errors were reported. Payment authorization, order creation, and confirmation emails stayed inside their normal latency bands.\n\nThe only elevated metric was export queue depth, which maps to analytics downloads instead of checkout."
+      ],
+      [
+        "user",
+        "What changed in the last deploy?"
+      ],
+      [
+        "assistant",
+        "Only the export queue worker changed. The deploy moved large CSV jobs onto the shared retry policy, which made each failed attempt hold a worker slot longer than before.\n\nThe app deploy did not include checkout, pricing, or billing API changes."
+      ],
+      [
+        "user",
+        "Do we need to roll back?"
+      ],
+      [
+        "assistant",
+        "Not yet. Queue depth is recovering after we reduced retry concurrency, and the oldest pending job is now under five minutes old.\n\nKeep rollback ready if the queue starts climbing again, but the current trend points toward recovery."
+      ],
+      [
+        "user",
+        "Keep watching for customer-visible issues."
+      ],
+      [
+        "assistant",
+        "I will watch the queue and support tags for another 15 minutes. I am tracking export failures, delayed download requests, and any support thread that mentions missing reports.\n\nIf those stay quiet through the next batch window, we can close this as an internal degradation."
+      ]
+    ]
+  },
+  "animation": {
+    "description": "Choose how user messages are animated when they are added to the conversation.",
+    "hint": "Select an animation then click send to see it in action.",
+    "empty": [
+      "No Messages Yet",
+      "Click the button below to send the first message."
+    ],
+    "messages": [
+      [
+        "user",
+        "Can user messages pop in like iMessage without breaking anchoring?"
+      ],
+      [
+        "assistant",
+        "Yes. Animate the user row with transform and opacity, and let the assistant response stream normally below it.\n\nThat keeps the row measurement predictable while still giving the newly sent bubble a more tactile entrance."
+      ],
+      [
+        "user",
+        "What makes the animation feel more like iMessage?"
+      ],
+      [
+        "assistant",
+        "Use a quick spring from the trailing edge: a little scale, a small upward move, and no layout animation.\n\nThe bubble feels tactile, but the measured row stays predictable, so anchoring and auto-scroll do not have to fight a changing layout."
+      ],
+      [
+        "user",
+        "Can I switch between presets while testing the same thread?"
+      ],
+      [
+        "assistant",
+        "Yes. Keep the conversation in place while you change the preset, then send the next message to compare the new entrance against the same context.\n\nThat makes it easier to judge the difference between a subtle fade, a snappy pop, and a more dramatic 3D tilt without rebuilding the scenario each time."
+      ]
+    ]
+  },
+  "commands": {
+    "description": "Drive the transcript from outside.",
+    "hint": "Use the controls to jump to any message in the conversation.",
+    "messages": [
+      [
+        "user",
+        "We're seeing activation dip after workspace creation. Can you help me find the likely step?"
+      ],
+      [
+        "assistant",
+        "The sharpest drop is between creating the workspace and inviting the first teammate.\n\nWorkspace creation is still healthy, but the invite step is where users pause. That suggests the product is asking for collaboration before the user has enough confidence in the workspace."
+      ],
+      [
+        "user",
+        "What should I compare before we change the onboarding flow?"
+      ],
+      [
+        "assistant",
+        "Compare three cohorts:\n\n1. Users who choose a template before inviting teammates.\n2. Users who start from a blank workspace.\n3. Users who skip invites and return within 24 hours.\n\nIf template users invite faster, the fix is probably better first-run guidance rather than a louder invite prompt."
+      ],
+      [
+        "user",
+        "Can you turn that into an experiment?"
+      ],
+      [
+        "assistant",
+        "Yes. Create a variant that shows a short checklist after workspace creation:\n\n- Pick a template.\n- Add one project detail.\n- Invite a teammate when the workspace has context.\n\nMeasure first invite completion, 24-hour return rate, and whether teams create a second project."
+      ],
+      [
+        "user",
+        "What's the risk if we delay the invite prompt?"
+      ],
+      [
+        "assistant",
+        "The main risk is reducing team creation for accounts that already know who they want to invite.\n\nTo protect that path, keep the invite action visible in the header and only change the primary empty-state guidance. That gives confident teams a direct route without forcing uncertain users through the invite step too early."
+      ]
+    ]
+  },
+  "visibility": {
+    "description": "Track the current anchored turn.",
+    "hint": "Open the outline to jump between anchored turns as you read.",
+    "messages": [
+      [
+        "user",
+        "Review the incident handoff and tell me what to read first."
+      ],
+      [
+        "assistant",
+        "Start with the summary and the impact section. The regression affected the upload queue, but the recovery path completed for every queued job."
+      ],
+      [
+        "user",
+        "What was the customer impact?"
+      ],
+      [
+        "assistant",
+        "Impact was limited to delayed processing.\n\nNo records were dropped, and the reconciliation worker confirmed each retry batch. Support saw confusion from two customers, but there were no checkout or billing errors."
+      ],
+      [
+        "user",
+        "What actions are open?"
+      ],
+      [
+        "assistant",
+        "Keep the retry window enabled until the next deploy, then add a queue-depth alert as the long-term fix.\n\nThe alert should fire on sustained queue growth, not a single short spike."
+      ],
+      [
+        "user",
+        "Give me the follow-up checklist."
+      ],
+      [
+        "assistant",
+        "After that, compare the queue recovery graph with the deploy timeline so the handoff shows exactly when processing returned to baseline. That makes it easier for support and engineering to answer the same customer questions without re-reading the whole incident thread.\n\nI would also add a short owner note beside each follow-up item. The checklist is small, but ownership keeps the retry-window decision, alert tuning, and support macro from drifting into separate follow-up conversations.\n\nKeep the retry window enabled until the next deploy, then add a queue-depth alert as the long-term fix.\n\nThe alert should fire on sustained queue growth, not a single short spike."
+      ]
+    ]
+  },
+  "status": {
+    "description": "Where the reader can go scroll to based on current scroll position.",
+    "hint": "Scroll the transcript to see the footer update."
+  }
+}

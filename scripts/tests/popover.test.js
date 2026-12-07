@@ -1,3 +1,4 @@
+import { bundleComponents } from '../bundle-components.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -65,6 +66,7 @@ test('Escape dismisses only the innermost open popup, including immediately afte
       </div></div>
     </div></div>
   </body></html>`);
+  window.HTMLElement.prototype.getClientRects = () => [{}];
   Object.defineProperty(document, 'activeElement', { value: document.body, writable: true });
   window.HTMLElement.prototype.focus = function () { document.activeElement = this; };
   const basecoat = {
@@ -73,10 +75,10 @@ test('Escape dismisses only the innermost open popup, including immediately afte
       else selector.init(document.querySelector(selector.selector));
     },
   };
-  const context = { window: { basecoat }, document, CustomEvent: window.CustomEvent,
+  const context = { window: { basecoat }, document, getComputedStyle: () => ({ visibility: 'visible' }), CustomEvent: window.CustomEvent,
     requestAnimationFrame: () => {} };
   vm.runInNewContext(source, context);
-  vm.runInNewContext(fs.readFileSync(new URL('../../src/js/dropdown-menu.js', import.meta.url), 'utf8'), context);
+  vm.runInNewContext(bundleComponents(['dropdown-menu.js']), context);
   const [outer, inner] = document.querySelectorAll('button');
   const escape = () => document.activeElement.dispatchEvent(Object.assign(
     new window.Event('keydown', { bubbles: true, cancelable: true }), { key: 'Escape' }

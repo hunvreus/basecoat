@@ -52,7 +52,30 @@ Unlike upstream’s pressed buttons, these expose checkbox/radio semantics. A se
 
 ### HTML structure
 
-Group the inputs in a fieldset with a legend. Use `flex gap-2` for separated controls, or wrap `.btn` labels in `.button-group` for joined controls. Set Button variants and sizes on each label. Inputs support native form submission, reset, and `change` events.
+<dl>
+  <dt><code>&lt;fieldset&gt;</code></dt>
+  <dd>
+    Groups the toggles. Disable the fieldset to disable every choice.
+    <dl>
+      <dt><code>&lt;legend&gt;</code></dt>
+      <dd>Accessible group name. Visually hide it if the layout calls for it.</dd>
+      <dt><code>&lt;div&gt;</code></dt>
+      <dd>
+        Use <code>flex gap-2</code> for separated toggles or <code>button-group</code> for joined controls.
+        <dl>
+          <dt><code>&lt;label class="btn"&gt;</code></dt>
+          <dd>
+            Wraps one control and its text or icon. Set Button size and variant here.
+            <dl>
+              <dt><code>&lt;input type="checkbox"&gt;</code> or <code>&lt;input type="radio"&gt;</code></dt>
+              <dd>Use checkboxes for independent choices or same-name radios for one choice. Named inputs support native submission, reset, and change events.</dd>
+            </dl>
+          </dd>
+        </dl>
+      </dd>
+    </dl>
+  </dd>
+</dl>
 
 ## Examples
 

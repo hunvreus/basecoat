@@ -1,5 +1,4 @@
 (() => {
-  const states = new WeakMap();
 
   const isDisabled = (details) => {
     const summary = details.querySelector(':scope > summary');
@@ -50,12 +49,10 @@
     root.addEventListener('toggle', handleToggle, true);
     root.querySelectorAll(':scope > details[open]').forEach((details) => closeSiblings(root, details));
 
-    states.set(root, { handleClick, handleToggle });
     root._destroy = () => {
       root.removeEventListener('click', handleClick);
       root.removeEventListener('keydown', handleKeydown);
       root.removeEventListener('toggle', handleToggle, true);
-      states.delete(root);
     };
 
     root.dataset.accordionInitialized = 'true';

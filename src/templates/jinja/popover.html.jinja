@@ -14,7 +14,7 @@
   trigger_attrs={},
   popover_attrs={}
 ) %}
-{% set id = id or ("popover-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("popover-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 {% set main_attrs = main_attrs or {} %}
 {% set trigger_attrs = trigger_attrs or {} %}
 {% set popover_attrs = popover_attrs or {} %}

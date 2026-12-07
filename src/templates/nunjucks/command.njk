@@ -18,11 +18,10 @@
   input_attrs={},
   menu_attrs={}
 ) %}
-{% set id = id or ("command-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("command-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 <div
   id="{{ id }}"
   class="command {{ main_attrs.class }}"
-  aria-label="Command menu"
   {% for key, value in main_attrs %}
     {% if key != 'class' %}{{ key }}="{{ value }}"{% endif %}
   {% endfor %}
@@ -38,6 +37,7 @@
       spellcheck="false"
       aria-autocomplete="list"
       role="combobox"
+      {% if not input_attrs['aria-label'] and not input_attrs['aria-labelledby'] %}aria-label="Search commands"{% endif %}
       aria-expanded="true"
       aria-controls="{{ id }}-menu"
       {% for key, value in input_attrs %}
@@ -46,7 +46,8 @@
     >
   </header>
   <div
-    role="menu"
+    role="listbox"
+    {% if not menu_attrs['aria-label'] and not menu_attrs['aria-labelledby'] %}aria-label="Commands"{% endif %}
     id="{{ id }}-menu"
     aria-orientation="vertical"
     data-empty="{{ empty_text }}"
@@ -86,11 +87,11 @@
   menu_attrs={},
   open=false
 ) %}
-{% set id = id or ("command-dialog-" + (range(100000, 999999) | random | string)) %}
+{% set id = id or ("command-dialog-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 <dialog
   id="{{ id }}"
   class="command-dialog {{ dialog_attrs.class }}"
-  aria-label="Command menu"
+  {% if not dialog_attrs['aria-label'] and not dialog_attrs['aria-labelledby'] %}aria-label="Command menu"{% endif %}
   {% if open %}open{% endif %}
   onpointerdown="this.dataset.backdropPress = event.target === this" onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()"
   {% for key, value in dialog_attrs %}
@@ -109,6 +110,7 @@
         spellcheck="false"
         aria-autocomplete="list"
         role="combobox"
+        {% if not input_attrs['aria-label'] and not input_attrs['aria-labelledby'] %}aria-label="Search commands"{% endif %}
         aria-expanded="true"
         aria-controls="{{ id }}-menu"
         {% for key, value in input_attrs %}
@@ -117,7 +119,8 @@
       >
     </header>
     <div
-      role="menu"
+      role="listbox"
+      {% if not menu_attrs['aria-label'] and not menu_attrs['aria-labelledby'] %}aria-label="Commands"{% endif %}
       id="{{ id }}-menu"
       aria-orientation="vertical"
       data-empty="{{ empty_text }}"
@@ -143,7 +146,7 @@
     - { type: "item", label: "Text or HTML", icon: "HTML", url: "href", keywords: "search terms", disabled: true, attrs: {} }
     - { type: "group", label: "Group Title", items: [...] }
     - { type: "separator" }
-    Note: Use attrs to add data-label for alternative search text if needed. If url is provided, renders as <a role="menuitem"> instead of <div role="menuitem">. Label supports HTML (marked as safe).
+    Note: Use attrs to add data-label for alternative search text if needed. If url is provided, renders as <a role="option"> instead of <div role="option">. Label supports HTML (marked as safe).
   @param parent_id_prefix {string} [optional] - The prefix for the item id.
 #}
 {% macro render_command_items(items, parent_id_prefix="items") %}
@@ -153,29 +156,30 @@
       {% set group_label_id = item.id if item.id else "group-label-" + item_id %}
       <div
         role="group"
-        aria-labelledby="{{ group_label_id }}"
+        {% if item.label %}aria-labelledby="{{ group_label_id }}"{% endif %}
         {% if item.attrs %}
           {% for key, value in item.attrs %}
             {{ key }}="{{ value }}"
           {% endfor %}
         {% endif %}
       >
-        <span role="heading" id="{{ group_label_id }}">{{ item.label | safe }}</span>
+        {% if item.label %}<span data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | safe }}</span>{% endif %}
         {{ render_command_items(item.items, item_id) if item.items }}
       </div>
     {% elif item.type == "separator" %}
-      <hr role="separator" />
+      <hr aria-hidden="true" role="separator" />
     {% elif item.type == "item" or not item.type %}
       {% if item.url %}
         <a
           id="{{ item_id }}"
-          href="{{ item.url }}"
-          role="menuitem"
+          {% if not item.disabled %}href="{{ item.url }}"{% endif %}
+          tabindex="-1"
+          role="option"
           {% if item.keywords %}data-keywords="{{ item.keywords }}"{% endif %}
           {% if item.disabled %}aria-disabled="true"{% endif %}
           {% if item.attrs %}
             {% for key, value in item.attrs %}
-              {% if key != "href" %}{{ key }}="{{ value }}"{% endif %}
+              {% if key != "href" and key != "tabindex" %}{{ key }}="{{ value }}"{% endif %}
             {% endfor %}
           {% endif %}
         >
@@ -185,7 +189,7 @@
       {% else %}
         <div
           id="{{ item_id }}"
-          role="menuitem"
+          role="option"
           {% if item.keywords %}data-keywords="{{ item.keywords }}"{% endif %}
           {% if item.disabled %}aria-disabled="true"{% endif %}
           {% if item.attrs %}

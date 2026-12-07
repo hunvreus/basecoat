@@ -34,5 +34,21 @@ jobs:
       # Package: build, check every export exists and the JS parses, list the tarball.
       - run: npm run check
 
+      - name: Test the Jinja Select template
+        run: |
+          python3 -m venv "$RUNNER_TEMP/jinja"
+          "$RUNNER_TEMP/jinja/bin/pip" install Jinja2==3.1.6
+          "$RUNNER_TEMP/jinja/bin/python" scripts/tests/test_jinja_select.py
+
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run check:browser
+
       # Docs site: build it and check llms.txt links to the .md exports.
       - run: npm run check:site
+
+      - name: Exercise the copyable form and scrolling examples
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory site/dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          BASECOAT_DOCS_URL=http://127.0.0.1:4321 node scripts/check-compositions.js

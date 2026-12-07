@@ -9,9 +9,7 @@ A short notification for an action, status update, or asynchronous task.
 
 ## Usage
 
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#toast" }}>
-  This component ships `toaster()` and `toast()` macros for Jinja and Nunjucks.
-</Callout>
+Use one toaster per document. The runtime recognizes an ordered list with the `toaster` class, including when it has a custom ID.
 
 <Steps>
   <Step title="Include CSS">
@@ -27,7 +25,7 @@ Or import the base CSS, Toast and Button component CSS, and one style pack.
 
 ```css
 @import 'tailwindcss';
-@import 'basecoat-css/base.css';
+@import 'basecoat-css/base/base.css';
 @import 'basecoat-css/components/button.css';
 @import 'basecoat-css/components/toast.css';
 @import 'basecoat-css/styles/vega.css';
@@ -77,7 +75,32 @@ The three newest toasts form a stack. Hover or focus it to expand them and pause
 
 ### HTML structure
 
-Use a `.toast` list item, a `.toast-content` wrapper for the message and its fade transition, a `<section>` for text, and an optional `<footer>` of ordinary [Button](/components/button) controls. An optional decorative SVG goes before the section. Existing non-list roots still initialize through the same classes; use list items for valid markup inside an `<ol>`.
+<dl>
+  <dt><code>&lt;ol class="toaster"&gt;</code></dt>
+  <dd>
+    Use one named notification list per document. A legacy non-list container with <code>id="toaster"</code> still initializes.
+    <dl>
+      <dt><code>&lt;li class="toast"&gt;</code></dt>
+      <dd>
+        One notification.
+        <dl>
+          <dt><code>&lt;div class="toast-content"&gt;</code></dt>
+          <dd>
+            Wraps the message and controls. Use <code>role="status"</code> for updates or <code>role="alert"</code> for errors.
+            <dl>
+              <dt><code>&lt;svg&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+              <dd>Decorative icon before the text.</dd>
+              <dt><code>&lt;section&gt;</code></dt>
+              <dd>Contains the title and optional description.</dd>
+              <dt><code>&lt;footer&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+              <dd>Holds action and dismiss buttons.</dd>
+            </dl>
+          </dd>
+        </dl>
+      </dd>
+    </dl>
+  </dd>
+</dl>
 
 ```html
 <li class="toast">
@@ -96,7 +119,7 @@ Use a `.toast` list item, a `.toast-content` wrapper for the message and its fad
 </li>
 ```
 
-Set `data-category="success|info|warning|error|loading"` on the toast when applicable. Use `role="alert"` for error content and `role="status"` for other notifications. Set `data-duration` in milliseconds, or `-1` to keep it open. A loading toast stays open until updated or dismissed.
+Set `data-category="success|info|warning|error|loading"` on the toast when applicable. Set `data-duration` in milliseconds, or `-1` to keep it open. A loading toast stays open until updated or dismissed.
 
 ### JavaScript API
 
@@ -126,8 +149,6 @@ Basecoat keeps its existing `category`, `duration`, and DOM-element API. Its def
 <Callout type="warning" title="Text is escaped by default" icon="triangle-alert">
   `title`, `description`, and labels are plain text unless `html: true`. Only use that option with trusted content. `icon` is raw markup and `onclick` is JavaScript code; neither should contain user input.
 </Callout>
-
-The Jinja and Nunjucks macros use your template engine's autoescaping. For Jinja, enable autoescaping for `.html.jinja` files. Their optional `close_button` argument defaults to `true`; existing positional arguments are unchanged.
 
 ## Examples
 

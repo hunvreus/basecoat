@@ -1,0 +1,10 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+import source from '../examples/input-otp/form.html?raw';
+const html = source.trim();
+---
+{Astro.locals.markdownExamples ? <template data-md-example="OtpFormExample" data-source={encodeURIComponent(html)}></template> : (
+  <Preview code={html}>
+    <Fragment set:html={html.replace('<form ', '<form hx-boost="false" ')} />
+  </Preview>
+)}

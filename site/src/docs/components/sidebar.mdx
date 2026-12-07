@@ -2,10 +2,6 @@
 
 ## Usage
 
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#sidebar" }}>
-  This component ships a `sidebar()` macro for Jinja and Nunjucks.
-</Callout>
-
 Sidebar uses a native `<aside>` next to your page content. Basecoat owns the fixed positioning, overlay behavior, active states, nested lists, and `details` submenu styling. Your app still owns the navigation data and current route.
 
 <Steps>
@@ -22,7 +18,8 @@ Or import only the base CSS, Sidebar component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/scrollbar.css";
 @import "basecoat-css/components/sidebar.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -87,19 +84,15 @@ Using CDN or bundler imports? See the [Installation page](/installation).
   </nav>
 </aside>
 <main>
-  <button type="button" onclick="document.getElementById('sidebar')?.toggle()">Toggle sidebar</button>
+  <button type="button" aria-controls="sidebar" aria-expanded="true" onclick="document.getElementById('sidebar')?.toggle()">Toggle sidebar</button>
   <h1>Content</h1>
 </main>
 ```
   </Step>
 </Steps>
 
-### RTL
-
-Set `dir="rtl"` on the sidebar or a parent element. Logical spacing, nested borders, and item content follow document direction. `data-side` is physical: `left` and `right` refer to viewport sides.
-
 <Callout title="Differences with shadcn/ui" icon="info">
-  Basecoat intentionally supports the stable HTML sidebar surface: fixed left/right sidebars, mobile overlay behavior, grouped navigation, active states, and native `details` submenus. It does not expose shadcn/ui's React provider, rail, inset/floating variants, icon-only collapse mode, menu actions, menu badges, or menu skeleton API.
+  Basecoat intentionally supports the stable HTML sidebar surface: fixed left/right sidebars, mobile overlay behavior, grouped navigation, active states, and native `details` submenus. It does not expose shadcn/ui's React provider, rail, inset/floating variants, icon-only collapse mode, dedicated menu-action, menu-badge, or menu-skeleton APIs.
 </Callout>
 
 ### HTML structure
@@ -173,3 +166,7 @@ A sidebar link truncates its final direct-child `<span>` by default. When a badg
 ```
 
 In shadcn/ui, a `SidebarMenuItem` can also contain a separate badge alongside its menu button. See the [upstream sidebar badge example](https://ui.shadcn.com/docs/components/base/sidebar#sidebarmenubadge).
+
+### RTL
+
+Set `dir="rtl"` on the sidebar or a parent element. Logical spacing, nested borders, and item content follow document direction. `data-side` is physical: `left` and `right` refer to viewport sides.

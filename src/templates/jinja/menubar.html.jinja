@@ -1,0 +1,17 @@
+{# A labelled bar of menus. Each menu has a label and items. #}
+{% macro menubar(menus, label="Application menu", id=None, main_attrs={}, menu_template="basecoat/dropdown-menu.html.jinja") %}
+{% from menu_template import render_dropdown_items %}
+{% set main_attrs = main_attrs or {} %}
+{% set id = id or ("menubar-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
+<div id="{{ id }}" class="menubar {{ main_attrs.class | default('') }}" role="menubar" aria-label="{{ label }}" {% for key, value in main_attrs.items() %}{% if key != 'class' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>
+  {% for menu in menus %}
+  {% set menu_id = id ~ "-" ~ loop.index %}
+  <div role="none">
+    <button type="button" role="menuitem" id="{{ menu_id }}-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="{{ menu_id }}-menu"{% if not loop.first %} tabindex="-1"{% endif %}>{{ menu.label }}</button>
+    <div id="{{ menu_id }}-menu" role="menu" aria-labelledby="{{ menu_id }}-trigger" data-popover{% if menu.get('align') %} data-align="{{ menu.align }}"{% endif %} aria-hidden="true" inert>
+      {{ render_dropdown_items(menu.get('items', []), menu_id ~ "-items") }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}

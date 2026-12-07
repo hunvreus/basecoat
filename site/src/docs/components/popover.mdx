@@ -10,19 +10,19 @@
     </header>
     <form class="grid gap-2" onsubmit="event.preventDefault()">
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-width">Width</label>
+        <label class="label" for="demo-popover-width">Width</label>
         <input type="text" id="demo-popover-width" value="100%" class="input col-span-2 h-8" autofocus />
       </div>
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-max-width">Max. width</label>
+        <label class="label" for="demo-popover-max-width">Max. width</label>
         <input type="text" id="demo-popover-max-width" value="300px" class="input col-span-2 h-8" />
       </div>
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-height">Height</label>
+        <label class="label" for="demo-popover-height">Height</label>
         <input type="text" id="demo-popover-height" value="25px" class="input col-span-2 h-8" />
       </div>
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-max-height">Max. height</label>
+        <label class="label" for="demo-popover-max-height">Max. height</label>
         <input type="text" id="demo-popover-max-height" value="none" class="input col-span-2 h-8" />
       </div>
     </form>
@@ -32,11 +32,7 @@
 
 ## Usage
 
-Escape dismisses the open popup containing focus and returns focus to its trigger. Press Escape again to dismiss an enclosing popover or modal dialog.
-
-<Callout title="Template macros available" icon="code" action={{ label: "More", href: "/templates#popover" }}>
-  This component ships a `popover()` macro for Jinja and Nunjucks.
-</Callout>
+Escape closes the popover containing focus and returns focus to its trigger. Press Escape again to dismiss an enclosing popover or modal dialog. Tabbing out of the popover closes it and leaves focus on the control you tabbed to. The panel becomes inert as soon as it closes.
 
 Basecoat popovers are inline-positioned relative to the `.popover` wrapper. This differs from shadcn/ui's portalled Base UI implementation, but keeps the markup dependency-free and works with Basecoat's existing dropdown/select positioning model.
 
@@ -50,11 +46,13 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Popover component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/button.css";
+@import "basecoat-css/components/input.css";
 @import "basecoat-css/components/popover.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -83,31 +81,13 @@ Using CDN or bundler imports? See the [Installation page](/installation).
   <Step title="Add your popover HTML">
 
 ```html
-<div id="demo-popover" class="popover">
-  <button id="demo-popover-trigger" type="button" aria-expanded="false" aria-controls="demo-popover-popover" class="btn" data-variant="outline">Open popover</button>
-  <div id="demo-popover-popover" data-popover aria-hidden="true" data-align="center" class="w-72">
+<div id="popover-example" class="popover">
+  <button id="popover-example-trigger" type="button" aria-expanded="false" aria-controls="popover-example-panel" class="btn" data-variant="outline">Open popover</button>
+  <div id="popover-example-panel" data-popover aria-hidden="true" data-align="center" class="w-72">
     <header>
       <h4>Dimensions</h4>
       <p>Set the dimensions for the layer.</p>
     </header>
-    <form class="grid gap-2" onsubmit="event.preventDefault()">
-      <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-width">Width</label>
-        <input type="text" id="demo-popover-width" value="100%" class="input col-span-2 h-8" autofocus />
-      </div>
-      <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-max-width">Max. width</label>
-        <input type="text" id="demo-popover-max-width" value="300px" class="input col-span-2 h-8" />
-      </div>
-      <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-height">Height</label>
-        <input type="text" id="demo-popover-height" value="25px" class="input col-span-2 h-8" />
-      </div>
-      <div class="grid grid-cols-3 items-center gap-4">
-        <label for="demo-popover-max-height">Max. height</label>
-        <input type="text" id="demo-popover-max-height" value="none" class="input col-span-2 h-8" />
-      </div>
-    </form>
   </div>
 </div>
 ```
@@ -125,7 +105,13 @@ Using CDN or bundler imports? See the [Installation page](/installation).
       <dt><code>&lt;button type="button" aria-expanded="false" aria-controls="&#123; POPOVER_ID &#125;"&gt;</code></dt>
       <dd>Trigger button. The script toggles <code>aria-expanded</code> and opens or closes the content.</dd>
       <dt><code>&lt;div data-popover id="&#123; POPOVER_ID &#125;" aria-hidden="true"&gt;</code></dt>
-      <dd>Popover content. Supports <code>data-side="top|right|bottom|left|inline-start|inline-end"</code> and <code>data-align="start|center|end"</code>.</dd>
+      <dd>
+        Popover content. Supports <code>data-side="top|right|bottom|left|inline-start|inline-end"</code> and <code>data-align="start|center|end"</code>. Focus moves to the first descendant with <code>autofocus</code> when opened.
+        <dl>
+          <dt><code>&lt;header&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+          <dd>Optional title (<code>h1</code>–<code>h6</code>) and description (<code>p</code>) block styled for popovers.</dd>
+        </dl>
+      </dd>
     </dl>
   </dd>
 </dl>
@@ -226,19 +212,19 @@ Using CDN or bundler imports? See the [Installation page](/installation).
     </header>
     <form class="grid gap-2" onsubmit="event.preventDefault()">
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="popover-form-width">Width</label>
+        <label class="label" for="popover-form-width">Width</label>
         <input type="text" id="popover-form-width" value="100%" class="input col-span-2 h-8" autofocus />
       </div>
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="popover-form-max-width">Max. width</label>
+        <label class="label" for="popover-form-max-width">Max. width</label>
         <input type="text" id="popover-form-max-width" value="300px" class="input col-span-2 h-8" />
       </div>
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="popover-form-height">Height</label>
+        <label class="label" for="popover-form-height">Height</label>
         <input type="text" id="popover-form-height" value="25px" class="input col-span-2 h-8" />
       </div>
       <div class="grid grid-cols-3 items-center gap-4">
-        <label for="popover-form-max-height">Max. height</label>
+        <label class="label" for="popover-form-max-height">Max. height</label>
         <input type="text" id="popover-form-max-height" value="none" class="input col-span-2 h-8" />
       </div>
     </form>

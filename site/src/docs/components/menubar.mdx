@@ -1,0 +1,279 @@
+# Menubar
+
+A row of application menus with a single Tab stop.
+
+<Preview>
+<div class="menubar w-72" role="menubar" aria-label="Application menu">
+  <div role="none">
+    <button type="button" role="menuitem" id="demo-file" aria-haspopup="menu" aria-expanded="false" aria-controls="demo-file-menu">File</button>
+    <div id="demo-file-menu" role="menu" aria-labelledby="demo-file" data-popover aria-hidden="true" inert>
+      <div role="menuitem"><span>New Tab</span><kbd>⌘T</kbd></div>
+      <div role="menuitem"><span>New Window</span><kbd>⌘N</kbd></div>
+      <div role="menuitem" aria-disabled="true">New Incognito Window</div>
+      <hr role="separator" />
+      <div role="menuitem"><span>Print...</span><kbd>⌘P</kbd></div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="demo-edit" aria-haspopup="menu" aria-expanded="false" aria-controls="demo-edit-menu" tabindex="-1">Edit</button>
+    <div id="demo-edit-menu" role="menu" aria-labelledby="demo-edit" data-popover aria-hidden="true" inert>
+      <div role="menuitem"><span>Undo</span><kbd>⌘Z</kbd></div>
+      <div role="menuitem"><span>Redo</span><kbd>⇧⌘Z</kbd></div>
+      <hr role="separator" />
+      <div role="menuitem">Cut</div>
+      <div role="menuitem">Copy</div>
+      <div role="menuitem">Paste</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="demo-view" aria-haspopup="menu" aria-expanded="false" aria-controls="demo-view-menu" tabindex="-1">View</button>
+    <div id="demo-view-menu" role="menu" aria-labelledby="demo-view" class="w-44" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Bookmarks Bar</span></div>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Full URLs</span></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset><span>Reload</span><kbd>⌘R</kbd></div>
+      <div role="menuitem" data-inset aria-disabled="true"><span>Force Reload</span><kbd>⇧⌘R</kbd></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>Toggle Fullscreen</div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>Hide Sidebar</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="demo-profiles" aria-haspopup="menu" aria-expanded="false" aria-controls="demo-profiles-menu" tabindex="-1">Profiles</button>
+    <div id="demo-profiles-menu" role="menu" aria-labelledby="demo-profiles" data-popover data-align="end" aria-hidden="true" inert>
+      <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Andy</span></div>
+      <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Benoit</span></div>
+      <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Luis</span></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>Edit...</div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>Add Profile...</div>
+    </div>
+  </div>
+</div>
+</Preview>
+
+## Usage
+
+Load the runtime and `menubar.js`, or the full JavaScript bundle. For selective CSS imports, include Dropdown Menu, Popover, Menubar, and your style pack. Give the bar a name and each trigger its own flat menu.
+
+```html
+<div class="menubar" role="menubar" aria-label="Editor">
+  <div role="none">
+    <button type="button" role="menuitem" id="edit" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu">Edit</button>
+    <div id="edit-menu" role="menu" aria-labelledby="edit" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Word wrap</span></div>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Show line numbers</span></div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" tabindex="-1" id="help" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu">Help</button>
+    <div id="help-menu" role="menu" aria-labelledby="help" data-popover aria-hidden="true" inert>
+      <a role="menuitem" tabindex="-1" href="/installation">Installation</a>
+    </div>
+  </div>
+</div>
+```
+
+For example, a selective Tailwind build and the individual scripts can be loaded as follows.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/popover.css";
+@import "basecoat-css/components/dropdown-menu.css";
+@import "basecoat-css/components/menubar.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+```html
+<script src="/assets/js/basecoat.min.js" defer></script>
+<script src="/assets/js/menubar.min.js" defer></script>
+```
+
+See [Installation](/installation) for full bundles, CDN, and package imports.
+
+### HTML structure
+
+<dl>
+  <dt><code>&lt;div class="menubar" role="menubar" aria-label="&#123; NAME &#125;"&gt;</code></dt>
+  <dd>
+    Named bar containing one wrapper per menu.
+    <dl>
+      <dt><code>&lt;div role="none"&gt;</code></dt>
+      <dd>
+        Contains a trigger and its panel.
+        <dl>
+          <dt><code>&lt;button role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="&#123; MENU_ID &#125;"&gt;</code></dt>
+          <dd>Direct-child trigger. Its <code>aria-controls</code> must match the panel ID. The script manages the tab stop and expanded state.</dd>
+          <dt><code>&lt;div id="&#123; MENU_ID &#125;" role="menu" data-popover aria-hidden="true" inert&gt;</code></dt>
+          <dd>
+            Panel named by its trigger using <code>aria-labelledby</code>.
+            <dl>
+              <dt><code>&lt;div role="group"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+              <dd>Groups related items. Radio items in separate groups are independent.</dd>
+              <dt><code>&lt;div role="menuitem"&gt;</code></dt>
+              <dd>Action. Add <code>data-inset</code> to align its label with checkbox or radio labels, <code>aria-disabled="true"</code> to disable it, or <code>data-variant="destructive"</code> for destructive actions. Links use <code>&lt;a role="menuitem" tabindex="-1"&gt;</code>.</dd>
+              <dt><code>&lt;div role="menuitemcheckbox" aria-checked="true"&gt;</code></dt>
+              <dd>Checkbox item with an optional <code>data-indicator</code> child.</dd>
+              <dt><code>&lt;div role="menuitemradio" aria-checked="true"&gt;</code></dt>
+              <dd>Radio item with an optional <code>data-indicator</code> child.</dd>
+              <dt><code>&lt;kbd&gt;</code> and <code>&lt;hr role="separator"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+              <dd>Shortcut hint and separator.</dd>
+            </dl>
+          </dd>
+        </dl>
+      </dd>
+    </dl>
+  </dd>
+</dl>
+
+Each presentational wrapper contains a menu button followed by its labelled panel. Set `aria-controls` to that panel’s ID. Use `tabindex="-1"` for links and buttons inside panels. Use Navigation Menu for ordinary website navigation.
+
+Panels align to the start of their trigger by default. Use `data-align="end"` on a panel near the opposite edge.
+
+Left and Right move between enabled triggers and switch an open panel. The direction follows the document in RTL. Down, Enter, or Space opens on the first enabled item. Up opens on the last. Home and End jump within the bar or the open menu. Escape returns focus to the trigger. Tab and Shift+Tab leave the bar. Hover switches menus once a menu is open. Nested submenus are not supported. Upstream’s demo includes Share and Find submenus.
+
+### JavaScript API
+
+| API | Type | Description |
+| --- | --- | --- |
+| `menubar.close()` | Method | Closes the open menu. |
+| `menubar.refresh()` | Method | Rescans triggers, panels, and items. Use after visibility changes through a class or inline style. |
+
+## Examples
+
+### Checkboxes
+
+<Preview>
+<div class="menubar w-72" role="menubar" aria-label="Application menu">
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-checkbox-0" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-checkbox-0-panel">View</button>
+    <div id="menubar-checkbox-0-panel" role="menu" aria-labelledby="menubar-checkbox-0" class="w-64" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Always Show Bookmarks Bar</span></div>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Always Show Full URLs</span></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset><span>Reload</span><kbd>⌘R</kbd></div>
+      <div role="menuitem" data-inset aria-disabled="true"><span>Force Reload</span><kbd>⇧⌘R</kbd></div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-checkbox-1" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-checkbox-1-panel" tabindex="-1">Format</button>
+    <div id="menubar-checkbox-1-panel" role="menu" aria-labelledby="menubar-checkbox-1" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Strikethrough</span></div>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Code</span></div>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Superscript</span></div>
+    </div>
+  </div>
+</div>
+</Preview>
+
+### Radio
+
+<Preview>
+<div class="menubar w-72" role="menubar" aria-label="Application menu">
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-radio-0" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-radio-0-panel">Profiles</button>
+    <div id="menubar-radio-0-panel" role="menu" aria-labelledby="menubar-radio-0" data-popover aria-hidden="true" inert>
+      <div role="group" aria-label="Profiles">
+        <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Andy</span></div>
+        <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Benoit</span></div>
+        <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Luis</span></div>
+      </div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>Edit...</div>
+      <div role="menuitem" data-inset>Add Profile...</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-radio-1" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-radio-1-panel" tabindex="-1">Theme</button>
+    <div id="menubar-radio-1-panel" role="menu" aria-labelledby="menubar-radio-1" data-popover aria-hidden="true" inert>
+      <div role="group" aria-label="Theme">
+        <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Light</span></div>
+        <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Dark</span></div>
+        <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>System</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</Preview>
+
+### Icons
+
+<Preview>
+<div class="menubar w-72" role="menubar" aria-label="Application menu">
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-icons-0" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-icons-0-panel">File</button>
+    <div id="menubar-icons-0-panel" role="menu" aria-labelledby="menubar-icons-0" data-popover aria-hidden="true" inert>
+      <div role="menuitem"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg><span>New File</span><kbd>⌘N</kbd></div>
+      <div role="menuitem"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg><span>Open Folder</span></div>
+      <hr role="separator" />
+      <div role="menuitem"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg><span>Save</span><kbd>⌘S</kbd></div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-icons-1" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-icons-1-panel" tabindex="-1">More</button>
+    <div id="menubar-icons-1-panel" role="menu" aria-labelledby="menubar-icons-1" data-popover aria-hidden="true" inert>
+      <div role="menuitem"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg><span>Settings</span></div>
+      <div role="menuitem"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg><span>Help</span></div>
+      <hr role="separator" />
+      <div role="menuitem" data-variant="destructive"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg><span>Delete</span></div>
+    </div>
+  </div>
+</div>
+</Preview>
+
+### RTL
+
+<Preview>
+<div class="menubar w-72" role="menubar" aria-label="قائمة التطبيق" dir="rtl" lang="ar">
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-rtl-0" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-rtl-0-panel">ملف</button>
+    <div id="menubar-rtl-0-panel" role="menu" aria-labelledby="menubar-rtl-0" data-popover aria-hidden="true" inert>
+      <div role="menuitem"><span>علامة تبويب جديدة</span><kbd>⌘T</kbd></div>
+      <div role="menuitem"><span>نافذة جديدة</span><kbd>⌘N</kbd></div>
+      <div role="menuitem" aria-disabled="true">نافذة التصفح المتخفي الجديدة</div>
+      <hr role="separator" />
+      <div role="menuitem"><span>طباعة...</span><kbd>⌘P</kbd></div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-rtl-1" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-rtl-1-panel" tabindex="-1">تعديل</button>
+    <div id="menubar-rtl-1-panel" role="menu" aria-labelledby="menubar-rtl-1" data-popover aria-hidden="true" inert>
+      <div role="menuitem"><span>تراجع</span><kbd>⌘Z</kbd></div>
+      <div role="menuitem"><span>إعادة</span><kbd>⇧⌘Z</kbd></div>
+      <hr role="separator" />
+      <div role="menuitem">قص</div>
+      <div role="menuitem">نسخ</div>
+      <div role="menuitem">لصق</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-rtl-2" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-rtl-2-panel" tabindex="-1">عرض</button>
+    <div id="menubar-rtl-2-panel" role="menu" aria-labelledby="menubar-rtl-2" class="w-44" data-popover aria-hidden="true" inert>
+      <div role="menuitemcheckbox" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>شريط الإشارات المرجعية</span></div>
+      <div role="menuitemcheckbox" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>عناوين URL الكاملة</span></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset><span>إعادة تحميل</span><kbd>⌘R</kbd></div>
+      <div role="menuitem" data-inset aria-disabled="true"><span>إعادة تحميل قسري</span><kbd>⇧⌘R</kbd></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>تبديل وضع ملء الشاشة</div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>إخفاء الشريط الجانبي</div>
+    </div>
+  </div>
+  <div role="none">
+    <button type="button" role="menuitem" id="menubar-rtl-3" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-rtl-3-panel" tabindex="-1">الملفات الشخصية</button>
+    <div id="menubar-rtl-3-panel" role="menu" aria-labelledby="menubar-rtl-3" data-popover data-align="end" aria-hidden="true" inert>
+      <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Andy</span></div>
+      <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Benoit</span></div>
+      <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Luis</span></div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>تعديل...</div>
+      <hr role="separator" />
+      <div role="menuitem" data-inset>إضافة ملف شخصي...</div>
+    </div>
+  </div>
+</div>
+</Preview>

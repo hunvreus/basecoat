@@ -53,6 +53,21 @@ index 2bbb444..4bc02ee 100644
        <article class="min-w-0 flex-1 wrap-break-word">
          <div class="mx-auto w-full max-w-2xl flex-1 space-y-10">
            <header class="space-y-2">
+@@ -233,3 +233,3 @@
+       </article>
+-      <aside class="hidden w-56 xl:block">
++      <nav class="hidden w-56 xl:block" aria-labelledby="docs-toc-title">
+         <div
+@@ -238,3 +238,3 @@
+         >
+-          <h2 class="flex items-center gap-1 font-medium">On this page</h2>
++          <h2 id="docs-toc-title" class="flex items-center gap-1 font-medium">On this page</h2>
+           <ol>
+@@ -251,3 +251,3 @@
+         </div>
+-      </aside>
++      </nav>
+     </div>
 diff --git a/node_modules/reallysimpledocs/src/runtime/components/mdx/Preview.astro b/node_modules/reallysimpledocs/src/runtime/components/mdx/Preview.astro
 index c809212..4359603 100644
 --- a/node_modules/reallysimpledocs/src/runtime/components/mdx/Preview.astro
@@ -62,7 +77,7 @@ index c809212..4359603 100644
  import Code from "./Code.astro";
  
 -const { code, lang = "html", title = "Preview", class: className = "" } = Astro.props;
-+const { code, lang = "html", title = "Preview", class: className = "w-fit", typeset = false } = Astro.props;
++const { code, lang = "html", title = "Preview", class: className = "w-fit max-w-full", typeset = false } = Astro.props;
  if (typeof code !== "string") throw new Error("Preview requires a code string for its source tab.");
  ---
  
@@ -71,7 +86,7 @@ index c809212..4359603 100644
 -    <slot />
 +<Tabs class="my-6 min-w-0" variant="line" tabs={[{ label: title, slot: "preview" }, { label: "Code", slot: "code" }]}>
 +  <div data-not-typeset={typeset ? undefined : true} slot="preview" class="flex min-h-64 min-w-0 items-center justify-center rounded-lg border p-6">
-+    <div class:list={["min-w-0 max-w-full", className]}><slot /></div>
++    <div class:list={["min-w-0", className]}><slot /></div>
    </div>
    <Code slot="code" code={code} lang={lang} />
  </Tabs>
@@ -316,3 +331,47 @@ index 8b670e3..8a5c7dd 100644
      headers: {
        "content-type": "text/markdown; charset=utf-8",
      },
+diff --git a/node_modules/reallysimpledocs/src/runtime/lib/macros.js b/node_modules/reallysimpledocs/src/runtime/lib/macros.js
+--- a/node_modules/reallysimpledocs/src/runtime/lib/macros.js
++++ b/node_modules/reallysimpledocs/src/runtime/lib/macros.js
+@@ -34,18 +34,12 @@
+   <a${attrs({ href: item.url, "aria-current": item.current ? "page" : undefined, ...without(item.attrs, ["href", "aria-current"]) })}>
+     ${item.icon || ""}
+     <span class="min-w-0 truncate">${escapeHtml(item.label)}</span>
+-    ${renderSidebarMeta(item)}
++    ${item.badge === "New" ? '<span class="size-2 shrink-0 rounded-full bg-blue-500" title="New"><span class="sr-only">New</span></span>' : ""}
++    ${item.external ? addSvgClass(ArrowUpRight, "ms-auto size-3 shrink-0 opacity-50") : ""}
+   </a>
+ </li>`;
+     })
+     .join("");
+-}
+-
+-function renderSidebarMeta(item) {
+-  const badge = item.badge ? `<span class="badge" data-variant="outline">${escapeHtml(item.badge)}</span>` : "";
+-  const external = item.external ? addSvgClass(ArrowUpRight, "size-3 opacity-50") : "";
+-  if (!badge && !external) return "";
+-  return `<span class="ms-auto inline-flex shrink-0 items-center gap-1">${badge}${external}</span>`;
+ }
+ 
+ export function renderCommandDialog({
+diff --git a/node_modules/reallysimpledocs/src/runtime/components/ThemeToggle.astro b/node_modules/reallysimpledocs/src/runtime/components/ThemeToggle.astro
+--- a/node_modules/reallysimpledocs/src/runtime/components/ThemeToggle.astro
++++ b/node_modules/reallysimpledocs/src/runtime/components/ThemeToggle.astro
+@@ -5,3 +5,3 @@
+ 
+-<nav class="flex items-center gap-2">
++<div class="flex items-center gap-2">
+   <button
+@@ -20,2 +20,2 @@
+   </button>
+-</nav>
++</div>
+diff --git a/node_modules/reallysimpledocs/src/runtime/components/mdx/Callout.astro b/node_modules/reallysimpledocs/src/runtime/components/mdx/Callout.astro
+--- a/node_modules/reallysimpledocs/src/runtime/components/mdx/Callout.astro
++++ b/node_modules/reallysimpledocs/src/runtime/components/mdx/Callout.astro
+@@ -32,3 +32,3 @@
+   {icon && <Fragment set:html={icon} />}
+-  <h3>{heading}</h3>
++  <strong>{heading}</strong>
+   <section>

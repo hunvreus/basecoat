@@ -1,3 +1,4 @@
 # TODO
 
-- Consider documenting a text or data-table alternative for Chart.js charts so their data is accessible without relying on the canvas.
+- Verify screen-reader announcements when navigating Command, Select, Combobox, Questionnaire group errors, and Tabs with VoiceOver and NVDA.
+- Flatpickr scans intervening days when navigating an unfinished range. Basecoat limits its own redraw checks to the visible grid.

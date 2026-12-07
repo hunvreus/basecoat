@@ -26,7 +26,7 @@ Or import only the base CSS, Native Select component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
 @import "basecoat-css/components/native-select.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -52,6 +52,21 @@ Add `class="select"` to a native `<select>`. Use standard `<option>` and `<optgr
 </Steps>
 
 Use Native Select for native browser behavior, form integration, and mobile-optimized pickers. Use [Select](/components/select/) for custom option content, multi-select behavior, or JavaScript APIs.
+
+### HTML structure
+
+<dl>
+  <dt><code>&lt;select class="select"&gt;</code></dt>
+  <dd>
+    The browser renders and manages the control. Associate it with a label.
+    <dl>
+      <dt><code>&lt;option&gt;</code></dt>
+      <dd>Supplies a value and its visible label.</dd>
+      <dt><code>&lt;optgroup&gt;</code></dt>
+      <dd>Optionally groups related options under a label.</dd>
+    </dl>
+  </dd>
+</dl>
 
 ## Examples
 

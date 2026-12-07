@@ -1,0 +1,33 @@
+@layer components {
+  .menubar {
+    @apply flex w-fit items-center;
+  }
+
+  .menubar > [role='none'] {
+    /* Flex avoids a line-box strut, so the wrapper is exactly the trigger's box. */
+    @apply relative flex;
+  }
+
+  .menubar > [role='none'] > button {
+    @apply inline-flex items-center whitespace-nowrap disabled:opacity-50 aria-disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring;
+  }
+
+  .menubar > [role='none'] > [role='menu'] {
+    /* The menu must become focusable on the keydown that opens it. */
+    @apply outline-hidden;
+    &[aria-hidden='false'] {
+      transition-property: opacity, scale, translate;
+      /* Match this selector's specificity when reduced motion is requested. */
+      @media (prefers-reduced-motion: reduce) { transition: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
+  /* Upstream offsets: 8px below the trigger, aligned 4px before its start edge (the bar padding). */
+  .menubar > [role='none'] > [role='menu'][data-popover] {
+    @apply top-full mt-2;
+    max-width: calc(100vw - 8px);
+    min-width: min(var(--_menubar-min-width, 9rem), calc(100vw - 8px));
+    &:not([data-align]), &[data-align='start'] { @apply -start-1; }
+  }
+}

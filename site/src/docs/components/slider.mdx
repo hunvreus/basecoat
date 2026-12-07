@@ -3,6 +3,7 @@
 <Preview class="w-full max-w-sm">
 <input
   type="range"
+  aria-label="Level"
   class="input w-full"
   min="0"
   max="100"
@@ -26,7 +27,7 @@ Or import only the base CSS, Slider component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
 @import "basecoat-css/components/range.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -56,10 +57,10 @@ Using CDN or bundler imports? See the [Installation page](/installation).
   </Step>
   <Step title="Add your slider HTML">
 
-Use a native `<input type="range" class="input">`. Include `range.js` so Basecoat can keep the filled track in sync with the input value.
+Use a native `<input type="range" aria-label="Level" class="input">`. Include `range.js` so Basecoat can keep the filled track in sync with the input value.
 
 ```html
-<input type="range" class="input w-full" min="0" max="100" value="50" />
+<input type="range" aria-label="Level" class="input w-full" min="0" max="100" value="50" />
 ```
 
   </Step>
@@ -74,12 +75,14 @@ Use a native `<input type="range" class="input">`. Include `range.js` so Basecoa
   
 Basecoat intentionally uses the native range input. Unlike shadcn/ui's Base UI slider, it does not support multiple thumbs or vertical orientation.
 
+Resetting the owning form restores the initial range value and fill.
+
 ## Examples
 
 ### Default
 
 <Preview class="w-full max-w-sm">
-<input type="range" class="input w-full" min="0" max="100" value="50" />
+<input type="range" aria-label="Level" class="input w-full" min="0" max="100" value="50" />
 </Preview>
 
 ### Label
@@ -105,11 +108,11 @@ Basecoat intentionally uses the native range input. Unlike shadcn/ui's Base UI s
 ### Disabled
 
 <Preview class="w-full max-w-sm">
-<input type="range" class="input w-full" min="0" max="100" value="50" disabled />
+<input type="range" aria-label="Level" class="input w-full" min="0" max="100" value="50" disabled />
 </Preview>
 
 ### RTL
 
 <Preview class="w-full max-w-sm">
-<input type="range" class="input w-full" min="0" max="100" value="50" dir="rtl" />
+<input type="range" aria-label="المستوى" class="input w-full" min="0" max="100" value="50" dir="rtl" />
 </Preview>

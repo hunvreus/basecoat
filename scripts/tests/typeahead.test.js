@@ -1,18 +1,20 @@
+import { bundleComponents } from '../bundle-components.js';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import { parseHTML } from 'linkedom';
 
 function setup(component, markup) {
   const { window, document } = parseHTML(`<html><body>${markup}</body></html>`);
+  window.HTMLElement.prototype.getClientRects = () => [{}];
   Object.defineProperty(document, 'activeElement', { value: document.body, writable: true });
   window.HTMLElement.prototype.focus = function () { document.activeElement = this; };
   window.HTMLElement.prototype.getBoundingClientRect = () => ({ top: 0, bottom: 10 });
   const root = document.querySelector(`#${component}`);
   window.basecoat = { register: (_name, options) => options.init(root) };
-  vm.runInNewContext(fs.readFileSync(new URL(`../../src/js/${component}.js`, import.meta.url), 'utf8'), {
-    window, document, CustomEvent: window.CustomEvent, requestAnimationFrame: callback => callback(),
+  const source = bundleComponents([component + '.js']);
+  vm.runInNewContext(source, {
+    window, document, AbortController, getComputedStyle: () => ({ visibility: 'visible' }), CustomEvent: window.CustomEvent, requestAnimationFrame: callback => callback(),
   });
   const press = (target, key, extra = {}) => {
     const event = new window.Event('keydown', { bubbles: true, cancelable: true });

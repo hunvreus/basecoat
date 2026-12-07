@@ -1,0 +1,41 @@
+@property --resizable-size {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 50;
+}
+
+@layer components {
+  .resizable {
+    @apply grid h-full w-full overflow-clip;
+    --_resizable-value: var(--resizable-size);
+    --_resizable-tracks: calc((100% - 1px) * clamp(0, var(--_resizable-value), 100) / 100) 1px minmax(0, 1fr);
+    grid-template-columns: var(--_resizable-tracks);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .resizable > :first-child,
+  .resizable > :last-child {
+    @apply min-h-0 min-w-0 overflow-clip;
+  }
+
+  .resizable > [role='separator'] {
+    @apply relative z-1 flex cursor-col-resize touch-none items-center justify-center select-none;
+    &::before, &::after { content: ''; }
+    /* A generous hit area around the one-pixel separator. */
+    &::before { @apply absolute h-full w-6; }
+    &::after { @apply relative shrink-0; }
+    /* Preserve access to adjacent panel scrollbars with a mouse. */
+    @media (pointer: fine) { &::before { @apply w-1; } }
+  }
+
+  .resizable:has(> [role='separator'][aria-orientation='horizontal']) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--_resizable-tracks);
+    > [role='separator'] {
+      @apply cursor-row-resize;
+      &::before { @apply h-6 w-full; }
+      &::after { @apply rotate-90; }
+      @media (pointer: fine) { &::before { @apply h-1; } }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+@import "./shared/calendar.css";
+
 /* Accordion */
 @layer components {
   .accordion > details {
@@ -242,11 +244,11 @@
   .alert:has(> svg) > :is(h2, h3, h4, h5, h6, strong, [data-title]) {
     @apply col-start-2;
   }
-  .alert > section {
+  .alert > :is(section, div, p):not([data-title]) {
     @apply text-muted-foreground text-xs/relaxed text-balance md:text-pretty [&_p:not(:last-child)]:mb-2;
   }
 
-  .alert[data-variant='destructive'] > section {
+  .alert[data-variant='destructive'] > :is(section, div, p):not([data-title]) {
     @apply text-destructive/90 text-xs/relaxed text-balance md:text-pretty [&_p:not(:last-child)]:mb-2;
   }
 
@@ -371,11 +373,11 @@
     @apply ps-1.5 text-xs placeholder:text-muted-foreground;
   }
 
-  .command [role='menu'] {
+  .command :is([role='listbox'], [role='menu']) {
     @apply max-h-72 scroll-py-0;
   }
 
-  .command [role='menu']:not(:has([role='menuitem']:not([aria-hidden='true'])))::before {
+  .command :is([role='listbox'], [role='menu'])::before {
     @apply py-6 text-center text-xs;
   }
 
@@ -383,7 +385,7 @@
     @apply text-foreground;
   }
 
-  .command [role='heading'] {
+  .command :is([data-group-label], [role='heading']) {
     @apply text-muted-foreground px-2 py-1.5 text-xs;
   }
 
@@ -391,11 +393,11 @@
     @apply bg-border -mx-1 h-px;
   }
 
-  .command [role='menuitem'] {
+  .command :is([role='option'], [role='menuitem']) {
     @apply gap-2 rounded-none px-2 py-2 text-xs [&_svg:not([class*='size-'])]:size-4;
   }
 
-  .command [role='menuitem'].active {
+  .command :is([role='option'], [role='menuitem']).active {
     @apply bg-muted text-foreground [&_svg]:text-foreground;
   }
 
@@ -403,7 +405,7 @@
     @apply text-muted-foreground text-xs tracking-widest;
   }
 
-  .command [role='menuitem'].active [data-shortcut] {
+  .command :is([role='option'], [role='menuitem']).active [data-shortcut] {
     @apply text-foreground;
   }
 
@@ -430,7 +432,7 @@
     @apply px-3 py-2 text-center text-xs text-muted-foreground;
   }
 
-  .combobox [role='heading'] {
+  .combobox :is([data-group-label], [role='heading']) {
     @apply text-muted-foreground px-2 py-2 text-xs;
   }
 
@@ -490,11 +492,11 @@
     @apply scroll-py-1;
   }
 
-  .select:not(select) [role='listbox']:not(:has([data-value]:not([aria-hidden='true'])))::before {
+  .select:not(select) [role='listbox']:not(:has([role='option']:not([aria-hidden='true'])))::before {
     @apply py-6 text-center text-xs;
   }
 
-  .select:not(select) [role='heading'] {
+  .select:not(select) :is([data-group-label], [role='heading']) {
     @apply text-muted-foreground px-2 py-2 text-xs;
   }
 
@@ -673,58 +675,89 @@
     @apply top-3 end-3;
   }
 
+  /* Resizable */
+  .resizable > [role='separator'] {
+    @apply bg-border focus-visible:outline-2 focus-visible:outline-ring;
+    &::after { @apply bg-border h-6 w-1 rounded-none; }
+  }
+
+  /* Menubar */
+  .menubar {
+    @apply h-8 gap-0.5 rounded-none border p-1;
+  }
+
+  .menubar > [role='none'] > button {
+    @apply hover:bg-muted aria-expanded:bg-muted rounded-none px-1.5 py-[calc(--spacing(0.8))] text-xs font-medium;
+  }
+
   /* Dropdown Menu */
-  .dropdown-menu > [data-popover] {
+  .dropdown-menu > [data-popover],
+  .context-menu > [role='menu'],
+  .menubar > [role='none'] > [data-popover] {
     @apply bg-popover text-popover-foreground ring-foreground/10 gap-0 overflow-x-hidden overflow-y-auto rounded-none p-0 shadow-md ring-1 duration-100;
   }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
-    @apply gap-2 rounded-none px-2 py-2 text-xs focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+  :is(.dropdown-menu, .context-menu > :where([role='menu']), .menubar :where([role='menu'])) {
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply gap-2 rounded-none px-2 py-2 text-xs focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    }
+
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']).active {
+      @apply bg-accent text-accent-foreground;
+    }
+
+    & [data-variant='destructive'] {
+      @apply text-destructive;
+    }
+
+    & [data-variant='destructive']:is(:focus-visible, .active) {
+      @apply bg-destructive/10 text-destructive dark:bg-destructive/20;
+    }
+
+    & [data-variant='destructive'] svg {
+      @apply text-destructive;
+    }
+
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'])[data-inset],
+    & :is([data-group-label], [role='heading'])[data-inset] {
+      @apply ps-7;
+    }
+
+    & :is([data-group-label], [role='heading']) {
+      @apply text-muted-foreground px-2 py-2 text-xs;
+    }
+
+    & [role='separator'] {
+      @apply bg-border -mx-1 h-px;
+    }
+
+    & :is([data-shortcut], kbd:last-child, .kbd:last-child) {
+      @apply text-muted-foreground font-sans text-xs tracking-widest;
+    }
+
+    & :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:focus-visible, .active) :is([data-shortcut], kbd:last-child, .kbd:last-child) {
+      @apply text-accent-foreground;
+    }
   }
 
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']).active {
-    @apply bg-accent text-accent-foreground;
+  .menubar :where([role='menu']) {
+    & :is([role='menuitemcheckbox'], [role='menuitemradio'], [role='menuitem'][data-inset], :is([data-group-label], [role='heading'])[data-inset]) {
+      @apply ps-8;
+    }
+
+    & [data-indicator] {
+      @apply absolute start-1.5 flex size-4 items-center justify-center;
+    }
   }
 
-  .dropdown-menu [data-variant='destructive'] {
-    @apply text-destructive;
-  }
+  :is(.dropdown-menu, .context-menu > :where([role='menu'])) {
+    & :is([role='menuitemcheckbox'], [role='menuitemradio']) {
+      @apply py-2 pe-8 ps-2;
+    }
 
-  .dropdown-menu [data-variant='destructive']:is(:focus-visible, .active) {
-    @apply bg-destructive/10 text-destructive dark:bg-destructive/20;
-  }
-
-  .dropdown-menu [data-variant='destructive'] svg {
-    @apply text-destructive;
-  }
-
-  .dropdown-menu :is([role='menuitemcheckbox'], [role='menuitemradio']) {
-    @apply py-2 pe-8 ps-2;
-  }
-
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'])[data-inset],
-  .dropdown-menu [role='heading'][data-inset] {
-    @apply ps-7;
-  }
-
-  .dropdown-menu [data-indicator] {
-    @apply absolute end-2 flex items-center justify-center;
-  }
-
-  .dropdown-menu [role='heading'] {
-    @apply text-muted-foreground px-2 py-2 text-xs;
-  }
-
-  .dropdown-menu [role='separator'] {
-    @apply bg-border -mx-1 h-px;
-  }
-
-  .dropdown-menu :is([data-shortcut], kbd:last-child, .kbd:last-child) {
-    @apply text-muted-foreground font-sans text-xs tracking-widest;
-  }
-
-  .dropdown-menu :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']):is(:focus-visible, .active) :is([data-shortcut], kbd:last-child, .kbd:last-child) {
-    @apply text-accent-foreground;
+    & [data-indicator] {
+      @apply absolute end-2 flex items-center justify-center;
+    }
   }
 
   /* Popover */
@@ -787,11 +820,11 @@
     @apply text-muted-foreground text-xs/relaxed;
   }
 
-  .card > section {
+  .card > :where(section, div) {
     @apply px-4;
   }
 
-  .card[data-size='sm'] > section {
+  .card:where([data-size='sm']) > :where(section, div) {
     @apply px-3;
   }
 
@@ -906,6 +939,11 @@
   /* Field */
   .fieldset {
     @apply gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3;
+
+    &:has(> [role='radiogroup']),
+    &:has(> [role='group'] > .field > input[type='checkbox']:not([role='switch'])) {
+      @apply gap-3;
+    }
   }
 
   .fieldset > legend {
@@ -934,7 +972,7 @@
     @apply data-invalid:text-destructive data-[invalid=true]:text-destructive gap-2;
   }
 
-  .field > section {
+  .field > :is(section, span:has(> strong)) {
     @apply gap-0.5;
   }
 
@@ -962,13 +1000,15 @@
     @apply p-2;
   }
   .field h2,
-  .field h3 {
+  .field h3,
+  label > .field strong {
     @apply gap-2 text-xs/relaxed in-data-[disabled=true]:opacity-50;
   }
 
   .fieldset legend + p,
   .field > p,
-  .field section > p {
+  .field section > p,
+  label > .field strong + span {
     @apply text-muted-foreground text-start text-xs/relaxed [[data-variant=legend]+&]:-mt-1.5;
   }
 
@@ -1134,7 +1174,7 @@
     @apply text-muted-foreground text-xs/relaxed;
   }
 
-  .empty > :is(section, footer) {
+  .empty > :is(section, div, footer) {
     @apply gap-2.5 text-xs;
   }
 
@@ -1251,7 +1291,7 @@
     @apply text-xs/relaxed;
   }
 
-  .item > aside,
+  .item > :is(aside, div),
   .item > :is(header, footer) {
     @apply gap-2;
   }
@@ -1772,7 +1812,25 @@
   .navigation-menu > ul > li > button[aria-expanded='true']:is(:hover, :focus),
   .navigation-menu > [data-popover] a[aria-current='page']:is(:hover, :focus) { @apply bg-muted; }
   .navigation-menu > [data-popover] a[aria-current='page'] { @apply bg-muted/50; }
-  .navigation-menu > [data-popover] > section { @apply p-1 duration-300; }
+  .navigation-menu > [data-popover] > [id] { @apply p-1 duration-300; }
   .navigation-menu > [data-popover] a { @apply focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-none p-2 text-xs transition-all outline-none focus-visible:ring-1 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4; }
+  .navigation-menu > [data-popover] a:has(> p) { @apply gap-y-1 font-medium leading-none; }
+  .navigation-menu > [data-popover] a > p { @apply line-clamp-2 font-normal leading-normal text-muted-foreground; }
+
+
+  /* Calendar */
+  .calendar { @apply p-2 [--cell-size:--spacing(7)] bg-background text-foreground text-sm; }
+
+  /* Questionnaire */
+  .questionnaire { @apply gap-4; }
+  .questionnaire > output { @apply font-medium tabular-nums text-muted-foreground text-xs; }
+  .questionnaire > fieldset > legend { @apply text-sm font-medium; }
+  .questionnaire > fieldset > p:not([role='alert']) { @apply mb-4 text-muted-foreground text-xs/relaxed; }
+  .questionnaire > fieldset > p[role='alert'] { @apply mt-2 text-xs text-destructive; }
+  .questionnaire > fieldset > label { @apply mt-2; }
+  .questionnaire > fieldset > label:has(> input:is([type="checkbox"], [type="radio"])) { @apply border-input hover:bg-muted/50 has-checked:bg-muted has-checked:border-foreground/30 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-ring/50 gap-2.5 rounded-none border bg-transparent px-3 py-2.5 text-xs; }
+  .questionnaire > fieldset > label small { @apply text-muted-foreground mt-0.5 font-normal; }
+  .questionnaire > fieldset > label > kbd { @apply border-input bg-background text-muted-foreground size-4 rounded-none border font-mono text-[0.625rem] font-medium leading-none; }
+  .questionnaire > footer { @apply gap-1.5 sm:min-h-8; }
 
 }

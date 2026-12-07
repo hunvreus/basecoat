@@ -1,0 +1,23 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+import markup from '../examples/date-picker/natural.html?raw';
+import script from '../examples/date-picker/natural.js?raw';
+const source = `${markup.trim()}\n<script type="module">\n${script.trim()}\nsetup();\n</script>`;
+---
+{Astro.locals.markdownExamples ? <template data-md-example="NaturalDateExample" data-source={encodeURIComponent(source)}></template> : (
+  <Preview code={source} class="grid min-h-[238px] w-full items-center max-w-xs">
+    <Fragment set:html={markup} />
+  </Preview>
+)}
+<script>
+  import { setup } from '../examples/date-picker/natural.js';
+  const initialized = new WeakSet();
+  function init() {
+    const input = document.getElementById('schedule-phrase');
+    if (!input || initialized.has(input)) return;
+    initialized.add(input);
+    setup();
+  }
+  init();
+  document.addEventListener('htmx:load', init);
+</script>

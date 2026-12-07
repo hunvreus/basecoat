@@ -1,0 +1,118 @@
+# Resizable
+
+Two panels separated by a handle you can drag or adjust with the keyboard.
+
+<Preview class="w-full max-w-sm">
+<div class="resizable max-w-sm rounded-lg border" style="height: 200px">
+  <div id="demo-one"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">One</span></div></div>
+  <div role="separator" aria-label="One" aria-controls="demo-one"></div>
+  <div class="resizable" style="--resizable-size: 25">
+    <div id="demo-two"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Two</span></div></div>
+    <div role="separator" aria-label="Two" aria-controls="demo-two" aria-orientation="horizontal"></div>
+    <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Three</span></div></div>
+  </div>
+</div>
+</Preview>
+
+## Usage
+
+Load the runtime and `resizable.js`, or the full JavaScript bundle. For selective CSS imports, include Resizable and your style pack. Set a height for stacked panels.
+
+```html
+<div class="resizable" id="workspace" style="height: 10rem; --resizable-size: 40">
+  <div id="files"><h3 id="files-label">Files</h3></div>
+  <div role="separator" aria-labelledby="files-label" aria-controls="files" aria-orientation="vertical"></div>
+  <div>Preview</div>
+</div>
+```
+
+For example, a selective Tailwind build and the individual scripts can be loaded as follows.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/resizable.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+```html
+<script src="/assets/js/basecoat.min.js" defer></script>
+<script src="/assets/js/resizable.min.js" defer></script>
+```
+
+See [Installation](/installation) for full bundles, CDN, and package imports.
+
+### HTML structure
+
+<dl>
+  <dt><code>&lt;div class="resizable"&gt;</code></dt>
+  <dd>
+    Group with three direct children in order.
+    <dl>
+      <dt><code>&lt;div id="&#123; PANEL_ID &#125;"&gt;</code></dt>
+      <dd>Primary panel. Place padding on an inner element so the panel can shrink.</dd>
+      <dt><code>&lt;div role="separator" aria-controls="&#123; PANEL_ID &#125;"&gt;</code></dt>
+      <dd>Handle named for the primary panel. JavaScript makes it focusable and updates <code>aria-valuenow</code> as the size changes.</dd>
+      <dt><code>&lt;div&gt;</code> or <code>&lt;div class="resizable"&gt;</code></dt>
+      <dd>Secondary panel. Either panel may contain another resizable group.</dd>
+    </dl>
+  </dd>
+</dl>
+
+Put the primary panel first, then a `role="separator"`, then the secondary panel. Name the separator for the primary panel and set `aria-controls` to that panel’s ID. A vertical separator divides side-by-side panels. A horizontal separator stacks them.
+
+Set `--resizable-size` on the group to the primary panel’s starting percentage as a number from 0 to 100. It defaults to 50 and applies before JavaScript loads. Each nested group has its own starting size. An explicit `aria-valuenow` on the separator takes precedence when JavaScript initializes.
+
+To limit resizing, set `aria-valuemin` and `aria-valuemax` on the separator and choose a starting size within those bounds. The default limits of 0 and 100 allow either panel to close completely.
+
+The handle accepts mouse, touch, and pen. Arrow keys move it five percentage points in the pressed direction, including RTL. Home and End reach the configured limits.
+
+Panels clip overflow by default. Add `overflow-auto` when a panel should scroll. A fully closed panel is inert until reopened. Each group supports two panels.
+
+### JavaScript API
+
+| API | Type | Description |
+| --- | --- | --- |
+| `group.setSize(percent)` | Method | Sets the primary panel's percentage, clamps it to the configured bounds, and updates `aria-valuenow`. |
+
+## Examples
+
+### Vertical
+
+Set `aria-orientation="horizontal"` to stack the panels. This example uses `after:hidden` to hide the grip while keeping the separator draggable.
+
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" style="height: 200px; --resizable-size: 25">
+  <div id="vertical-header"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Header</span></div></div>
+  <div role="separator" aria-label="Header" aria-controls="vertical-header" class="after:hidden" aria-orientation="horizontal"></div>
+  <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></div>
+</div>
+</Preview>
+
+### Handle
+
+Basecoat shows the grip by default. Upstream makes it opt-in.
+
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" style="height: 200px; --resizable-size: 25">
+  <div id="handle-sidebar"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Sidebar</span></div></div>
+  <div role="separator" aria-label="Sidebar" aria-controls="handle-sidebar"></div>
+  <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">Content</span></div></div>
+</div>
+</Preview>
+
+### RTL
+
+Set `dir="rtl"` on the group or an ancestor. The primary panel starts on the right and arrow keys follow the visible direction.
+
+<Preview class="w-full max-w-sm">
+<div class="resizable rounded-lg border" dir="rtl" style="height: 200px">
+  <div id="rtl-one"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">واحد</span></div></div>
+  <div role="separator" aria-label="واحد" aria-controls="rtl-one"></div>
+  <div class="resizable" style="--resizable-size: 25">
+    <div id="rtl-two"><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">اثنان</span></div></div>
+    <div role="separator" aria-label="اثنان" aria-controls="rtl-two" aria-orientation="horizontal"></div>
+    <div><div class="flex h-full items-center justify-center p-6"><span class="font-semibold">ثلاثة</span></div></div>
+  </div>
+</div>
+</Preview>

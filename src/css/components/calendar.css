@@ -1,0 +1,83 @@
+@layer components {
+  .calendar {
+    @apply relative w-fit max-w-full;
+    --month-width: calc(7 * var(--cell-size));
+  }
+  /* Flatpickr measures multi-month calendars in pixels. The grid also fits
+     calendars initialized inside a closed popover and follows theme changes. */
+  .calendar .flatpickr-calendar {
+    grid-auto-flow: column dense;
+    grid-auto-columns: minmax(0, var(--month-width));
+    inline-size: max-content;
+    max-inline-size: 100%;
+    position: relative;
+  }
+  /* Flatpickr sets an inline pixel width after measuring these two layouts. */
+  .calendar :is(.flatpickr-calendar.multiMonth, .flatpickr-calendar.hasWeeks) { inline-size: max-content !important; }
+  .calendar :is(.flatpickr-months, .flatpickr-innerContainer, .flatpickr-rContainer,
+                .flatpickr-weekdays, .flatpickr-days) { display: contents; }
+  .calendar .flatpickr-month { grid-row: 1; }
+  .calendar .flatpickr-weekdaycontainer { grid-row: 2; }
+  .calendar .dayContainer { grid-row: 3; isolation: isolate; }
+  .calendar :is(.startRange, .endRange) { position: relative; }
+  .calendar .selected.startRange:not(.endRange, :nth-child(7n))::before,
+  .calendar .selected.endRange:not(.startRange, :nth-child(7n + 1))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inline-size: 50%;
+  }
+  .calendar .startRange::before { inset-inline-end: 0; }
+  .calendar .endRange::before { inset-inline-start: 0; }
+  .calendar :is(.flatpickr-weekdaycontainer, .dayContainer) {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-content: start;
+  }
+  .calendar .flatpickr-current-month {
+    @apply flex items-center justify-center gap-1;
+    height: var(--cell-size);
+  }
+  .calendar .cur-year { width: 4.2ch; appearance: textfield; }
+  .calendar .cur-year::-webkit-inner-spin-button { appearance: none; }
+  .calendar :is(.flatpickr-prev-month, .flatpickr-next-month) {
+    @apply absolute top-0 grid place-items-center;
+    inline-size: var(--cell-size);
+    block-size: var(--cell-size);
+    button { @apply grid size-full place-items-center; }
+    svg { @apply size-4; }
+    &:dir(rtl) svg { scale: -1 1; }
+  }
+  .calendar .flatpickr-prev-month { inset-inline-start: 0; }
+  .calendar .flatpickr-next-month { inset-inline-end: 0; }
+  .calendar :is(.flatpickr-prev-month, .flatpickr-next-month).flatpickr-disabled { visibility: hidden; }
+  .calendar .flatpickr-weekday, .calendar .flatpickr-day {
+    @apply grid min-w-0 place-content-center text-center;
+  }
+  .calendar .flatpickr-day { @apply select-none; block-size: var(--cell-size); }
+  .calendar .flatpickr-day:not([aria-disabled="true"]) { @apply cursor-pointer; }
+
+  .calendar .flatpickr-weekwrapper { grid-area: 2 / 1 / 4; }
+  .calendar .flatpickr-weekwrapper > .flatpickr-weekday { visibility: hidden; }
+  .calendar .hasWeeks {
+    grid-template-columns: minmax(0, var(--cell-size)) minmax(0, var(--month-width));
+    column-gap: 0;
+    .flatpickr-month { grid-column: span 2; }
+    .dayContainer, .flatpickr-weekdaycontainer { grid-column: 2; }
+  }
+  @media (width < 48rem) {
+    .calendar .multiMonth:has(.dayContainer:nth-child(2):last-child) {
+      .flatpickr-month ~ .flatpickr-month { grid-row: 4; }
+      .flatpickr-weekdaycontainer + .flatpickr-weekdaycontainer { grid-row: 5; }
+      .dayContainer + .dayContainer { grid-row: 6; }
+    }
+  }
+}
+
+/* Flatpickr uses the same class names as Tailwind’s display utilities. Keep
+   the grid and its empty outside-month cells in the calendar’s layout. */
+@layer utilities {
+  .calendar .flatpickr-calendar.inline { display: grid; }
+  .calendar .flatpickr-day.hidden:not([hidden]) { display: grid; visibility: hidden; }
+}

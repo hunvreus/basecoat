@@ -4,7 +4,7 @@ A disclosure that expands to reveal additional content.
 
 <Preview class="w-full max-w-[350px]">
 <div class="relative w-full">
-  <h3 class="flex h-8 items-center px-4 text-sm font-semibold">Order #4189</h3>
+  <h2 class="flex h-8 items-center px-4 text-sm font-semibold">Order #4189</h2>
   <div class="mt-2 flex items-center justify-between rounded-md border px-4 py-2 text-sm">
     <span class="text-muted-foreground">Status</span>
     <span class="font-medium">Shipped</span>
@@ -53,6 +53,19 @@ Put the trigger text in a `<summary>` as the first child of `<details>`. The bro
 
   </Step>
 </Steps>
+
+### HTML structure
+
+<dl>
+  <dt><code>&lt;details&gt;</code></dt>
+  <dd>
+    Native disclosure. Add open to expand it initially.
+    <dl>
+      <dt><code>&lt;summary&gt;</code></dt>
+      <dd>The first child labels and toggles the disclosure. Place the collapsible content after it.</dd>
+    </dl>
+  </dd>
+</dl>
 
 ## Examples
 

@@ -1,0 +1,71 @@
+import MessageScrollerExample from "../../components/MessageScrollerExample.astro"
+
+# Message Scroller
+
+Keep a conversation readable while responses stream or older messages load.
+
+<MessageScrollerExample />
+
+## Usage
+
+Use a height-constrained scroll area and a named log. The browser handles ordinary scrolling. No Message Scroller script is required.
+
+```html
+<div class="h-96 overflow-y-auto overscroll-contain" tabindex="0" role="log" aria-label="Messages">
+  <p>Hello! What can I help with?</p>
+</div>
+```
+
+To follow streamed replies, check the reader’s position before appending each update. Scroll only the transcript, and only when the reader was already at the bottom.
+
+```js
+function appendToken(log, reply, text) {
+  const following = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
+  reply.append(text);
+  if (following) log.scrollTop = log.scrollHeight;
+}
+```
+
+Each example includes its own scrolling and button handlers in the Code tab.
+
+## Examples
+
+### Anchoring turns
+
+<MessageScrollerExample variant="anchoring" title="Anchoring Turns" />
+
+### Group chat
+
+<MessageScrollerExample variant="group" title="Group Chat" />
+
+### Keeping context visible
+
+<MessageScrollerExample variant="context" title="Keeping Context Visible" />
+
+### Following the live edge
+
+<MessageScrollerExample variant="streaming" title="Streaming Messages" />
+
+### Opening saved threads
+
+<MessageScrollerExample variant="opening" title="Opening Position" />
+
+### Loading earlier messages
+
+<MessageScrollerExample variant="history" title="Load History" />
+
+### Animating new messages
+
+<MessageScrollerExample variant="animation" title="Animation" />
+
+### Jumping to messages
+
+<MessageScrollerExample variant="commands" title="Commands" />
+
+### Tracking the reader’s position
+
+<MessageScrollerExample variant="visibility" title="Transcript Outline" />
+
+### Reading scroll state
+
+<MessageScrollerExample variant="status" title="Scroll Status" />

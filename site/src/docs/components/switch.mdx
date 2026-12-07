@@ -19,11 +19,13 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Switch component CSS, and one style pack.
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
-@import "basecoat-css/base.css";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/label.css";
+@import "basecoat-css/components/field.css";
 @import "basecoat-css/components/switch.css";
 @import "basecoat-css/styles/vega.css";
 ```
@@ -72,22 +74,22 @@ Use a wrapping `<label>` when the whole card should toggle the switch.
 <Preview class="w-full max-w-sm">
 <div role="group" class="grid w-full gap-3" aria-label="Focus settings">
   <label>
-    <div role="group" class="field" data-orientation="horizontal">
-      <section>
-        <h3>Share across devices</h3>
-        <p>Focus is shared across devices, and turns off when you leave the app.</p>
-      </section>
-      <input type="checkbox" role="switch" class="input" />
-    </div>
+    <span class="field" data-orientation="horizontal">
+      <span>
+        <strong id="switch-share-across-devices-label">Share across devices</strong>
+        <span id="switch-share-across-devices-description">Focus is shared across devices, and turns off when you leave the app.</span>
+      </span>
+      <input aria-labelledby="switch-share-across-devices-label" aria-describedby="switch-share-across-devices-description" type="checkbox" role="switch" class="input" />
+    </span>
   </label>
   <label>
-    <div role="group" class="field" data-orientation="horizontal">
-      <section>
-        <h3>Enable notifications</h3>
-        <p>Receive notifications when focus mode changes.</p>
-      </section>
-      <input type="checkbox" role="switch" class="input" checked />
-    </div>
+    <span class="field" data-orientation="horizontal">
+      <span>
+        <strong id="switch-enable-notifications-label">Enable notifications</strong>
+        <span id="switch-enable-notifications-description">Receive notifications when focus mode changes.</span>
+      </span>
+      <input aria-labelledby="switch-enable-notifications-label" aria-describedby="switch-enable-notifications-description" type="checkbox" role="switch" class="input" checked />
+    </span>
   </label>
 </div>
 </Preview>
@@ -134,7 +136,7 @@ Use `data-size="sm"` to render the smaller switch size.
 </div>
 </Preview>
 
-## RTL
+### RTL
 
 Switch field layout uses document direction. Set `dir="rtl"` on the field or an ancestor.
 

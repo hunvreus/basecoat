@@ -31,15 +31,15 @@
     @apply hidden;
   }
 
-  .select:not(select) [role='listbox']:not(:has([data-value]:not([aria-hidden='true'])))::before {
+  .select:not(select) [role='listbox']:not(:has([role='option']:not([aria-hidden='true'])))::before {
     @apply flex items-center justify-center truncate;
   }
 
-  .select:not(select) [role='listbox'][data-empty]:not(:has([data-value]:not([aria-hidden='true'])))::before {
+  .select:not(select) [role='listbox'][data-empty]:not(:has([role='option']:not([aria-hidden='true'])))::before {
     @apply content-[attr(data-empty)];
   }
 
-  .select:not(select) [role='listbox']:not([data-empty]):not(:has([data-value]:not([aria-hidden='true'])))::before {
+  .select:not(select) [role='listbox']:not([data-empty]):not(:has([role='option']:not([aria-hidden='true'])))::before {
     @apply content-['No_results_found'];
   }
 
