@@ -1,0 +1,69 @@
+<form class="questionnaire" id="questionnaire-resume">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-change">
+    <legend>What kind of migration is this?</legend>
+    <p>This answer was saved during the previous session.</p>
+    <label>
+      <input class="input" type="radio" name="change" value="incremental" checked required />
+      <span>Incremental migration</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="change" value="cutover" />
+      <span>Single cutover</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-verification" data-required aria-describedby="resume-answer-error">
+    <legend>How should the migration be verified?</legend>
+    <p>These checks were selected during the previous session.</p>
+    <label>
+      <input class="input" type="checkbox" name="verification" value="tests" checked />
+      <span>Run migration tests</span>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="verification" value="typecheck" checked />
+      <span>Run the typecheck</span>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="verification" value="manual" />
+      <span>Perform a manual smoke test</span>
+    </label>
+    <p id="resume-answer-error" role="alert" class="empty:hidden"></p>
+  </fieldset>
+  <fieldset name="step-notes" data-optional>
+    <legend>Anything else the agent should remember?</legend>
+    <p>This note was saved with the draft.</p>
+    <input class="input mt-2" name="notes-text" aria-label="Saved migration note" placeholder="Saved migration note" value="Keep the existing public API stable." />
+  </fieldset>
+  <footer>
+    <button type="reset" class="btn" data-variant="outline">Reset changes</button>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Update draft</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-resume');
+  /* group */
+  /* steps */
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Draft updated',
+      description: 'Migration: ' + answers.get('change') + ' · ' +
+        'Verification: ' + (answers.getAll('verification').join(', ') || 'None') + ' · ' +
+        'Notes: ' + (answers.get('notes-text') || 'None'),
+    });
+  });
+  form.addEventListener('reset', () => {
+    show(form.elements['step-verification']);
+    document.getElementById('toaster').toast({ category: null, title: 'Saved answers restored' });
+  });
+  show(form.elements['step-verification'], false);
+}
+</script>

@@ -139,14 +139,14 @@
       {% set group_label_id = item.id | default("group-label-" + item_id) %}
       <div
         role="group"
-        {% if item.label %}aria-labelledby="{{ group_label_id }}"{% endif %}
+        {% if item.get('label') %}aria-labelledby="{{ group_label_id }}"{% endif %}
         {% if item.attrs is defined and item.attrs %}
           {% for key, value in item.attrs.items() %}
             {{ key }}="{{ value }}"
           {% endfor %}
         {% endif %}
       >
-        {% if item.label %}<div data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | default('') }}</div>{% endif %}
+        {% if item.get('label') %}<div data-group-label aria-hidden="true" id="{{ group_label_id }}">{{ item.label | default('') }}</div>{% endif %}
         {{ render_select_items(item.get('items', []), selectedArray, item_id) if item.get('items') }}
       </div>
     {% elif item_type == "separator" %}

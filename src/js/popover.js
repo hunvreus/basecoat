@@ -48,20 +48,21 @@
       }
     };
 
-    const handleKeydown = (event) => {
-      if (event.key === 'Escape') {
-        if (event.defaultPrevented || trigger.getAttribute('aria-expanded') !== 'true') return;
-        const dialog = event.target.closest('dialog[open]');
-        if (dialog && popoverComponent.contains(dialog) && dialog.matches(':modal')) return;
-        event.preventDefault();
-        event.stopPropagation();
-        closePopover();
-      } else if (event.key === 'Tab' && trigger.getAttribute('aria-expanded') === 'true') {
-        // Check focus after the browser has moved it to the next control.
-        requestAnimationFrame(() => {
-          if (!popoverComponent.contains(document.activeElement)) closePopover(false);
-        });
-      }
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || trigger.getAttribute('aria-expanded') !== 'true') return;
+      const dialog = event.target.closest('dialog[open]');
+      if (dialog && popoverComponent.contains(dialog) && dialog.matches(':modal')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePopover();
+    };
+
+    // A nested widget may stop Tab propagation while allowing native focus traversal.
+    const handleTab = (event) => {
+      if (event.key !== 'Tab' || trigger.getAttribute('aria-expanded') !== 'true') return;
+      requestAnimationFrame(() => {
+        if (!popoverComponent.contains(document.activeElement)) closePopover(false);
+      });
     };
 
     const handleDocumentClick = (event) => {
@@ -77,14 +78,16 @@
     };
 
     trigger.addEventListener('click', handleTriggerClick);
-    popoverComponent.addEventListener('keydown', handleKeydown);
+    popoverComponent.addEventListener('keydown', handleEscape);
+    popoverComponent.addEventListener('keydown', handleTab, true);
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
     popoverComponent._destroy = () => {
       content.inert = initiallyInert;
       trigger.removeEventListener('click', handleTriggerClick);
-      popoverComponent.removeEventListener('keydown', handleKeydown);
+      popoverComponent.removeEventListener('keydown', handleEscape);
+      popoverComponent.removeEventListener('keydown', handleTab, true);
       document.removeEventListener('click', handleDocumentClick);
       document.removeEventListener('basecoat:popover', handleDocumentPopover);
     };

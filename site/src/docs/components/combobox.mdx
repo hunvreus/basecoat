@@ -92,7 +92,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
 <dl>
   <dt><code>&lt;div class="combobox"&gt;</code></dt>
   <dd>
-    Root element. Add <code>data-auto-highlight="true"</code> to make the first visible option active when the list opens or filters. Add <code>data-format="object"</code> to serialize selected values as objects. Add <code>data-filter="manual"</code> when your app owns filtering.
+    Root element. Add <code>data-auto-highlight="true"</code> to make the first visible option active when the list opens or filters. Add <code>data-close-on-select="true"</code> to close after choosing in multiple mode. Add <code>data-format="object"</code> to serialize selected values as objects. Add <code>data-filter="manual"</code> when your app owns filtering.
     <dl>
       <dt><code>&lt;input type="text" role="combobox"&gt;</code></dt>
       <dd>The editable control. It can be a direct child, inside <code>.input-group</code>, or inside <code>data-popover</code> for popup mode.</dd>
@@ -107,7 +107,7 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
       <dt><code>&lt;div role="listbox"&gt;</code></dt>
       <dd>The suggestions list. Add <code>aria-multiselectable="true"</code> in multiple mode. The component uses that attribute to render selected chips around the input.</dd>
       <dt><code>&lt;div role="option" data-value="..."&gt;</code></dt>
-      <dd>Selectable option. Options can contain custom HTML; use <code>data-label</code> when the input should display different text than the rendered content.</dd>
+      <dd>Selectable option. Options can contain custom HTML; use <code>data-label</code> when the input should display different text than the rendered content. Optional <code>data-filter</code> overrides matching text, <code>data-keywords</code> adds search terms, and <code>data-force</code> keeps an option visible regardless of the query.</dd>
       <dt><code>&lt;input type="hidden"&gt;</code></dt>
       <dd>Submitted value. Single mode stores a string; multiple mode stores a JSON array. With <code>data-format="object"</code>, selected values are stored as objects.</dd>
     </dl>
@@ -119,6 +119,8 @@ Pressing Escape in the input closes an open suggestions popup without dismissing
 | API | Type | Description |
 | --- | --- | --- |
 | `change` | Event | Dispatched on selection changes with `event.detail.value` and `event.detail.selected`. |
+| `combobox.value` | Property | Gets or sets the current value (string in single mode, array in multiple mode). |
+| `combobox.selected` | Property | Read-only current selection (`{ value, label }`, `null` when empty, or an array of objects in multiple mode). |
 | `combobox.setValue(value)` | Method | Sets the selected value from a plain value or `{ value, label }` object. |
 | `combobox.clear()` | Method | Clears the selected value. |
 | `combobox.refresh()` | Method | Rescans options after children change inside the existing `role="listbox"` element. |

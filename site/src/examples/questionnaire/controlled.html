@@ -1,0 +1,80 @@
+<form class="questionnaire" id="questionnaire-controlled">
+  <div class="flex justify-end text-sm text-muted-foreground"><output>Current checkpoint: Change scope</output></div>
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-scope">
+    <legend>What may the agent change?</legend>
+    <p>The host stores the active checkpoint while Questionnaire navigates.</p>
+    <label>
+      <input class="input" type="radio" name="scope" value="component" required />
+      <span>Only the target component</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="tests" />
+      <span>Component and related tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="feature" />
+      <span>The complete feature area</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-checks">
+    <legend>Which verification level should it use?</legend>
+    <label>
+      <input class="input" type="radio" name="checks" value="targeted" required />
+      <span>Targeted tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="checks" value="package" />
+      <span>Package tests and typecheck</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="checks" value="full" />
+      <span>Full workspace verification</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-output">
+    <legend>What should the agent return when finished?</legend>
+    <label>
+      <input class="input" type="radio" name="output" value="summary" required />
+      <span>Concise summary</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="output" value="diff" />
+      <span>Summary with changed files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="output" value="handoff" />
+      <span>Detailed implementation handoff</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save workflow</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-controlled');
+  /* steps */
+  const labels = ['Change scope', 'Verification', 'Final output'];
+  function onStep(step, index, count) {
+    form.querySelector('div > output').value = 'Current checkpoint: ' + labels[index];
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent workflow configured',
+      description: 'Scope: ' + answers.get('scope') + ' · ' +
+        'Verification: ' + answers.get('checks') + ' · ' +
+        'Output: ' + answers.get('output'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

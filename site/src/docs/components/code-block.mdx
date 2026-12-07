@@ -43,11 +43,44 @@ Add `data-copy` to the button that copies the block. Include the Basecoat runtim
 
 ### HTML structure
 
-Use a `<span>` for the header title and a `<div>` for actions. An actions `<div>` directly inside `.code-block` floats at the top end, appearing on hover, keyboard focus, or touch devices.
+<dl>
+  <dt><code>&lt;div class="code-block"&gt;</code></dt>
+  <dd>
+    Wraps the code and its controls.
+    <dl>
+      <dt><code>&lt;header&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>
+        Names the block and can hold actions.
+        <dl>
+          <dt><code>&lt;span&gt;</code></dt>
+          <dd>Filename or title.</dd>
+          <dt><code>&lt;div&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+          <dd>Groups action buttons or links. Add <code>data-copy</code> to a button to copy the code.</dd>
+        </dl>
+      </dd>
+      <dt><code>&lt;div&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>Floating actions. Place this directly inside the root to show controls on hover, keyboard focus, or touch devices.</dd>
+      <dt><code>&lt;pre&gt;</code></dt>
+      <dd>
+        Scrollable region. Give it an accessible name and <code>tabindex="0"</code> for keyboard scrolling. Add <code>data-wrap</code> to wrap long lines.
+        <dl>
+          <dt><code>&lt;code&gt;</code></dt>
+          <dd>
+            Contains the literal source text.
+            <dl>
+              <dt><code>&lt;span&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+              <dd>Wrap each line when numbering, highlighting, or styling individual lines. Keep a real newline between spans, including empty lines. Add <code>data-line-numbers</code> to the enclosing <code>&lt;pre&gt;</code> for numbers that stay out of copied text.</dd>
+            </dl>
+          </dd>
+        </dl>
+      </dd>
+      <dt><code>&lt;footer&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>Holds actions below the code, such as Show more.</dd>
+    </dl>
+  </dd>
+</dl>
 
-Scrollable code has a CSS edge fade in browsers with scroll-driven animations. Wrapping moves the fade to the vertical axis.
-
-Line numbers are off by default. To opt in, add `data-line-numbers` to `<pre>` and wrap each line in a direct `<span>` inside `<code>`. Preserve real newline characters between lines, including empty lines. CSS counters supply the visual numbers, which are excluded from both native selection and the Copy button. Plain text needs no line wrappers; use them only for numbering, highlighting, or line-specific utilities.
+Scrollable code shows an edge fade in browsers with scroll-driven animations. The fade follows the scroll direction when lines wrap.
 
 ## Examples
 

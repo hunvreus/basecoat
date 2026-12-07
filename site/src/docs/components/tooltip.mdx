@@ -1,10 +1,7 @@
 # Tooltip
 
 <Preview>
-<span class="tooltip">
-  <button type="button" class="btn" data-variant="outline" aria-describedby="library-hint">Add to library</button>
-  <span role="tooltip" id="library-hint">Saves a copy to your collection.</span>
-</span>
+<button type="button" class="btn" data-variant="outline" data-tooltip="Save a copy">Add to library</button>
 </Preview>
 
 ## Usage
@@ -33,15 +30,6 @@ Using CDN or bundler imports? See the [Installation page](/installation).
 
   </Step>
   <Step title="Add your tooltip HTML">
-
-For descriptive text, wrap the trigger and tooltip in `.tooltip` and reference the tooltip with `aria-describedby`. The description appears on focus or hover and stays visible while the pointer moves over it. Load the runtime and `tooltip.js`, or the full JavaScript bundle, for Escape dismissal.
-
-```html
-<span class="tooltip">
-  <button type="button" class="btn" data-variant="outline" aria-describedby="library-hint">Add to library</button>
-  <span role="tooltip" id="library-hint">Saves a copy to your collection.</span>
-</span>
-```
 
 For a short, redundant visual hint, add `data-tooltip` to the trigger element. Use `data-side` and `data-align` to change the position:
 

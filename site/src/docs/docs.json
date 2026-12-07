@@ -16,12 +16,12 @@
           "slug": "installation",
           "icon": "download"
         },
-      {
-        "type": "item",
-        "label": "Customize",
-        "slug": "customization",
-        "icon": "sliders-horizontal"
-      },
+        {
+          "type": "item",
+          "label": "Customize",
+          "slug": "customization",
+          "icon": "sliders-horizontal"
+        },
         {
           "type": "item",
           "label": "Templates",
@@ -120,8 +120,8 @@
         { "type": "item", "slug": "components/questionnaire", "badge": "New" },
         "components/radio-group",
         { "type": "item", "slug": "components/resizable", "badge": "New" },
-        "components/select",
         "components/scroll-area",
+        "components/select",
         "components/separator",
         {
           "type": "item",

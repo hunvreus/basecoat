@@ -62,10 +62,12 @@ export default defineConfig({
         markdownExamples: {
           'components/code-block': ['CodeBlockExample'],
           'components/data-table': ['DataTableExample'],
-          'components/chart': ['ChartExamples'],
+          'components/chart': ['ChartExample'],
           'components/calendar': ['CalendarDependency'],
           'components/date-picker': ['CalendarDependency', 'NaturalDateExample'],
+          'components/input-otp': ['OtpFormExample'],
           'components/message-scroller': ['MessageScrollerExample'],
+          'components/questionnaire': ['QuestionnaireExample'],
         },
         markdownVariables: { basecoatVersion: packageJson.version },
         llmsIntro: `> Basecoat provides shadcn/ui-style components in semantic HTML, Tailwind CSS, and vanilla JavaScript.
@@ -87,6 +89,16 @@ Start with the [agent setup and prompt](${new URL('/installation.md#using-baseco
         },
       },
     }),
+    {
+      name: 'preserve-command-dashes',
+      hooks: {
+        'astro:config:setup': ({ config }) => {
+          if (config.markdown?.processor?.options) {
+            config.markdown.processor.options.smartypants = { dashes: false };
+          }
+        },
+      },
+    },
     sitemap({
       filter: includeInSitemap,
     }),

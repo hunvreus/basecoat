@@ -1,3 +1,4 @@
+import Preview from "../../components/ScriptPreview.astro"
 import CalendarDependency from "../../components/CalendarDependency.astro"
 import NaturalDateExample from "../../components/NaturalDateExample.astro"
 
@@ -6,7 +7,6 @@ import NaturalDateExample from "../../components/NaturalDateExample.astro"
 Choose a date or a range from a calendar in a popover.
 
 <CalendarDependency />
-<NaturalDateExample />
 
 <Preview class="grid min-h-[238px] w-full items-center max-w-[212px]">
 <div class="date-picker field" data-stay-open>
@@ -30,7 +30,7 @@ Load [Flatpickr](https://flatpickr.js.org/) before the Basecoat scripts on pages
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 ```
 
-The picker uses [Popover](/components/popover/) and [Calendar](/components/calendar/). Load `basecoat.js`, `popover.js`, then `date-picker.js` (`basecoat-css/date-picker` with npm). If your page already loads `all.js`, it supplies the runtime and Popover. Add only `date-picker.js` after it. Every Basecoat style bundle includes the picker CSS.
+The picker uses [Popover](/components/popover) and [Calendar](/components/calendar). Load `basecoat.js`, `popover.js`, then `date-picker.js` (`basecoat-css/date-picker` with npm). If your page already loads `all.js`, it supplies the runtime and Popover. Add only `date-picker.js` after it. Every Basecoat style bundle includes the picker CSS.
 
 ```html
 <div class="date-picker">
@@ -48,7 +48,42 @@ The picker uses [Popover](/components/popover/) and [Calendar](/components/calen
 
 ### HTML structure
 
-The named `input[type="date"]` holds the submitted value and its initial `value` is the reset default. Remove `hidden` to let people type a date or use native required-field validation. For a range, supply two date inputs in start/end order. The trigger’s span holds the formatted selection and its original text is the empty label. Set `data-date-format` on that span to choose a Flatpickr display format. A range with only a start date submits an empty end date. Selecting a date fires `input` and `change` on the date fields and returns focus to the trigger when the popup closes. Add `data-stay-open` to the picker to keep the calendar open after a selection. An empty trigger has `data-empty`. Arrow Down opens the grid and Escape returns focus to the trigger.
+<dl>
+  <dt><code>&lt;div class="date-picker"&gt;</code></dt>
+  <dd>
+    Groups the submitted value and the calendar. Add <code>data-stay-open</code> to keep the popup open after selection.
+    <dl>
+      <dt><code>&lt;input type="date" name="date"&gt;</code></dt>
+      <dd>Holds the submitted value. Its initial <code>value</code> is the reset default. Leave it visible for native entry and required-field validation. For a range, use two inputs in start/end order. An unfinished range submits an empty end date.</dd>
+      <dt><code>&lt;input data-date-format&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+      <dd>Visible text editor for the formatted-input example. The named date field still supplies the submitted value.</dd>
+      <dt><code>&lt;div class="popover"&gt;</code></dt>
+      <dd>
+        Wraps the trigger and popup.
+        <dl>
+          <dt><code>&lt;button type="button"&gt;</code></dt>
+          <dd>
+            Controls the dialog through <code>aria-controls</code>, <code>aria-haspopup="dialog"</code>, and <code>aria-expanded</code>. An empty trigger gets <code>data-empty</code>.
+            <dl>
+              <dt><code>&lt;span&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+              <dd>Displays the selection. Its initial text is the placeholder. When browser history restores the original field value, the label follows it. Use <code>data-date-format</code> to change the display format.</dd>
+            </dl>
+          </dd>
+          <dt><code>&lt;div data-popover role="dialog"&gt;</code></dt>
+          <dd>
+            Named popup with an ID matching the trigger. Place the calendar inside.
+            <dl>
+              <dt><code>&lt;div class="calendar"&gt;</code></dt>
+              <dd>Holds the calendar. Include a hidden input for Flatpickr when no separate text editor is used.</dd>
+            </dl>
+          </dd>
+        </dl>
+      </dd>
+    </dl>
+  </dd>
+</dl>
+
+Selecting a date fires `input` and `change` on the date fields. Arrow Down opens the calendar from the trigger or the date editor. Escape closes it and returns focus to the trigger. Tabbing out of the popover closes it and leaves focus on the control you tabbed to.
 
 ## Examples
 
@@ -122,7 +157,7 @@ Use the month and year selectors to jump to a birthday.
 
 ### Input
 
-Type a date and commit it with Enter or by leaving the field. Arrow Down opens the calendar. The text input’s `data-date-format` uses Flatpickr formatting tokens.
+Type a date and commit it with Enter or by leaving the field. An invalid or unavailable date stays visible for correction and blocks form submission. Arrow Down opens the calendar. The text input’s `data-date-format` uses Flatpickr formatting tokens.
 
 <Preview class="grid min-h-[238px] w-full items-center max-w-48">
 <div class="date-picker field">
@@ -167,65 +202,11 @@ Choose a date and enter a time, including seconds. The date field grows to fit t
 
 ### Natural language picker
 
-This example adds the optional English parser from `chrono-node/en`. A partial phrase keeps the last recognized date. Clearing the input clears the scheduled date.
+This example adds the optional English parser from `chrono-node/en`. Clearing the input or entering an unrecognized phrase clears the scheduled date.
 
-<Preview class="grid min-h-[238px] w-full items-center max-w-xs">
-<div class="date-picker field">
-  <label for="schedule-phrase">Schedule Date</label>
-  <input type="date" name="schedule" hidden id="schedule-value" />
-  <div class="input-group">
-    <input type="text" id="schedule-phrase" value="In 2 days" placeholder="Tomorrow or next week" />
-    <div class="popover" data-align="end">
-      <button class="btn" aria-label="Choose date" data-size="icon-xs" type="button" id="schedule-trigger" data-variant="ghost" aria-haspopup="dialog" aria-controls="schedule-popup" aria-expanded="false"><svg aria-hidden="true" class="size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></button>
-      <div id="schedule-popup" data-popover role="dialog" aria-label="Schedule date" data-align="end" aria-hidden="true" class="w-max max-w-[min(90vw,40rem)] p-0">
-        <div class="calendar">
-          <input hidden data-month-selector-type="dropdown" data-shorthand-current-month="true" />
-        </div>
-      </div>
-    </div>
-  </div>
-  <p class="px-1 text-sm text-muted-foreground" hidden>Your post will be published on <output for="schedule-phrase" class="font-medium"></output>.</p>
-</div>
-</Preview>
+Install the optional parser with `npm install chrono-node`. The example script uses a bundler to resolve the import.
 
-Install the example’s parser with `npm install chrono-node`.
-
-```js
-import { parseDate } from "chrono-node/en";
-
-const phrase = document.getElementById("schedule-phrase");
-const field = document.getElementById("schedule-value");
-const output = document.querySelector('output[for="schedule-phrase"]');
-const format = new Intl.DateTimeFormat("en-US", {
-  day: "2-digit", month: "long", year: "numeric", timeZone: "UTC",
-});
-function parse() {
-  const date = parseDate(phrase.value);
-  if (!date && phrase.value.trim()) return;
-  field.value = date ? [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-") : "";
-  field.dispatchEvent(new Event("change", { bubbles: true }));
-}
-field.addEventListener("change", () => {
-  output.parentElement.hidden = !field.value;
-  output.value = field.value ? format.format(field.valueAsDate) : "";
-});
-field.addEventListener("input", () => {
-  phrase.value = field.value ? format.format(field.valueAsDate) : "";
-});
-phrase.addEventListener("input", parse);
-phrase.addEventListener("keydown", event => {
-  if (event.key === "ArrowDown") {
-    event.preventDefault();
-    const trigger = document.getElementById("schedule-trigger");
-    if (trigger.getAttribute("aria-expanded") === "false") trigger.click();
-  }
-});
-parse();
-```
+<NaturalDateExample />
 
 ### RTL
 

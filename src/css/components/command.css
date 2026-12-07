@@ -101,7 +101,7 @@
     @apply overflow-hidden;
   }
 
-  .command [role='group']:not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true']))) {
+  .command [role='group']:not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'], [hidden], [hidden] *))) {
     @apply hidden;
   }
 
@@ -131,15 +131,15 @@
     @apply hidden;
   }
 
-  .command :is([role='listbox'], [role='menu']):not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'])))::before {
+  .command :is([role='listbox'], [role='menu']):not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'], [hidden], [hidden] *)))::before {
     @apply flex items-center justify-center truncate;
   }
 
-  .command :is([role='listbox'], [role='menu'])[data-empty]:not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'])))::before {
+  .command :is([role='listbox'], [role='menu'])[data-empty]:not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'], [hidden], [hidden] *)))::before {
     @apply content-[attr(data-empty)];
   }
 
-  .command :is([role='listbox'], [role='menu']):not([data-empty]):not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'])))::before {
+  .command :is([role='listbox'], [role='menu']):not([data-empty]):not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'], [hidden], [hidden] *)))::before {
     @apply content-['No_results_found'];
   }
 

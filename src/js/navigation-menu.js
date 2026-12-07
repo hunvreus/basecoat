@@ -1,3 +1,4 @@
+import { isDisabled } from './internal/flat-menu.js';
 (() => {
   const init = root => {
     if (root.dataset.navigationMenuInitialized) return;
@@ -17,21 +18,14 @@
     let hoverOpened = false;
     let pressingInside = false;
     const clearTimers = () => { clearTimeout(openTimer); clearTimeout(closeTimer); };
-    const available = el => !el.disabled && el.getAttribute('aria-disabled') !== 'true' &&
+    const available = el => !isDisabled(el) &&
       el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && !el.closest('[inert]');
     const topItems = () => Array.from(list.querySelectorAll(':scope > li > :is(button, a[href])')).filter(available);
     const focusable = panel => Array.from(panel.querySelectorAll('a[href], button')).filter(available);
-    const position = () => {
+    const sizeViewport = () => {
       if (!active) return;
       const panel = panels.get(active);
-      const triggerRect = active.getBoundingClientRect();
-      const rootRect = root.getBoundingClientRect();
-      const width = Math.min(panel.offsetWidth, document.documentElement.clientWidth - 16);
-      const desired = getComputedStyle(root).direction === 'rtl' ? triggerRect.right - width : triggerRect.left;
-      const left = Math.max(8, Math.min(desired, document.documentElement.clientWidth - width - 8));
-      viewport.style.left = `${left - rootRect.left}px`;
-      viewport.style.right = 'auto';
-      viewport.style.width = `${width}px`;
+      viewport.style.width = `${panel.offsetWidth}px`;
       viewport.style.height = `${panel.offsetHeight}px`;
     };
     const close = (restoreFocus = false) => {
@@ -49,7 +43,7 @@
     };
     const show = (trigger, fromHover = false) => {
       clearTimers();
-      if (trigger.disabled || trigger.getAttribute('aria-disabled') === 'true') return;
+      if (isDisabled(trigger)) return;
       if (active === trigger) return;
       const previous = active;
       const panel = panels.get(trigger);
@@ -70,7 +64,7 @@
       panel.setAttribute('aria-hidden', 'false');
       trigger.setAttribute('aria-expanded', 'true');
       viewport.setAttribute('aria-hidden', 'false');
-      position();
+      sizeViewport();
       requestAnimationFrame(() => { if (active === trigger) panel.dataset.motion = 'active'; });
     };
     const scheduleClose = () => {
@@ -89,7 +83,7 @@
         else openTimer = setTimeout(() => show(trigger, true), 50);
       }, { signal });
       trigger.addEventListener('click', () => {
-        if (trigger.disabled || trigger.getAttribute('aria-disabled') === 'true') return;
+        if (isDisabled(trigger)) return;
         trigger.focus({ preventScroll: true });
         if (active === trigger && hoverOpened) { hoverOpened = false; return; }
         if (active === trigger) close(); else show(trigger);
@@ -101,7 +95,7 @@
       }, { signal });
     }
     root.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') scheduleClose(); }, { signal });
-    window.addEventListener('resize', position, { signal });
+    window.addEventListener('resize', sizeViewport, { signal });
     root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') clearTimeout(closeTimer); }, { signal });
     // WebKit clears focus while pressing a link. Let its click finish before hiding the panel.
     root.addEventListener('mousedown', event => { pressingInside = event.button === 0; }, { signal });

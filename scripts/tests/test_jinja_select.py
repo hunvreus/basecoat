@@ -3,7 +3,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from jinja2 import FileSystemLoader
+from jinja2 import FileSystemLoader, StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
 
 
@@ -15,6 +15,48 @@ class SelectMarkup(HTMLParser):
 
 
 class SelectTest(unittest.TestCase):
+    def test_menu_alignment(self):
+        root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
+        env = SandboxedEnvironment(loader=FileSystemLoader(root), autoescape=True, undefined=StrictUndefined)
+        menu = env.get_template("menubar.html.jinja").module.menubar
+        html = menu([{"label": "File", "items": [], "align": "end"}],
+                    menu_template="dropdown-menu.html.jinja")
+        self.assertIn('data-popover data-align="end"', html)
+        plain = menu([{"label": "File", "items": [{"label": "Open"}]}],
+                     menu_template="dropdown-menu.html.jinja")
+        self.assertNotIn('data-align=', plain)
+        nav = env.get_template("navigation-menu.html.jinja").module.navigation_menu
+        html = nav([{"label": "Help", "url": "/help", "items": []}], align="center")
+        self.assertIn('data-popover data-align="center"', html)
+        self.assertIn('<a href="/help">Help</a>', html)
+        self.assertNotIn('aria-controls=', html)
+
+    def test_optional_group_label_in_strict_menus(self):
+        root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
+        env = SandboxedEnvironment(loader=FileSystemLoader(root), autoescape=True, undefined=StrictUndefined)
+        render = env.get_template("dropdown-menu.html.jinja").module.render_dropdown_items
+        group = {"type": "group", "items": [{"label": "Open"}]}
+        html = render([group])
+        self.assertIn('role="group"', html)
+        self.assertIn('Open', html)
+        self.assertNotIn("aria-labelledby", html)
+        self.assertNotIn("data-group-label", html)
+        labeled = render([{**group, "id": "actions", "label": "Actions"}])
+        self.assertIn('aria-labelledby="actions"', labeled)
+        self.assertIn('id="actions">Actions</div>', labeled)
+
+    def test_unlabeled_groups_in_strict_command_and_select(self):
+        root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
+        env = SandboxedEnvironment(loader=FileSystemLoader(root), autoescape=True, undefined=StrictUndefined)
+        for name in ("command", "select"):
+            with self.subTest(name=name):
+                macro = getattr(env.get_template(name + ".html.jinja").module, name)
+                html = macro(id="example", items=[{"type": "group", "items": [{"label": "Open", "value": "open"}]}])
+                self.assertIn('role="group"', html)
+                self.assertIn("Open", html)
+                self.assertNotIn("data-group-label", html)
+                self.assertNotIn('aria-labelledby="group-label-', html)
+
     def test_preselected_labels_and_form_value(self):
         root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
         env = SandboxedEnvironment(loader=FileSystemLoader(root), autoescape=True)

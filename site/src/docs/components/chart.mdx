@@ -1,4 +1,4 @@
-import ChartExamples from "../../components/ChartExamples.astro"
+import ChartExample from "../../components/ChartExample.astro"
 
 # Chart
 
@@ -8,10 +8,7 @@ Use Chart.js with Basecoat defaults for themed colors, tooltips, and legends.
   Load [Chart.js](https://www.chartjs.org/) on pages that render charts. Basecoat’s Chart API is in beta and may change.
 </Callout>
 
-<Preview class="w-full">
-  <canvas id="chart-example-overview" aria-label="Visitors by device" role="img"></canvas>
-</Preview>
-<details id="chart-example-overview-data"><summary>View chart data</summary></details>
+<ChartExample name="overview" label="Visitors by device" />
 
 ## Usage
 
@@ -21,7 +18,7 @@ Use Chart.js with Basecoat defaults for themed colors, tooltips, and legends.
 Serve the compiled Basecoat stylesheet from your assets directory, or use the [CDN installation](/installation#cdn).
 
 ```html
-<link rel="stylesheet" href="/assets/css/basecoat.cdn.min.css" />
+<link rel="stylesheet" href="/assets/basecoat.cdn.min.css" />
 ```
 
 For a custom Tailwind build, import `basecoat-css/base/base.css`, `basecoat-css/components/chart.css`, and your style pack.
@@ -52,24 +49,22 @@ Give the canvas an accessible name and provide a text summary or data table for 
 Pass the canvas selector, data, and series to Basecoat after the scripts have loaded.
 
 ```html
-<script>
-  document.addEventListener("DOMContentLoaded", () => {
-    window.basecoat.chart("#visitors-chart", {
-      type: "bar",
-      labelKey: "month",
-      data: [
-        { month: "Jan", desktop: 186, mobile: 80 },
-        { month: "Feb", desktop: 305, mobile: 200 },
-        { month: "Mar", desktop: 237, mobile: 120 },
-        { month: "Apr", desktop: 73, mobile: 190 },
-        { month: "May", desktop: 209, mobile: 130 },
-        { month: "Jun", desktop: 214, mobile: 140 },
-      ],
-      series: {
-        desktop: { label: "Desktop", color: "var(--chart-1)" },
-        mobile: { label: "Mobile", color: "var(--chart-2)" },
-      },
-    })
+<script type="module">
+  window.basecoat.chart("#visitors-chart", {
+    type: "bar",
+    labelKey: "month",
+    data: [
+      { month: "Jan", desktop: 186, mobile: 80 },
+      { month: "Feb", desktop: 305, mobile: 200 },
+      { month: "Mar", desktop: 237, mobile: 120 },
+      { month: "Apr", desktop: 73, mobile: 190 },
+      { month: "May", desktop: 209, mobile: 130 },
+      { month: "Jun", desktop: 214, mobile: 140 },
+    ],
+    series: {
+      desktop: { label: "Desktop", color: "var(--chart-1)" },
+      mobile: { label: "Mobile", color: "var(--chart-2)" },
+    },
   })
 </script>
 ```
@@ -204,44 +199,24 @@ window.basecoat.chart("#custom-chart", {
 
 ### Bar chart - multiple
 
-<Preview class="w-full">
-  <canvas id="chart-example-visitors" aria-label="Monthly visitors by device" role="img"></canvas>
-</Preview>
-<details id="chart-example-visitors-data"><summary>View chart data</summary></details>
+<ChartExample name="visitors" label="Monthly visitors by device" />
 
 ### Line chart - linear
 
-<Preview class="w-full">
-  <canvas id="chart-example-line" aria-label="Revenue line chart" role="img"></canvas>
-</Preview>
-<details id="chart-example-line-data"><summary>View chart data</summary></details>
+<ChartExample name="line" label="Revenue line chart" />
 
 ### Line chart - step
 
-<Preview class="w-full">
-  <canvas id="chart-example-step" aria-label="Support queue step chart" role="img"></canvas>
-</Preview>
-<details id="chart-example-step-data"><summary>View chart data</summary></details>
+<ChartExample name="step" label="Support queue step chart" />
 
 ### Bar chart - stacked
 
-<Preview class="w-full">
-  <canvas id="chart-example-stacked" aria-label="Stacked pipeline bar chart" role="img"></canvas>
-</Preview>
-<details id="chart-example-stacked-data"><summary>View chart data</summary></details>
+<ChartExample name="stacked" label="Stacked pipeline bar chart" />
 
 ### Pie chart - donut
 
-<Preview class="w-full">
-  <canvas id="chart-example-donut" aria-label="Traffic source donut chart" role="img"></canvas>
-</Preview>
-<details id="chart-example-donut-data"><summary>View chart data</summary></details>
+<ChartExample name="donut" label="Traffic source donut chart" />
 
 ### Radar chart
 
-<Preview class="w-full">
-  <canvas id="chart-example-radar" aria-label="Channel performance radar chart" role="img"></canvas>
-</Preview>
-<details id="chart-example-radar-data"><summary>View chart data</summary></details>
-
-<ChartExamples />
+<ChartExample name="radar" label="Channel performance radar chart" />

@@ -98,7 +98,7 @@ Using CDN or bundler imports? See the [Installation page](/installation).
     Select root. Add <code>data-placeholder</code> to show placeholder text when no value is selected. Supports <code>data-close-on-select="true"</code> for multiple select and <code>data-format="object"</code> for serialized object values.
     <dl>
       <dt><code>&lt;button type="button"&gt;</code></dt>
-      <dd>Trigger button. Use <code>aria-haspopup="listbox"</code>, <code>aria-expanded</code>, and <code>aria-controls</code>.</dd>
+      <dd>Trigger button. Use <code>aria-haspopup="listbox"</code>, <code>aria-expanded</code>, and <code>aria-controls</code>. Add <code>data-size="sm"</code> for a compact trigger.</dd>
       <dt><code>&lt;div data-popover aria-hidden="true"&gt;</code></dt>
       <dd>
         Popover content. Supports <code>data-side</code> and <code>data-align</code> through the shared Popover rules.
@@ -108,7 +108,7 @@ Using CDN or bundler imports? See the [Installation page](/installation).
             Options container. Add <code>aria-multiselectable="true"</code> for multiple selection.
             <dl>
               <dt><code>&lt;div role="option" data-value="..." data-label="..."&gt;</code></dt>
-              <dd>Selectable option. <code>data-value</code> is submitted. <code>data-label</code> is optional and controls the selected display label and <code>data-format="object"</code> label; when omitted, Basecoat uses trimmed text content.</dd>
+              <dd>Selectable option. <code>data-value</code> is submitted. <code>data-label</code> is optional and controls the selected display label and <code>data-format="object"</code> label; when omitted, single select uses the option's inner HTML for the trigger label and trimmed text content for object or multiple-select labels.</dd>
               <dt><code>&lt;hr role="separator"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
               <dd>Separator between groups or options.</dd>
               <dt><code>&lt;div role="group"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
@@ -130,6 +130,8 @@ Using CDN or bundler imports? See the [Installation page](/installation).
 | API | Type | Description |
 | --- | --- | --- |
 | `change` | Event | Dispatched on selection changes with `event.detail.value` and `event.detail.selected`. |
+| `select.value` | Property | Gets or sets the current value (string in single mode, array in multiple mode). |
+| `select.selected` | Property | Read-only current selection (`{ value, label }`, `null` when empty, or an array of objects in multiple mode). |
 | `select.refresh()` | Method | Rescans options after children change inside the existing `role="listbox"` element. |
 | `select.open()` | Method | Opens the option list. |
 | `select.close()` | Method | Closes the option list and returns focus to the trigger. |

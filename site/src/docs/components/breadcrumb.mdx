@@ -55,12 +55,24 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
 
 ### HTML structure
 
-- `nav.breadcrumb` is the root landmark and needs an accessible name such as `aria-label="Breadcrumb"`.
-- `ol` contains the breadcrumb items in hierarchy order.
-- `li > a` represents navigable ancestors.
-- `li[aria-hidden="true"]` represents a visual separator.
-- `[aria-current="page"]` represents the current page.
-- `li > span[aria-hidden="true"]` represents a collapsed ellipsis.
+<dl>
+  <dt><code>&lt;nav class="breadcrumb"&gt;</code></dt>
+  <dd>
+    Navigation landmark. Give it an accessible name such as Breadcrumb.
+    <dl>
+      <dt><code>&lt;ol&gt;</code></dt>
+      <dd>
+        Lists items in hierarchy order.
+        <dl>
+          <dt><code>&lt;li&gt;</code></dt>
+          <dd>Contains a link for an ancestor or an element with <code>aria-current="page"</code> for the current page. Hide a decorative ellipsis from assistive technology.</dd>
+          <dt><code>&lt;li aria-hidden="true"&gt;</code> <span class="badge" data-variant="secondary">Optional</span></dt>
+          <dd>Visual separator.</dd>
+        </dl>
+      </dd>
+    </dl>
+  </dd>
+</dl>
 
 ## Examples
 
@@ -106,11 +118,9 @@ Use a navigation landmark with an ordered list. Mark the current page with `aria
         </button>
         <div id="breadcrumb-dropdown-popover" data-popover aria-hidden="true">
           <div role="menu" id="breadcrumb-dropdown-menu" aria-labelledby="breadcrumb-dropdown-trigger">
-            <nav role="menu">
-              <button type="button" role="menuitem">Documentation</button>
-              <button type="button" role="menuitem">Themes</button>
-              <button type="button" role="menuitem">GitHub</button>
-            </nav>
+            <button type="button" role="menuitem">Documentation</button>
+            <button type="button" role="menuitem">Themes</button>
+            <button type="button" role="menuitem">GitHub</button>
           </div>
         </div>
       </div>

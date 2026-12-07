@@ -68,6 +68,7 @@
 ## Docs
 - Document Basecoat's HTML and JavaScript APIs. Omit React-only APIs such as `asChild`.
 - Structure component pages as: title and preview, `## Usage`, optional `### HTML structure`, optional `### JavaScript API`, then `## Examples`. Sidebar may omit the preview because it is a page-wide layout.
+- When a component defines how elements fit together, document that contract under `### HTML structure`. Use a nested `<dl>` like [Alert](site/src/docs/components/alert.mdx). Put each element in `<dt><code>`, explain it in `<dd>`, and nest its children there. Omit the section for a single element or an example-only composition when there is no structure to explain.
 - Keep Usage to the minimal working snippet and key differences from upstream. Put variants, states, RTL, and richer patterns under Examples.
 - Prefer concrete HTML over abstract composition trees. Add "Composition" or API reference sections only for stable Basecoat markup or real Basecoat APIs.
 - Document limitations and intentional upstream differences beside the affected example. Omit upstream options that do not affect core use.

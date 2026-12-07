@@ -1,0 +1,75 @@
+<form class="questionnaire" id="questionnaire-conditional">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-runtime">
+    <legend>Where should the agent run?</legend>
+    <p>Cloud runs add an environment question to this flow.</p>
+    <label>
+      <input class="input" type="radio" name="runtime" value="local" checked required />
+      <span>Local workspace</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="runtime" value="cloud" />
+      <span>Cloud workspace</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-environment" disabled>
+    <legend>Which cloud environment should it use?</legend>
+    <label>
+      <input class="input" type="radio" name="environment" value="preview" required />
+      <span>Preview</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="environment" value="staging" />
+      <span>Staging</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="environment" value="isolated" />
+      <span>Isolated sandbox</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-approval">
+    <legend>When should the agent request approval?</legend>
+    <label>
+      <input class="input" type="radio" name="approval" value="writes" required />
+      <span>Before writing files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approval" value="commands" />
+      <span>Before running commands</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approval" value="sensitive" />
+      <span>Only for sensitive actions</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save execution plan</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-conditional');
+  /* steps */
+  form.addEventListener('change', () => {
+    form.elements['step-environment'].disabled = form.elements.runtime.value !== 'cloud';
+    show(current, false);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Execution plan saved',
+      description: 'Runtime: ' + answers.get('runtime') + ' · ' +
+        'Environment: ' + (answers.get('environment') || 'Not applicable') + ' · ' +
+        'Approval: ' + answers.get('approval'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

@@ -8,21 +8,21 @@ A collection of links for navigating websites.
     <li><button type="button" aria-controls="navigation-getting-started" aria-expanded="false">Getting started <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button></li>
     <li class="hidden md:flex"><button type="button" aria-controls="navigation-components" aria-expanded="false">Components <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button></li>
     <li><button type="button" aria-controls="navigation-icons" aria-expanded="false">With Icon <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button></li>
-    <li><a href="/introduction/">Docs</a></li>
+    <li><a href="/introduction">Docs</a></li>
   </ul>
-  <div data-popover aria-hidden="true">
+  <div data-popover data-align="center" aria-hidden="true">
     <ul id="navigation-getting-started" aria-hidden="true" class="w-96">
-      <li><a href="/introduction/">Introduction<p>Re-usable components built with Tailwind CSS.</p></a></li>
-      <li><a href="/installation/">Installation<p>How to install dependencies and structure your app.</p></a></li>
-      <li><a href="/typeset/">Typography<p>Styles for headings, paragraphs, lists...etc</p></a></li>
+      <li><a href="/introduction">Introduction<p>Re-usable components built with Tailwind CSS.</p></a></li>
+      <li><a href="/installation">Installation<p>How to install dependencies and structure your app.</p></a></li>
+      <li><a href="/typeset">Typography<p>Styles for headings, paragraphs, lists...etc</p></a></li>
     </ul>
     <ul id="navigation-components" aria-hidden="true" class="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
-      <li><a href="/components/alert-dialog/">Alert Dialog<p>A modal dialog that interrupts the user with important content and expects a response.</p></a></li>
-      <li><a href="/components/hover-card/">Hover Card<p>For sighted users to preview content available behind a link.</p></a></li>
-      <li><a href="/components/progress/">Progress<p>Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.</p></a></li>
-      <li><a href="/components/scroll-area/">Scroll-area<p>Visually or semantically separates content.</p></a></li>
-      <li><a href="/components/tabs/">Tabs<p>A set of layered sections of content—known as tab panels—that are displayed one at a time.</p></a></li>
-      <li><a href="/components/tooltip/">Tooltip<p>A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.</p></a></li>
+      <li><a href="/components/alert-dialog">Alert Dialog<p>A modal dialog that interrupts the user with important content and expects a response.</p></a></li>
+      <li><a href="/components/hover-card">Hover Card<p>For sighted users to preview content available behind a link.</p></a></li>
+      <li><a href="/components/progress">Progress<p>Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.</p></a></li>
+      <li><a href="/components/scroll-area">Scroll Area<p>Scroll through content within a fixed area.</p></a></li>
+      <li><a href="/components/tabs">Tabs<p>A set of layered sections of content—known as tab panels—that are displayed one at a time.</p></a></li>
+      <li><a href="/components/tooltip">Tooltip<p>A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.</p></a></li>
     </ul>
     <ul id="navigation-icons" aria-hidden="true" class="w-[200px]">
       <li><a href="#"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" /></svg>Backlog</a></li>
@@ -35,7 +35,7 @@ A collection of links for navigating websites.
 
 ## Usage
 
-Load the full Basecoat CSS and JavaScript bundle, or load the runtime and `navigation-menu.js` separately. A custom CSS build needs Popover CSS, Navigation Menu CSS, and a style pack.
+Use a navigation landmark with buttons for dropdowns and links for destinations. Set `data-align="start"`, `"center"`, or `"end"` on the shared panel to align it with the navigation.
 
 ```html
 <nav class="navigation-menu" aria-label="Main navigation">
@@ -50,6 +50,23 @@ Load the full Basecoat CSS and JavaScript bundle, or load the runtime and `navig
   </div>
 </nav>
 ```
+
+The full Basecoat bundles include Navigation Menu. For a selective build, load these styles and scripts.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/popover.css";
+@import "basecoat-css/components/navigation-menu.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+```html
+<script src="/assets/js/basecoat.min.js" defer></script>
+<script src="/assets/js/navigation-menu.min.js" defer></script>
+```
+
+See [Installation](/installation) for CDN and package imports.
 
 Dropdowns open on hover or click. Use Left and Right to move between visible, enabled top-level items. Enter, Space, or Down opens a panel and focuses its first link; arrow keys move between panel links. Escape closes the panel and returns focus to its trigger. Each button's `aria-controls` identifies a list inside the shared panel. One level of dropdown links is supported. A trigger’s trailing SVG is treated as a decorative chevron and rotates when its panel opens.
 
@@ -93,5 +110,16 @@ Dropdowns open on hover or click. Use Left and Right to move between visible, en
 ### RTL
 
 <Preview>
-<nav dir="rtl" class="navigation-menu" aria-label="التنقل"><ul><li><button type="button" aria-expanded="false" aria-controls="nav-rtl-docs">المستندات <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button></li><li><a href="/customization/">التخصيص</a></li></ul><div data-popover aria-hidden="true"><ul id="nav-rtl-docs" aria-hidden="true" class="w-64"><li><a href="/introduction/">مقدمة</a></li><li><a href="/installation/">التثبيت</a></li></ul></div></nav>
+<nav dir="rtl" class="navigation-menu" aria-label="التنقل">
+  <ul>
+    <li><button type="button" aria-expanded="false" aria-controls="nav-rtl-docs">المستندات <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button></li>
+    <li><a href="/customization">التخصيص</a></li>
+  </ul>
+  <div data-popover aria-hidden="true">
+    <ul id="nav-rtl-docs" aria-hidden="true" class="w-64">
+      <li><a href="/introduction">مقدمة</a></li>
+      <li><a href="/installation">التثبيت</a></li>
+    </ul>
+  </div>
+</nav>
 </Preview>

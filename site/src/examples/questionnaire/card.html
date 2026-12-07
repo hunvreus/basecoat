@@ -1,0 +1,67 @@
+<form class="questionnaire card relative" id="questionnaire-card">
+    <output class="absolute end-4 top-4" aria-label="Question progress"></output>
+    <fieldset class="px-4" name="step-task">
+      <legend class="pe-24">What should the agent work on?</legend>
+      <p>Choose the task that should be handled next.</p>
+      <label>
+        <input class="input" type="radio" name="task" value="fix" required aria-keyshortcuts="A" />
+        <span>Fix the failing tests</span>
+        <kbd aria-hidden="true">A</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="task" value="refactor" aria-keyshortcuts="B" />
+        <span>Refactor the data layer</span>
+        <kbd aria-hidden="true">B</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="task" value="docs" aria-keyshortcuts="C" />
+        <span>Update the integration guide</span>
+        <kbd aria-hidden="true">C</kbd>
+      </label>
+    </fieldset>
+    <fieldset class="px-4" name="step-output">
+      <legend class="pe-24">What should the final handoff include?</legend>
+      <p>Pick the level of detail needed for review.</p>
+      <label>
+        <input class="input" type="radio" name="output" value="summary" required aria-keyshortcuts="A" />
+        <span>Summary only</span>
+        <kbd aria-hidden="true">A</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="output" value="files" aria-keyshortcuts="B" />
+        <span>Summary and changed files</span>
+        <kbd aria-hidden="true">B</kbd>
+      </label>
+      <label>
+        <input class="input" type="radio" name="output" value="review" aria-keyshortcuts="C" />
+        <span>Full review handoff</span>
+        <kbd aria-hidden="true">C</kbd>
+      </label>
+    </fieldset>
+    <footer>
+      <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+      <button type="button" class="btn" data-next>Next</button>
+      <button type="submit" class="btn">Create task</button>
+    </footer>
+  </form>
+<script>
+{
+  const form = document.getElementById('questionnaire-card');
+  /* shortcuts */
+  /* steps */
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent task created',
+      description: 'Task: ' + answers.get('task') + ' · ' +
+        'Handoff: ' + answers.get('output'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

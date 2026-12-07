@@ -16,7 +16,7 @@
     @apply underline underline-offset-3 hover:text-foreground;
   }
 
-  .alert > :is(section, div, p):not([data-title]) {
+  .alert > :is(section, div):not([data-title]) {
     @apply grid justify-items-start gap-1;
 
     :where(p, ul, ol) {

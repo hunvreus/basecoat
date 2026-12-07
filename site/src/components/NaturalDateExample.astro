@@ -1,34 +1,22 @@
-{Astro.locals.markdownExamples && <template data-md-example="NaturalDateExample" data-source=""></template>}
+---
+import { Preview } from 'reallysimpledocs/components';
+import markup from '../examples/date-picker/natural.html?raw';
+import script from '../examples/date-picker/natural.js?raw';
+const source = `${markup.trim()}\n<script type="module">\n${script.trim()}\nsetup();\n</script>`;
+---
+{Astro.locals.markdownExamples ? <template data-md-example="NaturalDateExample" data-source={encodeURIComponent(source)}></template> : (
+  <Preview code={source} class="grid min-h-[238px] w-full items-center max-w-xs">
+    <Fragment set:html={markup} />
+  </Preview>
+)}
 <script>
-  const initialized = new WeakSet<HTMLInputElement>();
+  import { setup } from '../examples/date-picker/natural.js';
+  const initialized = new WeakSet();
   function init() {
-    const phrase = document.querySelector<HTMLInputElement>('#schedule-phrase');
-    const field = document.querySelector<HTMLInputElement>('#schedule-value');
-    const trigger = document.querySelector<HTMLButtonElement>('#schedule-trigger');
-    const output = document.querySelector<HTMLOutputElement>('output[for="schedule-phrase"]');
-    if (!phrase || !field || !trigger || !output || initialized.has(phrase)) return;
-    initialized.add(phrase);
-    const format = new Intl.DateTimeFormat('en-US', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    async function parse() {
-      const { parseDate } = await import('chrono-node/en');
-      const date = parseDate(phrase!.value);
-      if (!date && phrase!.value.trim()) return;
-      field!.value = date ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-') : '';
-      field!.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    field.addEventListener('change', () => {
-      output.parentElement!.hidden = !field.value;
-      output.value = field.value ? format.format(field.valueAsDate!) : '';
-    });
-    field.addEventListener('input', () => { phrase.value = field.value ? format.format(field.valueAsDate!) : ''; });
-    phrase.addEventListener('input', parse);
-    phrase.addEventListener('keydown', event => {
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        if (trigger.getAttribute('aria-expanded') === 'false') trigger.click();
-      }
-    });
-    parse();
+    const input = document.getElementById('schedule-phrase');
+    if (!input || initialized.has(input)) return;
+    initialized.add(input);
+    setup();
   }
   init();
   document.addEventListener('htmx:load', init);

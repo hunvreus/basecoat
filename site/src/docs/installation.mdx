@@ -67,6 +67,7 @@ Or load the Basecoat runtime once, then only the component scripts you use.
 | `dist/typeset.cdn.min.css` | Optional Typeset stylesheet for semantic HTML and rendered Markdown. Load after Basecoat. |
 | `dist/basecoat.bundle.css` | Uncompiled single-file source for use with your own Tailwind build. Alias for the Vega style. |
 | `dist/basecoat-{style}.bundle.css` | Uncompiled single-file source for use with your own Tailwind build, for `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, or `rhea`. |
+| `dist/basecoat-base.bundle.css` | Uncompiled single-file base tokens, utilities, and component structure without a style pack. |
 | `dist/js/all.min.js` | Basecoat runtime and components with no external JavaScript dependencies. |
 | `dist/js/basecoat.min.js` | Runtime only. Load once before individual component scripts. |
 | `dist/js/{component}.min.js` | Individual JavaScript component file. |
@@ -251,21 +252,17 @@ See [Templates](/templates) for installation, macros, and arguments.
 | `basecoat-css/accordion` | Accordion controller. |
 | `basecoat-css/carousel` | Optional Carousel previous/next controls. |
 | `basecoat-css/chart` | Chart helper. Load Chart.js separately. |
-| `basecoat-css/date-picker` | Calendar and Date Picker helper. Load Flatpickr separately. Date Picker also uses Popover. |
 | `basecoat-css/code-block` | Optional Code Block copy buttons. |
 | `basecoat-css/combobox` | Combobox controller. |
 | `basecoat-css/command` | Command controller. |
 | `basecoat-css/context-menu` | Context Menu controller. |
+| `basecoat-css/date-picker` | Calendar and Date Picker helper. Load Flatpickr separately. Date Picker also uses Popover. |
 | `basecoat-css/drawer` | Drawer and Sheet controller. |
 | `basecoat-css/dropdown-menu` | Dropdown Menu controller. |
-| `basecoat-css/tooltip` | Tooltip Escape dismissal. |
-| `basecoat-css/hover-card` | Hover Card controller. |
 | `basecoat-css/input-otp` | Input OTP visual slots and editing. |
 | `basecoat-css/menubar` | Menubar controller. |
-| `basecoat-css/message-scroller` | Message Scroller controller. |
 | `basecoat-css/navigation-menu` | Navigation Menu controller. |
 | `basecoat-css/popover` | Popover controller. |
-| `basecoat-css/questionnaire` | Questionnaire navigation and validation. |
 | `basecoat-css/range` | Slider/range controller. |
 | `basecoat-css/resizable` | Resizable controller. |
 | `basecoat-css/select` | Select controller. |
@@ -285,13 +282,10 @@ These components need JavaScript for behavior:
 - [Context Menu](/components/context-menu)
 - [Drawer](/components/drawer)
 - [Dropdown Menu](/components/dropdown-menu)
-- [Hover Card](/components/hover-card)
 - [Input OTP](/components/input-otp) (visual slots)
 - [Menubar](/components/menubar)
-- [Message Scroller](/components/message-scroller)
 - [Navigation Menu](/components/navigation-menu)
 - [Popover](/components/popover)
-- [Questionnaire](/components/questionnaire)
 - [Resizable](/components/resizable)
 - [Select](/components/select)
 - [Sheet](/components/sheet) (uses the Drawer script)
@@ -300,9 +294,8 @@ These components need JavaScript for behavior:
 - [Tabs](/components/tabs)
 - [Theme Switcher](/components/theme-switcher)
 - [Toast](/components/toast)
-- [Tooltip](/components/tooltip) (dismiss descriptive tooltips with Escape)
 
-[Chart](/components/chart/) uses Chart.js and the opt-in `chart.js` helper. [Calendar](/components/calendar/) and [Date Picker](/components/date-picker/) use Flatpickr and the opt-in `date-picker.js` helper. Every Basecoat style bundle includes their CSS.
+[Chart](/components/chart) uses Chart.js and the opt-in `chart.js` helper. [Calendar](/components/calendar) and [Date Picker](/components/date-picker) use Flatpickr and the opt-in `date-picker.js` helper. Every Basecoat style bundle includes their CSS.
 
 Each component page shows the minimal scripts or imports required for that component.
 

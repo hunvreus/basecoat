@@ -3,9 +3,9 @@
 Preview the content available behind a link.
 
 <Preview>
-<div class="hover-card">
-  <a href="https://github.com/hunvreus/basecoat" class="btn" data-variant="link" data-delay="10" data-close-delay="100">Hover Here</a>
-  <div data-popover aria-hidden="true" class="flex w-64 flex-col gap-0.5">
+<div class="hover-card w-fit">
+  <a href="https://github.com/hunvreus/basecoat" class="btn" data-variant="link">Hover Here</a>
+  <div data-popover class="flex w-64 flex-col gap-0.5">
     <div class="font-semibold">Basecoat</div>
     <div>shadcn/ui components for any web stack, built with Tailwind CSS.</div>
     <div class="mt-1 text-xs text-muted-foreground">Open source · MIT License</div>
@@ -15,30 +15,55 @@ Preview the content available behind a link.
 
 ## Usage
 
-Load the full Basecoat CSS and JavaScript bundle, or use the runtime, `hover-card.js`, Popover CSS, Hover Card CSS, and a style pack.
+<Steps>
+  <Step title="Include CSS">
+
+Import Tailwind and one full Basecoat style bundle.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/vega.css";
+```
+
+Or import the base CSS, the component CSS files used in the examples, and one style pack.
+
+```css
+@import "tailwindcss";
+@import "basecoat-css/base/base.css";
+@import "basecoat-css/components/button.css";
+@import "basecoat-css/components/popover.css";
+@import "basecoat-css/components/hover-card.css";
+@import "basecoat-css/styles/vega.css";
+```
+
+Using CDN or bundler imports? See the [Installation page](/installation).
+
+  </Step>
+  <Step title="Add your hover card HTML">
+
+Hover Card is CSS-only and needs no JavaScript.
 
 ```html
-<div class="hover-card">
-  <a href="/profile">Profile</a>
-  <div data-popover aria-hidden="true">A preview of this profile.</div>
+<div class="hover-card w-fit">
+  <a href="/profile" class="btn" data-variant="link">Hover Here</a>
+  <div data-popover>A preview of this profile.</div>
 </div>
 ```
 
-The preview is supplementary. Keep essential information at the linked destination. It opens on mouse hover or keyboard focus and stays open while focus moves into the preview. Escape dismisses an open preview and returns focus to its trigger when focus was inside the panel. Links remain usable on touch devices.
-
-Use `data-delay` and `data-close-delay` on the trigger to change the delay in milliseconds. The defaults are 600 and 300. Set `data-side` and `data-align` on the panel to position it, as with Popover.
+  </Step>
+</Steps>
 
 ### HTML structure
 
 <dl>
-  <dt><code>&lt;div class="hover-card"&gt;</code></dt>
+  <dt><code>&lt;div class="hover-card"&gt;</code> or <code>&lt;span class="hover-card"&gt;</code></dt>
   <dd>
-    Wrapper for the trigger and preview.
+    Relative wrapper for the trigger and preview. Keeps its normal display: use <code>&lt;span&gt;</code> in running text or add <code>w-fit</code> on a block wrapper so centered previews align to the trigger.
     <dl>
       <dt><code>&lt;a href="&#123; URL &#125;"&gt;</code> or <code>&lt;button type="button"&gt;</code></dt>
-      <dd>Trigger. Use a link when it leads to the full content. Optional <code>data-delay</code> and <code>data-close-delay</code> set delays in milliseconds.</dd>
-      <dt><code>&lt;div data-popover aria-hidden="true"&gt;</code></dt>
-      <dd>Supplementary preview. JavaScript updates <code>aria-hidden</code> when the card opens and closes.</dd>
+      <dd>Focusable trigger. Keep essential information at the destination so links remain usable on touch devices.</dd>
+      <dt><code>&lt;div data-popover&gt;</code> or <code>&lt;span data-popover&gt;</code></dt>
+      <dd>Supplementary preview. Opens after <code>200ms</code> on hover or immediately on keyboard focus, and closes after <code>150ms</code>. Override timing with Tailwind <code>delay-*</code> utilities. Supports <code>data-side="top|right|bottom|left|inline-start|inline-end"</code> and <code>data-align="start|center|end"</code>; defaults to bottom center. Use <a href="/components/popover">Popover</a> when Escape dismissal is needed.</dd>
     </dl>
   </dd>
 </dl>
@@ -49,15 +74,42 @@ Use `data-delay` and `data-close-delay` on the trigger to change the delay in mi
 
 <Preview>
 <div class="flex flex-wrap justify-center gap-2">
-  <div class="hover-card"><button type="button" class="btn" data-variant="outline" data-delay="100" data-close-delay="100">Left</button><div data-popover data-side="left" aria-hidden="true"><div class="font-medium">Hover Card</div><p>This hover card appears on the left side of the trigger.</p></div></div>
-  <div class="hover-card"><button type="button" class="btn" data-variant="outline" data-delay="100" data-close-delay="100">Top</button><div data-popover data-side="top" aria-hidden="true"><div class="font-medium">Hover Card</div><p>This hover card appears on the top side of the trigger.</p></div></div>
-  <div class="hover-card"><button type="button" class="btn" data-variant="outline" data-delay="100" data-close-delay="100">Bottom</button><div data-popover data-side="bottom" aria-hidden="true"><div class="font-medium">Hover Card</div><p>This hover card appears on the bottom side of the trigger.</p></div></div>
-  <div class="hover-card"><button type="button" class="btn" data-variant="outline" data-delay="100" data-close-delay="100">Right</button><div data-popover data-side="right" aria-hidden="true"><div class="font-medium">Hover Card</div><p>This hover card appears on the right side of the trigger.</p></div></div>
+  <div class="hover-card">
+    <button type="button" class="btn" data-variant="outline">Left</button>
+    <div data-popover data-side="left">
+      <div class="font-medium">Hover Card</div>
+      <p>This hover card appears on the left side of the trigger.</p>
+    </div>
+  </div>
+  <div class="hover-card">
+    <button type="button" class="btn" data-variant="outline">Top</button>
+    <div data-popover data-side="top">
+      <div class="font-medium">Hover Card</div>
+      <p>This hover card appears on the top side of the trigger.</p>
+    </div>
+  </div>
+  <div class="hover-card">
+    <button type="button" class="btn" data-variant="outline">Bottom</button>
+    <div data-popover data-side="bottom">
+      <div class="font-medium">Hover Card</div>
+      <p>This hover card appears on the bottom side of the trigger.</p>
+    </div>
+  </div>
+  <div class="hover-card">
+    <button type="button" class="btn" data-variant="outline">Right</button>
+    <div data-popover data-side="right">
+      <div class="font-medium">Hover Card</div>
+      <p>This hover card appears on the right side of the trigger.</p>
+    </div>
+  </div>
 </div>
 </Preview>
 
 ### RTL
 
 <Preview>
-<div dir="rtl" class="hover-card"><button type="button" class="btn" data-variant="outline" data-delay="100" data-close-delay="100">معاينة</button><div data-popover data-side="inline-end" aria-hidden="true">معلومات إضافية.</div></div>
+<div dir="rtl" class="hover-card w-fit">
+  <button type="button" class="btn" data-variant="outline">معاينة</button>
+  <div data-popover data-side="inline-end">معلومات إضافية.</div>
+</div>
 </Preview>

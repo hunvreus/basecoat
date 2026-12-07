@@ -1,0 +1,105 @@
+<form class="questionnaire" id="questionnaire-progress">
+  <div class="w-full">
+    <div aria-hidden="true" class="mb-2 flex gap-1.5">
+      <span class="h-1.5 flex-1 rounded-full bg-primary"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-muted"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-muted"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-muted"></span>
+    </div>
+    <output class="text-xs font-medium text-muted-foreground">Checkpoint 1 of 4</output>
+  </div>
+  <fieldset name="step-scope">
+    <legend>How large is the change?</legend>
+    <label>
+      <input class="input" type="radio" name="scope" value="small" required />
+      <span>Small patch</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="medium" />
+      <span>Feature-sized change</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="scope" value="large" />
+      <span>Cross-package change</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-strategy">
+    <legend>How should commits be organized?</legend>
+    <label>
+      <input class="input" type="radio" name="strategy" value="single" required />
+      <span>Single commit</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="strategy" value="logical" />
+      <span>Logical commits</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="strategy" value="squash" />
+      <span>Squash before review</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-tests">
+    <legend>Which tests should run?</legend>
+    <label>
+      <input class="input" type="radio" name="tests" value="targeted" required />
+      <span>Targeted tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="tests" value="package" />
+      <span>Package suite</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="tests" value="workspace" />
+      <span>Full workspace</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-delivery">
+    <legend>How should the work be delivered?</legend>
+    <label>
+      <input class="input" type="radio" name="delivery" value="patch" required />
+      <span>Patch only</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="commit" />
+      <span>Committed locally</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="delivery" value="branch" />
+      <span>Push a review branch</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Finish plan</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-progress');
+  /* steps */
+  function onStep(step, index, count) {
+    form.querySelector('output').value = 'Checkpoint ' + (index + 1) + ' of ' + count;
+    form.querySelectorAll('[aria-hidden="true"] > span').forEach((bar, i) => {
+      bar.classList.toggle('bg-primary', i <= index);
+      bar.classList.toggle('bg-muted', i > index);
+    });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Pull request plan ready',
+      description: 'Scope: ' + answers.get('scope') + ' · ' +
+        'Commits: ' + answers.get('strategy') + ' · ' +
+        'Tests: ' + answers.get('tests') + ' · ' +
+        'Delivery: ' + answers.get('delivery'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

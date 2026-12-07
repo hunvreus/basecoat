@@ -4,15 +4,15 @@
 <div role="radiogroup" aria-label="View density" class="w-fit">
   <div class="flex items-center gap-3">
     <input type="radio" id="r1" name="radio-demo" value="default" class="input" />
-    <label for="r1">Default</label>
+    <label for="r1" class="label">Default</label>
   </div>
   <div class="flex items-center gap-3">
     <input type="radio" id="r2" name="radio-demo" value="comfortable" class="input" checked />
-    <label for="r2">Comfortable</label>
+    <label for="r2" class="label">Comfortable</label>
   </div>
   <div class="flex items-center gap-3">
     <input type="radio" id="r3" name="radio-demo" value="compact" class="input" />
-    <label for="r3">Compact</label>
+    <label for="r3" class="label">Compact</label>
   </div>
 </div>
 </Preview>
@@ -29,11 +29,12 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Radio Group component CSS, and one style pack.
+Or import only the base CSS, Label, Field, and Radio component CSS, and one style pack.
 
 ```css
 @import "tailwindcss";
 @import "basecoat-css/base/base.css";
+@import "basecoat-css/components/label.css";
 @import "basecoat-css/components/field.css";
 @import "basecoat-css/components/radio.css";
 @import "basecoat-css/styles/vega.css";
@@ -55,11 +56,26 @@ Add `class="input"` to radio inputs. Use a shared `name` attribute for mutually 
   </Step>
 </Steps>
 
+### HTML structure
+
+<dl>
+  <dt><code>&lt;fieldset&gt;</code></dt>
+  <dd>
+    Groups related choices. An existing labelled radiogroup can also contain them.
+    <dl>
+      <dt><code>&lt;legend&gt;</code></dt>
+      <dd>Names the group.</dd>
+      <dt><code>&lt;input type="radio" class="input"&gt;</code></dt>
+      <dd>Give each radio a label and a distinct value. Use the same name for mutually exclusive choices.</dd>
+    </dl>
+  </dd>
+</dl>
+
 ## Examples
 
 ### Description
 
-Radio group items with a description using the `Field` component.
+Radio group items with a description using the [Field](/components/field) component.
 
 <Preview>
 <div role="radiogroup" aria-label="View density" class="w-fit">
@@ -154,7 +170,7 @@ Use the `disabled` attribute to disable individual items.
 
 <Preview>
 <div role="radiogroup" aria-label="Disabled options" class="w-fit">
-  <div role="group" class="field" data-orientation="horizontal" data-disabled>
+  <div role="group" class="field" data-orientation="horizontal" data-disabled="true">
     <input type="radio" id="disabled-1" name="radio-disabled" value="option1" class="input" disabled />
     <label for="disabled-1" class="font-normal">Disabled</label>
   </div>

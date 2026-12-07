@@ -41,7 +41,7 @@ A row of application menus with a single Tab stop.
   </div>
   <div role="none">
     <button type="button" role="menuitem" id="demo-profiles" aria-haspopup="menu" aria-expanded="false" aria-controls="demo-profiles-menu" tabindex="-1">Profiles</button>
-    <div id="demo-profiles-menu" role="menu" aria-labelledby="demo-profiles" data-popover aria-hidden="true" inert>
+    <div id="demo-profiles-menu" role="menu" aria-labelledby="demo-profiles" data-popover data-align="end" aria-hidden="true" inert>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Andy</span></div>
       <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Benoit</span></div>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Luis</span></div>
@@ -131,7 +131,7 @@ See [Installation](/installation) for full bundles, CDN, and package imports.
 
 Each presentational wrapper contains a menu button followed by its labelled panel. Set `aria-controls` to that panel’s ID. Use `tabindex="-1"` for links and buttons inside panels. Use Navigation Menu for ordinary website navigation.
 
-Panels align to the start of their trigger and shift horizontally to stay inside the viewport.
+Panels align to the start of their trigger by default. Use `data-align="end"` on a panel near the opposite edge.
 
 Left and Right move between enabled triggers and switch an open panel. The direction follows the document in RTL. Down, Enter, or Space opens on the first enabled item. Up opens on the last. Home and End jump within the bar or the open menu. Escape returns focus to the trigger. Tab and Shift+Tab leave the bar. Hover switches menus once a menu is open. Nested submenus are not supported. Upstream’s demo includes Share and Find submenus.
 
@@ -265,7 +265,7 @@ Left and Right move between enabled triggers and switch an open panel. The direc
   </div>
   <div role="none">
     <button type="button" role="menuitem" id="menubar-rtl-3" aria-haspopup="menu" aria-expanded="false" aria-controls="menubar-rtl-3-panel" tabindex="-1">الملفات الشخصية</button>
-    <div id="menubar-rtl-3-panel" role="menu" aria-labelledby="menubar-rtl-3" data-popover aria-hidden="true" inert>
+    <div id="menubar-rtl-3-panel" role="menu" aria-labelledby="menubar-rtl-3" data-popover data-align="end" aria-hidden="true" inert>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Andy</span></div>
       <div role="menuitemradio" aria-checked="true"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Benoit</span></div>
       <div role="menuitemradio" aria-checked="false"><span data-indicator aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg></span><span>Luis</span></div>

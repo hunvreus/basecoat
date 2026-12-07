@@ -13,7 +13,7 @@
       ],
       [
         "assistant",
-        "That's the classic streaming scroll problem. Wrap your message list in a message scroller and turn on `data-follow` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
+        "That's the classic streaming scroll problem. Check the scroll position before appending each token. If the reader is at the bottom, scroll to the new end, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
       ],
       [
         "user",
@@ -107,7 +107,7 @@
   },
   "streaming": {
     "description": "Auto-scroll follows the live edge of the conversation.",
-    "hint": "Streaming is simulated. `data-follow` is enabled.",
+    "hint": "Scroll up during a reply to pause following. Jump to the latest message to resume.",
     "empty": [
       "Ready to Stream",
       "Press send to stream a scripted launch summary."
@@ -119,7 +119,7 @@
       ],
       [
         "assistant",
-        "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `data-follow` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
+        "That's the classic streaming scroll problem. Check the scroll position before appending each token. If the reader is at the bottom, scroll to the new end, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."
       ],
       [
         "user",

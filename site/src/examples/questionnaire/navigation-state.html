@@ -1,0 +1,66 @@
+<form class="questionnaire" id="questionnaire-navigation-state">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-permission">
+    <legend>What may the agent modify?</legend>
+    <p>Next is intentionally disabled until an answer is selected.</p>
+    <label>
+      <input class="input" type="radio" name="permission" value="files" required />
+      <span>Project files</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="permission" value="tests" />
+      <span>Project files and tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="permission" value="config" />
+      <span>Files, tests, and configuration</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-verification">
+    <legend>What must pass before completion?</legend>
+    <label>
+      <input class="input" type="radio" name="verification" value="tests" required />
+      <span>Tests</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="verification" value="types" />
+      <span>Tests and types</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="verification" value="all" />
+      <span>Tests, types, and visual QA</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-variant="secondary" data-next disabled>Next</button>
+    <button type="submit" class="btn" disabled>Save permissions</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-navigation-state');
+  /* steps */
+  function update() {
+    const unanswered = !form.querySelector('fieldset:not([hidden]) input:checked');
+    form.querySelector('[data-next]').disabled = unanswered;
+    form.querySelector('[type="submit"]').disabled = unanswered;
+  }
+  form.addEventListener('input', update);
+  const onStep = update;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Permissions saved',
+      description: 'Permission: ' + answers.get('permission') + ' · ' +
+        'Verification: ' + answers.get('verification'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

@@ -1,9 +1,26 @@
 // Each Code tab includes just the controls and script used by that example.
 export function exampleScript(id, variant, scripted) {
   const common = `const card = document.getElementById('${id}');
-const scroller = card.querySelector('.message-scroller');
-const viewport = scroller.firstElementChild;
-const log = viewport.querySelector('[role="log"]');`;
+const log = card.querySelector('[role="log"]');
+const viewport = log.parentElement;
+const latest = viewport.nextElementSibling;
+const atEnd = () => viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= 2;
+function updateLatest() { latest.hidden = atEnd(); }
+function end() {
+  log.style.minHeight = '';
+  viewport.scrollTop = viewport.scrollHeight;
+  updateLatest();
+}
+latest.onclick = end;
+viewport.addEventListener('scroll', updateLatest);
+${['anchoring', 'demo', 'group', 'context', 'opening', 'animation', 'visibility', 'commands'].includes(variant) ? `function jump(item) {
+  const offset = parseFloat(getComputedStyle(viewport).scrollPaddingBlockStart) || 0;
+  const top = item.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop - offset;
+  log.style.minHeight = Math.max(0, top + viewport.clientHeight) + 'px';
+  viewport.scrollTop = top;
+  updateLatest();
+}` : ''}
+requestAnimationFrame(() => { ${variant === 'opening' ? "jump([...log.querySelectorAll('[data-anchor]')].pop());" : variant === 'status' ? 'updateLatest();' : 'end();'} });`;
   const status = `const output = card.querySelector('output');
 function update() {
   const up = viewport.scrollTop > 2;
@@ -19,16 +36,10 @@ update();`;
   const jumps = `card.addEventListener('click', event => {
   const item = event.target.closest('[data-jump]');
   if (!item) return;
-  ${variant === 'visibility' ? 'item.focus({ preventScroll: true });' : ''}
-  scroller.scrollToMessage(log.querySelector('[data-message="' + item.dataset.jump + '"]'));
+  ${variant === 'visibility' ? "card.querySelector('.popover > button').click();" : ''}
+  jump(log.querySelector('[data-message="' + item.dataset.jump + '"]'));
 });`;
   const outline = `const turns = [...log.querySelectorAll('[data-anchor]')];
-const outline = card.querySelector('.hover-card');
-outline.querySelector('button').onclick = () => {
-  const panel = outline.querySelector('[data-popover]');
-  panel.setAttribute('aria-hidden', 'false');
-  (panel.querySelector('[aria-current]') || panel.querySelector('button')).focus({ preventScroll: true });
-};
 function update() {
   const top = viewport.getBoundingClientRect().top;
   const current = turns.findLast(turn => turn.getBoundingClientRect().top <= top + 16) || turns[0];
@@ -42,9 +53,12 @@ function update() {
 viewport.addEventListener('scroll', update);
 update();`;
   const opening = `card.addEventListener('change', event => {
-  if (event.target.value === 'end') scroller.scrollToEnd();
-  else if (event.target.value === 'start') scroller.scrollToStart();
-  else scroller.scrollToMessage([...log.querySelectorAll('[data-anchor]')].pop());
+  if (event.target.value === 'end') end();
+  else if (event.target.value === 'start') {
+    log.style.minHeight = '';
+    viewport.scrollTop = 0;
+    updateLatest();
+  } else jump([...log.querySelectorAll('[data-anchor]')].pop());
 });`;
   let actions;
   if (variant === 'opening') actions = opening;
@@ -59,7 +73,7 @@ let cursor = 0;
 function restore() {
   log.replaceChildren(...initial.map(node => node.cloneNode(true)));
   cursor = 0;
-  requestAnimationFrame(() => { if (cursor === 0) scroller.scrollToEnd(); });
+  requestAnimationFrame(() => { if (cursor === 0) end(); });
 }`;
     if (scripted) {
       const slider = variant === 'context' ? `const slider = card.querySelector('[type="range"]');
@@ -103,15 +117,22 @@ send.onclick = async () => {
   body.replaceChildren(partial);
   log.querySelector('.empty')?.remove();
   log.setAttribute('aria-busy', 'true');
+  ${variant === 'streaming' ? 'const follow = atEnd();' : ''}
   log.append(turn, reply);
+  ${variant === 'streaming' ? 'if (follow) end();' : 'jump(turn);'}
   ${variant === 'animation' ? 'animate(turn);' : ''}
   update();
   for (const token of text.match(/\\S+\\s*/g) || []) {
     if (!reply.isConnected) return;
+    ${variant === 'streaming' ? 'const follow = atEnd();' : ''}
     partial.append(token);
+    ${variant === 'streaming' ? 'if (follow) end();' : ''}
     await new Promise(resolve => setTimeout(resolve, 25));
   }
+  ${variant === 'streaming' ? 'const finishAtEnd = atEnd();' : ''}
   body.replaceChildren(full);
+  ${variant === 'streaming' ? 'if (finishAtEnd) end();' : ''}
+  updateLatest();
   log.removeAttribute('aria-busy');
   update();
 };
@@ -137,6 +158,8 @@ send.onclick = () => {
   turn.toggleAttribute('data-anchor', card.querySelector('input:checked').value === role);
   log.querySelector('.empty')?.remove();
   log.append(turn);
+  if (turn.hasAttribute('data-anchor')) jump(turn);
+  updateLatest();
   reset.disabled = false;
   send.disabled = cursor === queue.length;
 };`;
@@ -151,7 +174,7 @@ function update() {
   ${group ? "card.querySelector('footer p').textContent = cursor ? \"Now send Rocky’s reply into the conversation\" : 'This will create a marker and make it the anchor';" : ''}
 }
 action.onclick = () => {
-  ${group ? 'log.append(queue[cursor++].cloneNode(true));' : 'log.prepend(...queue.map(message => message.cloneNode(true)));\n  cursor = queue.length;'}
+  ${group ? "const row = queue[cursor++].cloneNode(true);\n  log.append(row);\n  if (row.hasAttribute('data-anchor')) jump(row);\n  updateLatest();" : 'const height = viewport.scrollHeight;\n  log.prepend(...queue.map(message => message.cloneNode(true)));\n  viewport.scrollTop += viewport.scrollHeight - height;\n  updateLatest();\n  cursor = queue.length;'}
   update();
 };
 reset.onclick = () => { restore(); update(); };`;

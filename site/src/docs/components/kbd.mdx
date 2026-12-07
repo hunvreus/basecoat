@@ -28,20 +28,18 @@ Import Tailwind and one full Basecoat style bundle.
 @import "basecoat-css/vega.css";
 ```
 
-Or import only the base CSS, Kbd component CSS, and one style pack.
+Or import only the base CSS, the component CSS files used in the examples, and one style pack.
 
 ```css
 @import "tailwindcss";
 @import "basecoat-css/base/base.css";
 @import "basecoat-css/components/button.css";
-@import "basecoat-css/components/button-group.css";
 @import "basecoat-css/components/input-group.css";
 @import "basecoat-css/components/kbd.css";
-@import "basecoat-css/components/tooltip.css";
 @import "basecoat-css/styles/vega.css";
 ```
 
-Kbd examples compose Button, Button Group, Input Group, and Tooltip styles.
+Kbd examples compose Button and Input Group styles.
 
 Using CDN or bundler imports? See the [Installation page](/installation).
 
@@ -57,8 +55,6 @@ Use `<kbd class="kbd">` for a key label. Use an inline wrapper with utilities wh
   </Step>
 </Steps>
 
-Keyboard labels are direction-neutral. Surrounding spacing should use logical utilities when position matters.
-
 ## Examples
 
 ### Group
@@ -72,7 +68,7 @@ Keyboard labels are direction-neutral. Surrounding spacing should use logical ut
 <Preview>
 <button class="btn" data-variant="outline">
   Accept
-  <kbd class="kbd translate-x-0.5" data-icon="inline-end">⏎</kbd>
+  <kbd class="kbd ms-0.5" data-icon="inline-end">⏎</kbd>
 </button>
 </Preview>
 

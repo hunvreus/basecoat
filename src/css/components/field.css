@@ -43,7 +43,8 @@
       }
     }
 
-    :is(section, span:has(> strong)) {
+    section,
+    > span:has(> strong) {
       @apply flex flex-1 flex-col leading-snug;
     }
 

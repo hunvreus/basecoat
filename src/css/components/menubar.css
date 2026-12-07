@@ -26,9 +26,8 @@
   /* Upstream offsets: 8px below the trigger, aligned 4px before its start edge (the bar padding). */
   .menubar > [role='none'] > [role='menu'][data-popover] {
     @apply top-full mt-2;
-    --_menubar-max-width: calc(100vw - 8px);
-    min-width: min(var(--_menubar-min-width, 9rem), var(--_menubar-max-width));
-    max-width: var(--_menubar-max-width);
-    inset-inline-start: var(--_menubar-offset, -0.25rem);
+    max-width: calc(100vw - 8px);
+    min-width: min(var(--_menubar-min-width, 9rem), calc(100vw - 8px));
+    &:not([data-align]), &[data-align='start'] { @apply -start-1; }
   }
 }

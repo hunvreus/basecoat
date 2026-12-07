@@ -1,0 +1,28 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+import { charts } from '../examples/chart/configs.js';
+const { name, label } = Astro.props;
+const config = charts[name];
+const id = 'chart-example-' + name;
+const keys = Object.keys(config.series);
+const source = `<canvas id="${id}" aria-label="${label}" role="img"></canvas>
+<script type="module">
+  basecoat.chart("#${id}", ${JSON.stringify(config, null, 2).replaceAll('\n', '\n  ')});
+</script>`;
+---
+{Astro.locals.markdownExamples ? <template data-md-example="ChartExample" data-source={encodeURIComponent(source)}></template> : (
+  <>
+    <Preview code={source} class="w-full">
+      <canvas id={id} aria-label={label} role="img"></canvas>
+    </Preview>
+    <details id={id + '-data'}>
+      <summary>View chart data</summary>
+      <table>
+        <caption>{label}</caption>
+        <thead><tr>{[config.labelKey, ...keys.map(key => config.series[key].label)].map(title => <th scope="col">{title}</th>)}</tr></thead>
+        <tbody>{config.data.map(row => <tr>{[config.labelKey, ...keys].map(key => <td>{row[key]}</td>)}</tr>)}</tbody>
+      </table>
+    </details>
+  </>
+)}
+<script src="../scripts/chart-examples.js"></script>

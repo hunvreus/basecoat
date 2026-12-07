@@ -1,3 +1,4 @@
+import Preview from "../../components/ScriptPreview.astro"
 import CalendarDependency from "../../components/CalendarDependency.astro"
 
 # Calendar
@@ -11,12 +12,10 @@ Select a day or a date range using a keyboard-accessible calendar.
   <input hidden />
 </div>
 <script type="module">{`
-{
-  const root = document.getElementById('calendar-demo');
-  basecoat.calendar(root, {
-    defaultDate: new Date(), monthSelectorType: 'dropdown', shorthandCurrentMonth: true
-  });
-}
+const root = document.getElementById('calendar-demo');
+basecoat.calendar(root, {
+  defaultDate: new Date(), monthSelectorType: 'dropdown', shorthandCurrentMonth: true
+});
 `}</script>
 </Preview>
 
@@ -28,13 +27,26 @@ Load [Flatpickr](https://flatpickr.js.org/) before the Basecoat scripts on pages
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 ```
 
-Load `basecoat.js` followed by `date-picker.js` (`basecoat-css/date-picker` with npm). If your page already loads `all.js`, add only `date-picker.js` after it. Place the example’s module script after those imports or deferred scripts so the helper is available before configuration. Every Basecoat style bundle includes the calendar CSS. The theme controls colors and the `--cell-size` and `--cell-radius` properties. You can also target Flatpickr elements directly, such as `.calendar .flatpickr-day.selected`.
+Load `basecoat.js` followed by `date-picker.js` (`basecoat-css/date-picker` with npm). If your page already loads `all.js`, add only `date-picker.js` after it. The examples use inline module scripts so they run after the deferred dependencies. Every Basecoat style bundle includes the calendar CSS. The theme controls colors and the `--cell-size` and `--cell-radius` properties. You can also target Flatpickr elements directly, such as `.calendar .flatpickr-day.selected`.
 
 ```html
 <div class="calendar rounded-lg border">
   <input hidden name="date" />
 </div>
 ```
+
+### HTML structure
+
+<dl>
+  <dt><code>&lt;div class="calendar"&gt;</code></dt>
+  <dd>
+    Basecoat mounts the inline calendar here.
+    <dl>
+      <dt><code>&lt;input hidden&gt;</code></dt>
+      <dd>Holds the selected date. Give it a name to include the value in a form submission.</dd>
+    </dl>
+  </dd>
+</dl>
 
 ### JavaScript API
 
@@ -57,13 +69,11 @@ Basecoat initializes `.calendar` automatically. To configure a standalone calend
   <input hidden />
 </div>
 <script type="module">{`
-{
-  const year = new Date().getFullYear();
-  const root = document.getElementById('calendar-range-demo');
-  basecoat.calendar(root, {
-    mode: 'range', showMonths: 2, defaultDate: [new Date(year, 0, 12), new Date(year, 1, 11)]
-  });
-}
+const year = new Date().getFullYear();
+const root = document.getElementById('calendar-range-demo');
+basecoat.calendar(root, {
+  mode: 'range', showMonths: 2, defaultDate: [new Date(year, 0, 12), new Date(year, 1, 11)]
+});
 `}</script>
 </Preview>
 
@@ -76,12 +86,10 @@ Flatpickr provides a month dropdown and an editable numeric year.
   <input hidden />
 </div>
 <script type="module">{`
-{
-  const root = document.getElementById('caption-calendar');
-  basecoat.calendar(root, {
-    monthSelectorType: 'dropdown', shorthandCurrentMonth: true
-  });
-}
+const root = document.getElementById('caption-calendar');
+basecoat.calendar(root, {
+  monthSelectorType: 'dropdown', shorthandCurrentMonth: true
+});
 `}</script>
 </Preview>
 
@@ -91,11 +99,11 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
 
 <Preview class="grid w-full grid-cols-[minmax(0,1fr)] min-h-[600px] max-w-full place-items-center">
 <div class="card w-fit max-w-[min(100%,300px)]" data-size="sm">
-  <section>
+  <div>
     <div class="calendar p-0 [--cell-size:2.375rem]" id="preset-date" data-fixed-weeks>
       <input hidden />
     </div>
-  </section>
+  </div>
   <footer class="flex flex-wrap gap-2 border-t">
     <button type="button" class="btn flex-1" data-size="sm" data-variant="outline" value="0">Today</button>
     <button type="button" class="btn flex-1" data-size="sm" data-variant="outline" value="1">Tomorrow</button>
@@ -105,25 +113,23 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
   </footer>
 </div>
 <script type="module">{`
-{
-  const year = new Date().getFullYear();
-  const root = document.getElementById('preset-date');
-  const footer = root.closest('.card').querySelector('footer');
-  basecoat.calendar(root, {
-    defaultDate: new Date(year, 1, 12),
-    onReady(_, __, calendar) {
-      calendar.jumpToDate(new Date());
-      footer.onclick = event => {
-        const button = event.target.closest('button');
-        if (!button) return;
-        const date = new Date();
-        date.setDate(date.getDate() + Number(button.value));
-        calendar.setDate(date, true);
-      };
-    },
-    onDestroy() { footer.onclick = null; }
-  });
-}
+const year = new Date().getFullYear();
+const root = document.getElementById('preset-date');
+const footer = root.closest('.card').querySelector('footer');
+basecoat.calendar(root, {
+  defaultDate: new Date(year, 1, 12),
+  onReady(_, __, calendar) {
+    calendar.jumpToDate(new Date());
+    footer.onclick = event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const date = new Date();
+      date.setDate(date.getDate() + Number(button.value));
+      calendar.setDate(date, true);
+    };
+  },
+  onDestroy() { footer.onclick = null; }
+});
 `}</script>
 </Preview>
 
@@ -131,11 +137,11 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
 
 <Preview class="grid w-full grid-cols-[minmax(0,1fr)] min-h-[550px] max-w-full place-items-center">
 <div class="card w-fit max-w-full" data-size="sm">
-  <section>
+  <div>
     <div class="calendar p-0" id="time-calendar">
       <input hidden />
     </div>
-  </section>
+  </div>
   <footer class="grid gap-3 border-t bg-card">
     <div class="field">
       <label for="calendar-start">Start Time</label>
@@ -154,13 +160,11 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
   </footer>
 </div>
 <script type="module">{`
-{
-  const year = new Date().getFullYear();
-  const root = document.getElementById('time-calendar');
-  basecoat.calendar(root, {
-    defaultDate: new Date(year, new Date().getMonth(), 12)
-  });
-}
+const year = new Date().getFullYear();
+const root = document.getElementById('time-calendar');
+basecoat.calendar(root, {
+  defaultDate: new Date(year, new Date().getMonth(), 12)
+});
 `}</script>
 </Preview>
 
@@ -173,13 +177,11 @@ Use `data-fixed-weeks` to keep the preset buttons in place as the month changes.
   </div>
 </div>
 <script type="module">{`
-{
-  const year = new Date().getFullYear();
-  const root = document.getElementById('booked-calendar');
-  basecoat.calendar(root, {
-    defaultDate: new Date(year, 0, 6), disable: [{ from: new Date(year, 0, 12), to: new Date(year, 0, 26) }]
-  });
-}
+const year = new Date().getFullYear();
+const root = document.getElementById('booked-calendar');
+basecoat.calendar(root, {
+  defaultDate: new Date(year, 0, 6), disable: [{ from: new Date(year, 0, 12), to: new Date(year, 0, 26) }]
+});
 `}</script>
 </Preview>
 
@@ -194,21 +196,19 @@ This booking example shows nightly rates of $100 on weekdays and $120 on weekend
   </div>
 </div>
 <script type="module">{`
-{
-  const year = new Date().getFullYear();
-  const root = document.getElementById('nightly-rates');
-  basecoat.calendar(root, {
-    mode: 'range', monthSelectorType: 'dropdown',
-    defaultDate: [new Date(year, 11, 8), new Date(year, 11, 18)],
-    onDayCreate(_, __, instance, day) {
-      if (day.matches('.prevMonthDay, .nextMonthDay')) return;
-      const price = document.createElement('small');
-      price.textContent = [0, 6].includes(day.dateObj.getDay()) ? '$120' : '$100';
-      day.append(price);
-      day.setAttribute('aria-label', day.getAttribute('aria-label') + ', ' + price.textContent);
-    }
-  });
-}
+const year = new Date().getFullYear();
+const root = document.getElementById('nightly-rates');
+basecoat.calendar(root, {
+  mode: 'range', monthSelectorType: 'dropdown',
+  defaultDate: [new Date(year, 11, 8), new Date(year, 11, 18)],
+  onDayCreate(_, __, instance, day) {
+    if (day.matches('.prevMonthDay, .nextMonthDay')) return;
+    const price = document.createElement('small');
+    price.textContent = [0, 6].includes(day.dateObj.getDay()) ? '$120' : '$100';
+    day.append(price);
+    day.setAttribute('aria-label', day.getAttribute('aria-label') + ', ' + price.textContent);
+  }
+});
 `}</script>
 </Preview>
 
@@ -223,19 +223,17 @@ Enable Flatpickr’s `weekNumbers` option to display the week number beside each
   </div>
 </div>
 <script type="module">{`
-{
-  const year = new Date().getFullYear();
-  const root = document.getElementById('weeks-calendar');
-  basecoat.calendar(root, {
-    weekNumbers: true, defaultDate: new Date(year, 0, 12),
-    getWeek(date) {
-      // The grid starts on Sunday. Flatpickr supplies the Saturday ending each row.
-      const first = new Date(Date.UTC(date.getFullYear(), 0, 1));
-      const days = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - first) / 86400000;
-      return String(1 + Math.floor((days + first.getUTCDay()) / 7)).padStart(2, '0');
-    }
-  });
-}
+const year = new Date().getFullYear();
+const root = document.getElementById('weeks-calendar');
+basecoat.calendar(root, {
+  weekNumbers: true, defaultDate: new Date(year, 0, 12),
+  getWeek(date) {
+    // The grid starts on Sunday. Flatpickr supplies the Saturday ending each row.
+    const first = new Date(Date.UTC(date.getFullYear(), 0, 1));
+    const days = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - first) / 86400000;
+    return String(1 + Math.floor((days + first.getUTCDay()) / 7)).padStart(2, '0');
+  }
+});
 `}</script>
 </Preview>
 
@@ -254,11 +252,9 @@ With npm, import `flatpickr/dist/l10n/ar.js`. With browser scripts, load the loc
   <input hidden />
 </div>
 <script type="module">{`
-{
-  const root = document.getElementById('rtl-calendar');
-  basecoat.calendar(root, {
-    defaultDate: new Date(), monthSelectorType: 'dropdown'
-  });
-}
+const root = document.getElementById('rtl-calendar');
+basecoat.calendar(root, {
+  defaultDate: new Date(), monthSelectorType: 'dropdown'
+});
 `}</script>
 </Preview>

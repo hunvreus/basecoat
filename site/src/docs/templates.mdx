@@ -114,6 +114,8 @@ Context Menu, Menubar, and Dropdown Menu share the Dropdown Menu item renderer. 
 
 ## Macro Reference
 
+The menu examples below use Nunjucks. In Jinja, import the corresponding `.html.jinja` file and quote dictionary keys.
+
 ### `combobox()`
 
 | Prop | Type | Default | Description |
@@ -132,67 +134,6 @@ Context Menu, Menubar, and Dropdown Menu share the Dropdown Menu item renderer. 
 | `popover_attrs` | `object` | `{}` | Extra attributes for the popover element. |
 | `listbox_attrs` | `object` | `{}` | Extra attributes for the listbox. |
 | `hidden_input_attrs` | `object` | `{}` | Extra attributes for the hidden input. |
-
-### `context_menu()`
-
-Renders a focusable right-click target and its menu. `target` is trusted HTML; escape untrusted content before passing it. Pass `items` using the shared menu item format, or use a call block for custom menu content.
-
-| Argument | Default | Description |
-| --- | --- | --- |
-| `target` | Required | Target text or trusted HTML. |
-| `items` | `None` / `none` | Menu items. |
-| `id` | Generated | Root ID, also used for target and menu IDs. |
-| `main_attrs`, `target_attrs`, `menu_attrs` | `{}` | Additional attributes for the root, target, and menu. |
-| `menu_template` | Dropdown Menu template path | Loader path for the shared item renderer. |
-
-```jinja
-{% from "basecoat/context-menu.njk" import context_menu %}
-{{ context_menu("Right click here", items=[
-  { label: "Open", url: "/open" },
-  { type: "checkbox", label: "Show bookmarks", checked: true }
-]) }}
-```
-
-### `menubar()`
-
-Pass `menus` as a list of objects with `label` and `items`. Items use the shared menu format.
-
-| Argument | Default | Description |
-| --- | --- | --- |
-| `menus` | Required | Menu labels and item lists. |
-| `label` | `Application menu` | Accessible name for the bar. |
-| `id` | Generated | Root ID, used to generate trigger and menu IDs. |
-| `main_attrs` | `{}` | Additional root attributes. |
-| `menu_template` | Dropdown Menu template path | Loader path for the shared item renderer. |
-
-```jinja
-{% from "basecoat/menubar.njk" import menubar %}
-{{ menubar(menus=[
-  { label: "File", items: [{ label: "Open", url: "/open" }] },
-  { label: "Edit", items: [{ label: "Undo" }] }
-]) }}
-```
-
-### `navigation_menu()`
-
-Pass `items` as top-level links with `label` and `url`, or dropdowns with `label` and an `items` list of links. Dropdown links can include `description` text and a trusted HTML `icon`. Use `list_attrs` on a dropdown to add attributes such as a width class to its list. Dropdown content supports one level of links.
-
-| Argument | Default | Description |
-| --- | --- | --- |
-| `items` | Required | Top-level links and dropdowns. |
-| `label` | `Main navigation` | Accessible name for the navigation landmark. |
-| `id` | Generated | Root ID, used to generate panel list IDs. |
-| `main_attrs` | `{}` | Additional root attributes. |
-
-```jinja
-{% from "basecoat/navigation-menu.njk" import navigation_menu %}
-{{ navigation_menu(items=[
-  { label: "Docs", list_attrs: { class: "w-96" }, items: [{ label: "Introduction", description: "Get started with Basecoat.", url: "/introduction" }] },
-  { label: "About", url: "/about" }
-]) }}
-```
-
-These examples use Nunjucks. For Jinja, import the corresponding `.html.jinja` file and quote dictionary keys.
 
 ### `command()`
 
@@ -218,6 +159,28 @@ These examples use Nunjucks. For Jinja, import the corresponding `.html.jinja` f
 | `input_attrs` | `object` | `{}` | Extra attributes for the search input. |
 | `menu_attrs` | `object` | `{}` | Extra attributes for the command menu. |
 | `open` | `boolean` | `false` | Renders the dialog open by default. |
+
+### `context_menu()`
+
+Renders a focusable right-click target and its menu. `target` is trusted HTML; escape untrusted content before passing it. Pass `items` using the shared menu item format, or use a call block for custom menu content.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `string` | Required | Target text or trusted HTML. |
+| `items` | `array` | `None` / `none` | Menu items. |
+| `id` | `string` | Generated | Root ID, also used for target and menu IDs. |
+| `main_attrs` | `object` | `{}` | Additional root attributes. |
+| `target_attrs` | `object` | `{}` | Additional target attributes. |
+| `menu_attrs` | `object` | `{}` | Additional menu attributes. |
+| `menu_template` | `string` | `basecoat/dropdown-menu.njk` / `basecoat/dropdown-menu.html.jinja` | Loader path for the shared item renderer. |
+
+```jinja
+{% from "basecoat/context-menu.njk" import context_menu %}
+{{ context_menu("Right click here", items=[
+  { label: "Open", url: "/open" },
+  { type: "checkbox", label: "Show bookmarks", checked: true }
+]) }}
+```
 
 ### `dialog()`
 
@@ -283,6 +246,46 @@ Renders `<dialog class="drawer">` with a `<div>` surface. Load the Drawer script
 | `trigger_attrs` | `object` | `{}` | Extra attributes for the trigger button. |
 | `popover_attrs` | `object` | `{}` | Extra attributes for the popover element. |
 | `menu_attrs` | `object` | `{}` | Extra attributes for the menu element. |
+
+### `menubar()`
+
+Pass `menus` as a list of objects with `label`, `items`, and an optional `align` (`start`, `center`, or `end`). Items use the shared menu format.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `menus` | `array` | Required | Menu labels and item lists. |
+| `label` | `string` | `Application menu` | Accessible name for the bar. |
+| `id` | `string` | Generated | Root ID, used to generate trigger and menu IDs. |
+| `main_attrs` | `object` | `{}` | Additional root attributes. |
+| `menu_template` | `string` | `basecoat/dropdown-menu.njk` / `basecoat/dropdown-menu.html.jinja` | Loader path for the shared item renderer. |
+
+```jinja
+{% from "basecoat/menubar.njk" import menubar %}
+{{ menubar(menus=[
+  { label: "File", items: [{ label: "Open", url: "/open" }] },
+  { label: "Edit", items: [{ label: "Undo" }] }
+]) }}
+```
+
+### `navigation_menu()`
+
+Pass `items` as top-level links with `label` and `url`, or dropdowns with `label` and an `items` list of links. Dropdown links can include `description` text and a trusted HTML `icon`. Use `list_attrs` on a dropdown to add attributes such as a width class to its list. Dropdown content supports one level of links.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `array` | Required | Top-level links and dropdowns. |
+| `align` | `string` | `None` / `none` | Shared panel alignment. Omit for `start`, or pass `start`, `center`, or `end`. |
+| `label` | `string` | `Main navigation` | Accessible name for the navigation landmark. |
+| `id` | `string` | Generated | Root ID, used to generate panel list IDs. |
+| `main_attrs` | `object` | `{}` | Additional root attributes. |
+
+```jinja
+{% from "basecoat/navigation-menu.njk" import navigation_menu %}
+{{ navigation_menu(items=[
+  { label: "Docs", list_attrs: { class: "w-96" }, items: [{ label: "Introduction", description: "Get started with Basecoat.", url: "/introduction" }] },
+  { label: "About", url: "/about" }
+]) }}
+```
 
 ### `popover()`
 

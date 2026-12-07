@@ -9,26 +9,6 @@ function init(root) {
   let current;
   let openTrigger;
   let session;
-  let scrollFrame;
-
-  function positionPanel() {
-    if (!openTrigger) return;
-    const panel = panels.get(openTrigger);
-    const viewport = document.documentElement.clientWidth;
-    const anchor = openTrigger.parentElement.getBoundingClientRect();
-    const start = getComputedStyle(root).direction === 'rtl' ? viewport - anchor.right : anchor.left;
-    panel.style.setProperty('--_menubar-max-width', `${viewport - 8}px`);
-    const offset = Math.max(4 - start, Math.min(-4, viewport - start - panel.offsetWidth - 4));
-    panel.style.setProperty('--_menubar-offset', `${offset}px`);
-  }
-  const resizeObserver = new ResizeObserver(positionPanel);
-  function positionAfterScroll() {
-    if (scrollFrame != null) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scrollFrame = null;
-      positionPanel();
-    });
-  }
 
   function select(trigger) {
     if (current) current.tabIndex = -1;
@@ -41,11 +21,6 @@ function init(root) {
     const trigger = openTrigger;
     const panel = panels.get(trigger);
     openTrigger = null;
-    resizeObserver.disconnect();
-    window.removeEventListener('resize', positionPanel);
-    document.removeEventListener('scroll', positionAfterScroll, true);
-    if (scrollFrame != null) cancelAnimationFrame(scrollFrame);
-    scrollFrame = null;
     session?.destroy();
     session = null;
     if (restoreFocus && available(trigger) && (panel.contains(document.activeElement) || document.activeElement === document.body)) {
@@ -97,11 +72,6 @@ function init(root) {
     panel.inert = false;
     panel.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
-    positionPanel();
-    resizeObserver.observe(panel);
-    resizeObserver.observe(trigger.parentElement);
-    window.addEventListener('resize', positionPanel);
-    document.addEventListener('scroll', positionAfterScroll, true);
     session = activatePanel(panel, () => close(), initial);
   }
 
@@ -168,6 +138,10 @@ function init(root) {
   refresh();
   const observer = new MutationObserver(refresh);
   observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'aria-controls', 'id'] });
+  // A fieldset outside the bar can disable every trigger without changing its subtree.
+  for (let fieldset = root.closest('fieldset'); fieldset; fieldset = fieldset.parentElement?.closest('fieldset')) {
+    observer.observe(fieldset, { attributes: true, attributeFilter: ['disabled'] });
+  }
   root.close = () => close();
   root.refresh = refresh;
   root._destroy = () => {

@@ -1,0 +1,60 @@
+<form class="questionnaire card relative" id="questionnaire-validation">
+  <div class="absolute end-4 top-4 text-xs text-muted-foreground"><output aria-label="Question progress">1 / 2</output></div>
+  <fieldset class="px-4" name="step-detail">
+    <legend class="pe-24">How much detail should the answer include?</legend>
+    <p>Choose the response depth.</p>
+    <label>
+      <input class="input" type="radio" name="detail" value="summary" required />
+      <span>Concise summary</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="detail" value="complete" />
+      <span>Complete answer</span>
+    </label>
+    <p role="alert" class="text-destructive empty:hidden"></p>
+  </fieldset>
+  <fieldset class="px-4" name="step-audience">
+    <legend class="pe-24">Who will read the answer?</legend>
+    <p>Public answers require complete context.</p>
+    <label>
+      <input class="input" type="radio" name="audience" value="team" required />
+      <span>My team</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="audience" value="public" />
+      <span>Public audience</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Validate answers</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-validation');
+  /* steps */
+  const error = form.querySelector('[role="alert"]');
+  form.addEventListener('input', () => { error.textContent = ''; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    if (form.elements.detail.value === 'summary' && form.elements.audience.value === 'public') {
+      show(form.elements['step-detail']);
+      error.textContent = 'Public answers need enough context. Choose a complete answer.';
+      return;
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent response configured',
+      description: 'Detail: ' + answers.get('detail') + ' · ' +
+        'Audience: ' + answers.get('audience'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

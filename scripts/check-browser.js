@@ -347,44 +347,17 @@ async function menubar(page) {
     assert.equal(columns.shortcutPadding, '0px');
     await page.keyboard.press('Escape');
   }
-  const viewport = page.viewportSize();
-  await page.setViewportSize({ width: 400, height: viewport.height });
+  // Authors choose the alignment for a trigger near an edge.
   for (const dir of ['ltr', 'rtl']) {
-    await root.evaluate((el, dir) => {
-      el.dir = dir;
-      el.style.position = 'absolute';
-      el.style.insetInlineEnd = '0';
-      el.lastElementChild.querySelector('button').disabled = false;
-    }, dir);
-    await edit.press('Enter');
-    for (const width of [400, 320]) {
-      await page.setViewportSize({ width, height: viewport.height });
-      await page.waitForFunction(() => {
-        const box = document.querySelector('#Edit').getBoundingClientRect();
-        return box.left >= 3.5 && box.right <= document.documentElement.clientWidth - 3.5;
-      });
-    }
+    await root.evaluate((el, dir) => { el.dir = dir; el.querySelector('#File').dataset.align = 'end'; }, dir);
+    await file.press('Enter');
+    const panel = page.locator('#File');
+    await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+    const edge = dir === 'ltr' ? 'right' : 'left';
+    const bounds = await Promise.all([file, panel].map(el => el.evaluate((node, edge) => node.getBoundingClientRect()[edge], edge)));
+    assert.ok(Math.abs(bounds[0] - bounds[1]) <= 1);
     await page.keyboard.press('Escape');
-    await page.setViewportSize({ width: 400, height: viewport.height });
   }
-  await page.setViewportSize(viewport);
-
-  await page.setViewportSize({ width: 400, height: viewport.height });
-  await load(page, `<div id="scroller" style="width:380px;overflow-x:auto"><div style="width:900px">
-    <div class="menubar" role="menubar" style="margin-left:340px"><div role="none">
-      <button role="menuitem" aria-controls="scroll-menu">File</button>
-      <div data-popover role="menu" id="scroll-menu"><div role="menuitem">Open</div></div>
-    </div></div></div></div>`, 'menubar');
-  const scrollTrigger = page.locator('.menubar button');
-  await page.locator('#scroller').evaluate(el => { el.scrollLeft = 150; });
-  await scrollTrigger.click();
-  const scrollPanel = page.locator('#scroll-menu');
-  const beforeScroll = await scrollPanel.evaluate(el => getComputedStyle(el).getPropertyValue('--_menubar-offset'));
-  await page.locator('#scroller').evaluate(el => { el.scrollLeft = 0; });
-  await page.waitForFunction(previous => getComputedStyle(document.querySelector('#scroll-menu')).getPropertyValue('--_menubar-offset') !== previous, beforeScroll);
-  assert.equal(await expanded(scrollTrigger), 'true');
-  await page.keyboard.press('Escape');
-  await page.setViewportSize(viewport);
 }
 
 async function resizableFirstPaint(page) {
@@ -649,10 +622,10 @@ async function multipleSelection(page) {
 }
 
 async function navigation(page) {
-  await load(page, `<nav class="navigation-menu"><ul><li><button aria-controls="first">First</button></li>
+  await load(page, `<fieldset><nav class="navigation-menu"><ul><li><button aria-controls="first">First</button></li>
     <li hidden><button aria-controls="hidden-panel">Hidden</button></li><li><a href="#end">Last</a></li></ul>
     <div data-popover><ul id="first"><li><a href="#one">A link with several words</a></li></ul>
-    <ul id="hidden-panel"><li><a href="#two">Two</a></li></ul></div></nav>`, 'navigation-menu');
+    <ul id="hidden-panel"><li><a href="#two">Two</a></li></ul></div></nav></fieldset>`, 'navigation-menu');
   const first = page.getByText('First', { exact: true });
   for (const dir of ['ltr', 'rtl']) {
     await page.locator('html').evaluate((el, direction) => { el.dir = direction; }, dir);
@@ -671,6 +644,16 @@ async function navigation(page) {
   await page.locator('#first a').click({ delay: 150 });
   await page.waitForFunction(() => location.hash === '#one');
   assert.equal(await expanded(first), 'false');
+  await page.locator('fieldset').evaluate(el => { el.disabled = true; });
+  await first.hover();
+  // Let the delayed mouse-open handler run.
+  await page.waitForTimeout(100);
+  assert.equal(await expanded(first), 'false');
+  const last = page.getByRole('link', { name: 'Last' });
+  await last.evaluate(el => el.parentElement.insertAdjacentHTML('afterend', '<li><a href="#help">Help</a></li>'));
+  await page.getByRole('link', { name: 'Help' }).focus();
+  await page.keyboard.press('Home');
+  assert.ok(await last.evaluate(el => el === document.activeElement));
 }
 
 async function nestedEscape(page) {
@@ -702,25 +685,33 @@ async function nestedEscape(page) {
 }
 
 async function hoverCard(page) {
-  await load(page, `<div class="popover"><button aria-expanded="false">Outer</button><div data-popover aria-hidden="true">
-    <div class="hover-card"><button data-delay="0" data-close-delay="0">Preview</button>
-    <div data-popover aria-hidden="true"><a href="#link">Read more</a></div></div></div></div>`, 'popover', 'hover-card');
-  const outer = page.getByText('Outer', { exact: true });
-  const trigger = page.getByText('Preview', { exact: true });
-  const card = page.locator('.hover-card > [data-popover]');
-  await outer.focus();
-  await page.keyboard.press('Enter');
-  await trigger.focus();
-  await page.waitForFunction(() => document.querySelector('.hover-card > div').getAttribute('aria-hidden') === 'false');
-  await page.getByText('Read more').focus();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  assert.equal(await card.getAttribute('aria-hidden'), 'false');
-  await page.keyboard.press('Escape');
-  assert.equal(await card.getAttribute('aria-hidden'), 'true');
-  assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
-  assert.equal(await expanded(outer), 'true');
-  await page.keyboard.press('Escape');
-  assert.equal(await expanded(outer), 'false');
+  await page.goto('about:blank');
+  await page.addStyleTag({ path: asset('basecoat-sera.cdn.min.css') });
+  await page.evaluate(() => {
+    document.body.innerHTML = `<input id="before"><p>Meet <span class="hover-card"><a href="#profile">Alex Rivera</a><span data-popover>Maintains Basecoat.</span></span> and the team.</p>`;
+  });
+  const trigger = page.getByRole('link');
+  const panel = page.locator('[data-popover]');
+  assert.equal(await trigger.locator('..').evaluate(el => getComputedStyle(el).display), 'inline');
+  assert.equal(await panel.isVisible(), false);
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).scale), '0.95');
+  await page.locator('#before').focus();
+  // macOS WebKit uses Option+Tab to include links with the default keyboard settings.
+  const macWebKit = process.platform === 'darwin' && page.context().browser().browserType().name() === 'webkit';
+  await page.keyboard.press(macWebKit ? 'Alt+Tab' : 'Tab');
+  assert.ok(await trigger.evaluate(el => el === document.activeElement && el.matches(':focus-visible')));
+  await panel.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-popover]')).scale === '1');
+  await trigger.blur();
+  await panel.waitFor({ state: 'hidden' });
+  await trigger.hover();
+  await panel.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-popover]')).scale === '1');
+  const box = await panel.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 2, { steps: 12 });
+  assert.equal(await panel.isVisible(), true);
+  await page.mouse.move(600, 400);
+  await panel.waitFor({ state: 'hidden' });
 }
 
 async function drawerKeyboard(page) {
@@ -777,10 +768,42 @@ async function otp(page) {
   }
 }
 
+async function otpReset(page) {
+  const otp = '<div class="input-otp"><input type="text" name="code" maxlength="2"><div><div><span></span><span></span></div></div></div>';
+  for (const move of [true, false]) {
+    await load(page, `<form id="original">${move ? otp : ''}</form>${move ? '' : otp}
+      <form id="owner"><button type="reset">Reset code</button></form>`, 'input-otp');
+    const input = page.locator('.input-otp input');
+    await input.evaluate((el, move) => {
+      const owner = document.querySelector('#owner');
+      if (move) owner.prepend(el.parentElement);
+      else el.setAttribute('form', owner.id);
+    }, move);
+    await input.fill('12');
+    if (!move) await input.evaluate(el => { el.defaultValue = '34'; });
+    const reset = page.getByRole('button', { name: 'Reset code' });
+    await reset.focus();
+    const state = () => page.evaluate(() => [
+      new FormData(document.querySelector('#owner')).get('code'),
+      document.querySelector('.input-otp > div').textContent,
+    ]);
+    assert.deepEqual(await state(), ['12', '12']);
+    await page.locator('#owner').evaluate(form => form.addEventListener('reset', e => e.preventDefault(), { once: true }));
+    await reset.click();
+    assert.deepEqual(await state(), ['12', '12']);
+    await reset.click();
+    const expected = move ? '' : '34';
+    await page.waitForFunction(value => document.querySelector('.input-otp > div').textContent === value, expected, { timeout: 3000 });
+    assert.deepEqual(await state(), [expected, expected]);
+  }
+}
+
 async function conditionalStyles(page) {
   await load(page, `<div class="command"><header><input placeholder="Find"></header>
     <div role="menu"><div role="separator"></div></div></div>
     <details open><summary class="trace-line">Trace</summary><div>Details</div></details>
+    <div class="alert"><p>Open <a href="#settings">settings</a> to continue.</p></div>
+    <div class="field"><p>Use your <span><strong>work</strong> address</span>.</p></div>
     <div class="field" data-orientation="horizontal"><input type="checkbox"><section>Description</section></div>
     <fieldset class="fieldset" id="radio-fields"><legend>Radio</legend><div role="radiogroup"><div class="field"><input type="radio"></div></div></fieldset>
     <fieldset class="fieldset" id="checkbox-fields"><legend>Checkbox</legend><div role="group"><div class="field"><input type="checkbox"></div></div></fieldset>`);
@@ -789,6 +812,14 @@ async function conditionalStyles(page) {
   assert.equal(await separator.evaluate(el => getComputedStyle(el).display), 'none');
   await page.locator('.command input').fill('');
   assert.notEqual(await separator.evaluate(el => getComputedStyle(el).display), 'none');
+  for (const description of await page.locator('.alert > p, .field > p').all()) {
+    const tops = await description.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return Array.from(range.getClientRects(), rect => rect.top);
+    });
+    assert.ok(Math.max(...tops) - Math.min(...tops) < 2, 'inline content stays on one line when it fits');
+  }
   const overflow = await page.locator('details').evaluate(el => getComputedStyle(el, '::details-content').overflowX);
   assert.equal(overflow, 'clip');
   assert.equal(await page.locator('.field[data-orientation] > [type=checkbox]').evaluate(el => getComputedStyle(el).marginTop), '1px');
@@ -838,6 +869,55 @@ async function commandAndUnavailableItems(page) {
   assert.equal(await expanded(trigger), 'true');
 }
 
+async function hiddenCommandOptions(page) {
+  for (const mode of ['auto', 'manual']) {
+    await load(page, `<dialog><div class="command" data-filter="${mode}"><header><input role="combobox"></header>
+      <div role="listbox"><a hidden role="option" href="#hidden">Hidden</a>
+      <div hidden><a role="option" href="#group">Grouped</a></div>
+      <a role="option" id="one" href="#one">One</a><a role="option" id="two" href="#two">Two</a></div>
+      </div></dialog>`, 'command');
+    await page.locator('dialog').evaluate(dialog => dialog.showModal());
+    const input = page.getByRole('combobox');
+    await input.focus();
+    assert.equal(await input.getAttribute('aria-activedescendant'), 'one');
+    await page.locator('#one').evaluate(el => { el.hidden = true; });
+    await input.press('Enter');
+    assert.equal(new URL(page.url()).hash, '');
+    await input.press('Home');
+    assert.equal(await input.getAttribute('aria-activedescendant'), 'two');
+    await input.press('Enter');
+    assert.equal(new URL(page.url()).hash, '#two');
+  }
+}
+
+async function commandEmptyState(page) {
+  await load(page, `<div class="command"><header><input></header><div role="listbox">
+    <div role="group"><span data-group-label>Files</span><div role="option" hidden>Secret</div></div>
+    <div hidden><div role="option">Archived</div></div></div></div>`, 'command');
+  assert.equal(await page.locator('[data-group-label]').isVisible(), false);
+  const content = () => page.locator('[role=listbox]').evaluate(el => getComputedStyle(el, '::before').content);
+  assert.equal(await content(), '"No results found"');
+  await page.locator('[role=option]').first().evaluate(el => { el.hidden = false; });
+  assert.equal(await page.locator('[data-group-label]').isVisible(), true);
+  assert.equal(await content(), 'none');
+}
+
+async function menubarInDisabledFieldset(page) {
+  await load(page, `<input id="before"><fieldset disabled><div class="menubar" role="menubar">
+    <div><button role="menuitem" aria-controls="skip" disabled>Unavailable</button><div id="skip" role="menu" data-popover></div></div>
+    <div><button role="menuitem" aria-controls="file" id="trigger">File</button>
+    <div id="file" role="menu" data-popover><button role="menuitem" id="new">New</button></div></div>
+    </div></fieldset><input id="after">`, 'menubar');
+  const before = page.locator('#before');
+  await before.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'after');
+  await page.locator('fieldset').evaluate(el => { el.disabled = false; });
+  await before.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'trigger');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#file').getAttribute('aria-activedescendant'), 'new');
+}
+
 async function formReset(page) {
   const options = '<div role="option" data-value="a">Apple</div><div role="option" data-value="b">Berry</div>';
   await load(page, `<form><div class="select"><button type="button"><span></span></button>
@@ -865,228 +945,27 @@ async function formReset(page) {
   await page.getByRole('button', { name: 'Reset choices' }).click();
   await page.waitForFunction(() => document.querySelector('input[type=range]').style.getPropertyValue('--slider-value') === '20%');
   assert.deepEqual(await page.locator('form').evaluate(form => [...new FormData(form).values()]), ['a', '["a"]']);
-}
 
-async function questionnaire(page) {
-  await load(page, `<form class="questionnaire">
-    <fieldset><legend>Name</legend><input name="name" required></fieldset>
-    <fieldset data-optional><legend>Notes</legend><input name="notes"></fieldset>
-    <fieldset><legend>Delivery</legend><input name="delivery" value="email"></fieldset>
-    <footer><button type="button" data-previous>Back</button><button type="button" data-skip>Skip</button>
-    <button type="button" data-next>Next</button><button type="submit">Finish</button></footer></form>`, 'questionnaire');
-  const form = page.locator('form');
-  await form.getByText('Next').click();
-  assert.equal(await form.locator('input[name=name]').isVisible(), true);
-  await form.locator('input[name=name]').fill('Ada');
-  await form.getByText('Next').click();
-  await form.locator('input[name=notes]').fill('discard');
-  await form.getByText('Skip').click();
-  assert.equal(await form.getByText('Finish').isVisible(), true);
-  assert.equal(await page.evaluate(() => document.activeElement.name), 'delivery');
-  assert.deepEqual(await form.evaluate(el => [...new FormData(el).values()]), ['Ada', '', 'email']);
-  await form.getByText('Back').click();
-  assert.equal(await form.locator('input[name=notes]').inputValue(), '');
-  await form.getByText('Back').click();
-  assert.equal(await form.getByText('Back').isVisible(), false);
-  await form.getByText('Next').evaluate(button => { button.disabled = true; });
-  await form.locator('[name=name]').press('Enter');
-  assert.equal(await form.locator('[name=name]').isVisible(), true);
-
-  await load(page, `<form class="questionnaire">
-    <fieldset><label><input type="checkbox" id="enable">Include sources</label></fieldset>
-    <fieldset data-required disabled><legend>Sources</legend><label><input type="checkbox" name="source" value="docs">Docs</label></fieldset>
-    <fieldset><legend>Confirm</legend></fieldset>
-    <footer><button type="button" data-next>Next</button><button type="submit">Finish</button></footer></form>`, 'questionnaire');
-  await form.evaluate(el => {
-    el.querySelector('#enable').onchange = event => { el.querySelector('[data-required]').disabled = !event.target.checked; };
-    el.onsubmit = event => { event.preventDefault(); el.dataset.submitted = new FormData(el).get('source'); };
+  // Reparent the live controls without reinitializing their instances.
+  await page.locator('form').evaluate(form => {
+    const moved = document.createElement('form');
+    form.after(moved);
+    moved.append(...form.children);
   });
-  await page.getByLabel('Include sources').check();
-  await form.getByText('Next').click();
-  await form.getByText('Next').click();
-  assert.equal(await form.getByText('Finish').isVisible(), false);
-  assert.equal(await form.evaluate(el => el.checkValidity()), false);
-  assert.equal(await form.getByRole('alert').textContent(), 'Please answer this question.');
-  assert.ok(await form.getByRole('alert').evaluate(el => {
-    const style = getComputedStyle(el);
-    return parseFloat(style.marginTop) > 0 && style.marginBottom === '0px';
-  }));
-  await page.getByLabel('Docs').check();
-  assert.equal(await form.getByRole('alert').count(), 0);
-  await page.getByLabel('Docs').evaluate(input => input.setCustomValidity('Choose another source.'));
-  await form.getByText('Next').click();
-  assert.equal(await form.getByText('Finish').isVisible(), false);
-  await page.getByLabel('Docs').evaluate(input => input.setCustomValidity(''));
-  await form.getByText('Next').click();
-  await form.getByText('Finish').click();
-  assert.equal(await form.getAttribute('data-submitted'), 'docs');
-
-  // This time the conditional question follows what was the final step.
-  await load(page, `<form class="questionnaire"><output></output>
-    <fieldset><label><input type="checkbox" id="enable" onchange="this.form.elements.sources.disabled = !this.checked">Include sources</label></fieldset>
-    <fieldset name="sources" data-required disabled><label><input type="checkbox" name="source" value="docs">Docs</label></fieldset>
-    <footer><button type="button" data-next>Next</button><button type="submit">Finish</button></footer></form>`, 'questionnaire');
-  await form.evaluate(el => {
-    el.onsubmit = event => { event.preventDefault(); el.dataset.submitted = JSON.stringify([...new FormData(el)]); };
+  const moved = page.locator('form').last();
+  await moved.evaluate(form => {
+    form.querySelector('.select').select('b');
+    form.querySelector('.combobox').select('b');
+    const range = form.querySelector('[type=range]');
+    range.value = '80';
+    range.dispatchEvent(new Event('input'));
   });
-  const finish = form.getByText('Finish');
-  assert.equal(await finish.isVisible(), true);
-  await page.getByLabel('Include sources').check();
-  assert.equal(await finish.isVisible(), false);
-  assert.equal(await form.locator('output').textContent(), 'Question 1 of 2');
-  await page.getByLabel('Include sources').uncheck();
-  assert.equal(await finish.isVisible(), true);
-  await form.evaluate(el => {
-    el.elements.sources.disabled = false;
-    el.requestSubmit();
-  });
-  assert.equal(await form.getAttribute('data-submitted'), null);
-  const source = page.getByLabel('Docs');
-  assert.equal(await source.isVisible(), true);
-  await finish.click();
-  assert.equal(await form.getAttribute('data-submitted'), null);
-  await form.evaluate(el => el.elements.sources.removeAttribute('data-required'));
-  await finish.click();
-  assert.equal(await form.getAttribute('data-submitted'), '[]');
-  await form.evaluate(el => el.elements.sources.setAttribute('data-required', ''));
-  assert.equal(await form.evaluate(el => el.checkValidity()), false);
-  assert.equal(await form.evaluate(el => {
-    el.elements.sources.removeAttribute('data-required');
-    basecoat.refresh(el);
-    return el.checkValidity();
-  }), true);
-  await form.evaluate(el => el.elements.sources.setAttribute('data-required', ''));
-  await source.check();
-  await form.evaluate(el => {
-    el.elements.source.setCustomValidity('Application error');
-    basecoat.init('questionnaire', { force: true });
-    el.requestSubmit();
-  });
-  assert.equal(await source.evaluate(input => input.validationMessage), 'Application error');
-  assert.equal(await form.getAttribute('data-submitted'), '[]');
-  await source.evaluate(input => input.setCustomValidity(''));
-  await finish.click();
-  assert.equal(await form.getAttribute('data-submitted'), '[["source","docs"]]');
-
-  // A script can answer a different choice and submit without firing input.
-  assert.deepEqual(await form.evaluate(el => {
-    const step = el.elements.sources;
-    const original = el.elements.source;
-    const second = original.cloneNode();
-    second.value = 'tests';
-    second.checked = original.checked = false;
-    step.append(second);
-    const empty = el.checkValidity();
-    second.checked = true;
-    el.requestSubmit();
-    return [empty, el.checkValidity(), el.dataset.submitted];
-  }), [false, true, '[["source","tests"]]']);
-
-  // Disabling and reusing a field must not move a group error into a new form.
-  assert.deepEqual(await form.evaluate(el => {
-    const step = el.elements.sources;
-    const [first, second] = step.querySelectorAll('input');
-    second.checked = false;
-    const invalid = !el.reportValidity();
-    step.disabled = true;
-    second.setCustomValidity('Application error');
-    el._destroy();
-    const other = document.createElement('form');
-    el.after(other);
-    other.append(first, second);
-    return [invalid, first.checkValidity(), second.validationMessage, Object.hasOwn(el, 'checkValidity')];
-  }), [true, true, 'Application error', false]);
-
-  await load(page, `<form class="questionnaire" data-shortcuts="letters">
-    <fieldset><input name="first"><input type="reset"></fieldset>
-    <fieldset><input name="second"><input type="radio" name="later" checked>
-    <span contenteditable="true">Edit</span></fieldset>
-    <footer><button type="button" data-next>Next</button><button type="submit">Finish</button></footer></form>`, 'questionnaire');
-  await form.locator('[type=reset]').press('Enter');
-  assert.equal(await form.locator('[name=first]').isVisible(), true);
-  await form.getByText('Next').click();
-  assert.equal(await page.evaluate(() => document.activeElement.name), 'second');
-  await form.locator('[contenteditable]').press('a');
-  assert.equal(await form.locator('[contenteditable]').evaluate(el => el === document.activeElement), true);
-  await form.locator('[name=second]').focus();
-  await form.locator('fieldset').last().evaluate(el => { el.disabled = true; });
-  await page.waitForFunction(() => document.activeElement.name === 'first');
-}
-
-async function messageScroller(page) {
-  await load(page, `<div class="message-scroller" data-start="end" data-follow style="height:180px">
-    <div tabindex="0"><div role="log" style="padding:16px"><p style="height:450px">Earlier</p><p>Latest</p></div></div>
-    <button type="button">Latest message</button></div>`, 'message-scroller');
-  const viewport = page.locator('.message-scroller > div');
-  const remaining = () => viewport.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop);
-  assert.ok(await remaining() <= 2);
-  await viewport.evaluate(el => { el.scrollTop = 65; });
-  await page.getByRole('button', { name: 'Latest message' }).waitFor();
-  const offset = () => page.getByText('Earlier', { exact: true }).evaluate(el => el.getBoundingClientRect().top);
-  const before = await offset();
-  await viewport.evaluate(el => {
-    const old = document.createElement('p');
-    old.style.height = '100px';
-    el.firstElementChild.prepend(old);
-    el.firstElementChild.lastElementChild.style.height = '600px';
-  });
-  await page.waitForFunction(() => document.querySelector('.message-scroller > div').scrollTop >= 165);
-  assert.ok(Math.abs(await offset() - before) <= 1);
-  // Media in a prepended message can finish loading after the insertion.
-  await viewport.evaluate(el => { el.firstElementChild.firstElementChild.style.height = '220px'; });
-  await page.waitForFunction(top =>
-    Math.abs(document.querySelector('[role=log]').children[1].getBoundingClientRect().top - top) <= 1, before);
-  await page.getByRole('button', { name: 'Latest message' }).click();
-  assert.ok(await remaining() <= 2);
-  // A click in the transcript that leaves the scroll position alone should keep following.
-  await viewport.click({ position: { x: 20, y: 30 } });
-  await viewport.evaluate(el => { el.firstElementChild.lastElementChild.style.height = '800px'; });
-  await page.waitForFunction(() => {
-    const el = document.querySelector('.message-scroller > div');
-    return el.scrollHeight - el.clientHeight - el.scrollTop <= 2;
-  });
-
-  // The assistant reply can arrive in the same batch as the anchored user prompt.
-  await viewport.evaluate(el => {
-    const prompt = document.createElement('p');
-    prompt.setAttribute('data-anchor', '');
-    prompt.textContent = 'New prompt';
-    const reply = document.createElement('p');
-    reply.textContent = 'Reply';
-    el.firstElementChild.append(prompt, reply);
-  });
-  await page.waitForFunction(() => {
-    const anchor = document.querySelector('[data-anchor]');
-    const viewport = anchor.closest('[tabindex]');
-    return Math.abs(anchor.getBoundingClientRect().top - viewport.getBoundingClientRect().top) < 2;
-  });
-  await viewport.evaluate(el => { el.firstElementChild.lastElementChild.style.height = '450px'; });
-  await page.waitForFunction(() => {
-    const el = document.querySelector('.message-scroller > div');
-    return el.scrollHeight - el.clientHeight - el.scrollTop <= 2;
-  });
-  await viewport.focus();
-  await viewport.press('Home');
-  await page.waitForFunction(() => document.querySelector('.message-scroller > div').scrollTop === 0);
-  await viewport.evaluate(async el => {
-    el.firstElementChild.lastElementChild.style.height = '600px';
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
-  });
-  assert.equal(await viewport.evaluate(el => el.scrollTop), 0);
-  await page.getByRole('button', { name: 'Latest message' }).click();
-  assert.ok(await remaining() <= 2);
-  await viewport.evaluate(el => el.parentElement.scrollToStart());
-  assert.equal(await viewport.evaluate(el => el.scrollTop), 0);
-
-  await load(page, `<div hidden class="message-scroller" data-start="last-anchor" style="height:180px">
-    <div style="scroll-padding-block-start:32px"><div role="log"><p style="height:450px">Earlier</p>
-      <p data-anchor>Prompt</p><p>Reply</p></div></div></div>`, 'message-scroller');
-  await viewport.evaluate(el => { el.parentElement.hidden = false; });
-  await page.waitForFunction(() => {
-    const viewport = document.querySelector('.message-scroller > div');
-    const prompt = viewport.querySelector('[data-anchor]');
-    return Math.abs(prompt.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 32) <= 1;
-  });
+  await moved.getByRole('button', { name: 'Reset choices' }).click();
+  await page.waitForFunction(() => document.querySelector('.select button span').textContent === 'Apple');
+  assert.deepEqual(await moved.evaluate(form => [
+    ...new FormData(form).values(), form.querySelectorAll('.combobox-chip').length,
+    form.querySelector('[type=range]').style.getPropertyValue('--slider-value'),
+  ]), ['a', '["a"]', 1, '20%']);
 }
 
 async function standaloneCalendar(page) {
@@ -1098,13 +977,34 @@ async function standaloneCalendar(page) {
   assert.equal(await page.evaluate(() => new FormData(document.querySelector('form')).get('date')), '2026-01-12');
 }
 
+async function unavailableSavedDate(page) {
+  await load(page, `<form class="date-picker"><input type="date" name="date" value="2024-06-12" hidden>
+    <input id="editor" data-date-format="F d, Y" data-min-date="January 01, 2025">
+    <div class="popover"><button type="button"><span>Pick a date</span></button>
+    <div data-popover><div class="calendar"></div></div></div></form>`);
+  await page.addScriptTag({ path: fileURLToPath(import.meta.resolve('flatpickr/dist/flatpickr.min.js')) });
+  await page.addScriptTag({ path: asset('js/date-picker.min.js') });
+  await page.evaluate(() => basecoat.init('date-picker'));
+  const editor = page.locator('#editor');
+  const state = () => editor.evaluate(el => [el.value, el.form.checkValidity(), new FormData(el.form).get('date'),
+    el._flatpickr.selectedDates.length, el.form.querySelector('button span').textContent]);
+  const invalid = ['June 12, 2024', false, '', 0, 'Pick a date'];
+  assert.deepEqual(await state(), invalid);
+  await editor.fill('June 12, 2025');
+  await editor.press('Tab');
+  assert.deepEqual((await state()).slice(1, 4), [true, '2025-06-12', 1]);
+  await editor.evaluate(el => el.form.reset());
+  await page.waitForFunction(() => document.querySelector('#editor').validity.customError);
+  assert.deepEqual(await state(), invalid);
+}
+
 async function calendarAndDatePicker(page) {
   await load(page, `<form class="date-picker" lang="EN-US">
     <input type="date" name="date" value="2025-06-01" hidden>
     <input id="editor" aria-label="Subscription date" data-date-format="F d, Y">
     <div class="popover"><button type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="dates" aria-label="Choose date"><span>Pick a date</span></button>
       <div id="dates" data-popover role="dialog" aria-label="Date" aria-hidden="true"><div class="calendar"></div></div>
-    </div></form>
+    </div></form><input id="after-date" aria-label="After date">
     <form class="date-picker" data-stay-open>
       <input type="date" name="start" hidden><input type="date" name="end" hidden>
       <div class="popover"><button type="button" aria-expanded="false" aria-controls="range-popup"><span>Range</span></button>
@@ -1121,6 +1021,12 @@ async function calendarAndDatePicker(page) {
   const editor = page.locator('#editor');
   const value = page.locator('[name=date]');
   const dateTrigger = page.getByRole('button', { name: 'Choose date' });
+  await dateTrigger.press('ArrowDown');
+  assert.ok(await page.locator('#dates .flatpickr-day:focus').count());
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => document.querySelector('#dates').inert);
+  assert.equal(await expanded(dateTrigger), 'false');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'after-date');
   await editor.fill('June 15, 2025');
   await editor.evaluate(el => el.setSelectionRange(7, 7));
   await editor.press('Backspace');
@@ -1139,6 +1045,23 @@ async function calendarAndDatePicker(page) {
   assert.equal(await value.inputValue(), '');
   assert.equal(await editor.inputValue(), 'February 29, 2025');
   assert.equal(await page.locator('#dates .selected').count(), 0);
+  await editor.evaluate(el => el._flatpickr.set('minDate', new Date(2025, 0, 1)));
+  const errors = [];
+  const recordError = error => errors.push(error.message);
+  page.on('pageerror', recordError);
+  for (const key of ['Enter', 'Tab']) {
+    await editor.fill('June 12, 2025');
+    await editor.fill('January 10, 2024');
+    await editor.press(key);
+    assert.deepEqual(await editor.evaluate(el => [
+      el.value, el.form.checkValidity(), new FormData(el.form).get('date'), el._flatpickr.selectedDates.length,
+    ]), ['January 10, 2024', false, '', 0]);
+  }
+  await editor.fill('January 01, 2025');
+  await editor.press('Enter');
+  assert.deepEqual(await editor.evaluate(el => [el.form.checkValidity(), new FormData(el.form).get('date')]), [true, '2025-01-01']);
+  page.off('pageerror', recordError);
+  assert.deepEqual(errors, []);
   await page.evaluate(() => document.querySelector('form').reset());
   await page.waitForFunction(() => document.querySelector('#editor').value === 'June 01, 2025');
   await editor.press('ArrowDown');
@@ -1151,6 +1074,17 @@ async function calendarAndDatePicker(page) {
   assert.equal(await expanded(page.getByRole('button', { name: 'Choose date' })), 'false');
 
   const range = page.locator('form[data-stay-open]');
+  const partial = await range.evaluate(form => {
+    const [start, end] = form.querySelectorAll('input[type=date]');
+    form.querySelector('.calendar > input')._flatpickr.set('minDate', '2025-01-01');
+    start.value = '2024-06-01';
+    end.value = '2025-06-10';
+    start.dispatchEvent(new Event('change'));
+    const values = [...new FormData(form).values()];
+    form.reset();
+    return values;
+  });
+  assert.deepEqual(partial, ['', '2025-06-10']);
   const trigger = range.locator('.popover > button');
   await trigger.click();
   await range.locator('.calendar > input').evaluate(el => el._flatpickr.jumpToDate('2025-12-01'));
@@ -1224,28 +1158,17 @@ async function calendarAndDatePicker(page) {
   assert.deepEqual(blocked.slice(1), ['true', '2026-01-08']);
 }
 
-async function describedTooltip(page) {
-  await load(page, `<span class="tooltip"><button aria-describedby="hint">Save</button>
-    <span role="tooltip" id="hint">Adds a copy to your library</span></span>`, 'tooltip');
+async function tooltip(page) {
+  await load(page, '<button data-tooltip="Save a copy">Save</button>');
   const trigger = page.getByRole('button');
-  const hint = page.locator('#hint');
+  const visibility = () => trigger.evaluate(el => getComputedStyle(el, '::before').visibility);
+  assert.equal(await visibility(), 'hidden');
+  await page.keyboard.press('Tab');
   await trigger.focus();
-  assert.equal(await hint.isVisible(), true);
-  await trigger.press('Escape');
-  assert.equal(await hint.isVisible(), false);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-tooltip]'), '::before').visibility === 'visible');
   await trigger.blur();
   await trigger.hover();
-  await hint.hover();
-  assert.equal(await hint.isVisible(), true);
-  assert.deepEqual(await hint.evaluate(el => [getComputedStyle(el).borderTopWidth, getComputedStyle(el, '::after').height]), ['0px', '6px']);
-  await load(page, `<dialog><span class="tooltip"><button autofocus aria-describedby="nested-hint">Save</button>
-    <span role="tooltip" id="nested-hint">Save changes</span></span></dialog>`, 'tooltip');
-  await page.locator('dialog').evaluate(el => { el.showModal(); basecoat.init('tooltip', { force: true }); });
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#nested-hint').isVisible(), false);
-  assert.equal(await page.locator('dialog').isVisible(), true);
-  await page.keyboard.press('Escape');
-  await page.locator('dialog').waitFor({ state: 'hidden' });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-tooltip]'), '::before').visibility === 'visible');
 }
 
 for (const engine of [chromium, firefox, webkit]) {
@@ -1254,7 +1177,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, conditionalStyles, commandAndUnavailableItems, formReset, standaloneCalendar, calendarAndDatePicker, describedTooltip, questionnaire, messageScroller]) {
+    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, tooltip]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

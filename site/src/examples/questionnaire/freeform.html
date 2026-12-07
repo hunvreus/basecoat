@@ -1,0 +1,43 @@
+<form class="questionnaire" id="questionnaire-freeform">
+  <fieldset name="step-approach" data-required aria-describedby="freeform-answer-error">
+    <legend>How should the agent approach this refactor?</legend>
+    <p>Choose a strategy or write a more specific instruction.</p>
+    <label>
+      <input class="input" type="radio" name="approach" value="incremental" aria-keyshortcuts="A" />
+      <span>Make the smallest safe change</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approach" value="module" aria-keyshortcuts="B" />
+      <span>Refactor one module at a time</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="approach" value="rewrite" aria-keyshortcuts="C" />
+      <span>Replace the implementation completely</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <input class="input mt-2" name="approach-text" aria-label="Describe another approach…" placeholder="Describe another approach…" />
+    <p id="freeform-answer-error" role="alert" class="empty:hidden"></p>
+  </fieldset>
+  <footer>
+    <button type="submit" class="btn">Use this approach</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-freeform');
+  /* shortcuts */
+  /* group */
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!groupAnswered(form.querySelector("fieldset"), true)) return;
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Approach selected',
+      description: 'Approach: ' + ([answers.get('approach'), answers.get('approach-text')].filter(Boolean).join(', ') || 'None'),
+    });
+  });
+}
+</script>

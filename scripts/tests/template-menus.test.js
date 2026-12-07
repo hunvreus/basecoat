@@ -31,7 +31,7 @@ test('menu templates share item rendering and wire their controls', () => {
 {% from "dropdown-menu.njk" import dropdown_menu %}
 {{ context_menu("Right click", items, id="ctx", menu_template="dropdown-menu.njk") }}
 {{ menubar(menus, id="bar", menu_template="dropdown-menu.njk") }}
-{{ navigation_menu(nav, id="nav") }}
+{{ navigation_menu(nav, id="nav", align="center") }}
 {{ dropdown_menu("Options", id="drop", items=items) }}`;
   const items = [{ label: 'Open', url: '/open', shortcut: '⌘O' }, { label: 'New', shortcut: '⌘N' }, { type: 'group', label: 'Options', items: [
     { type: 'checkbox', label: 'Bookmark', checked: true },
@@ -39,12 +39,17 @@ test('menu templates share item rendering and wire their controls', () => {
   ] }];
   const html = env.renderString(template, {
     items,
-    menus: [{ label: 'File', items }],
-    nav: [{ label: 'Docs', list_attrs: { class: 'w-96' }, items: [{ label: 'Intro', url: '/intro', description: 'Start <here>', icon: '<svg aria-hidden="true"></svg>' }] }],
+    menus: [{ label: 'File', align: 'end', items }],
+    nav: [{ label: 'Docs', list_attrs: { class: 'w-96' }, items: [{ label: 'Intro', url: '/intro', description: 'Start <here>', icon: '<svg aria-hidden="true"></svg>' }] }, { label: 'Help', url: '/help', items: [] }, { label: 'Home', url: '/' }],
   });
   for (const rootId of ['ctx', 'bar-1', 'drop']) {
     assert.match(html, new RegExp(`id="${rootId}-menu"`));
   }
+  assert.match(html, /data-popover data-align="end"/);
+  assert.match(html, /data-popover data-align="center"/);
+  assert.match(html, /<a href="\/help">Help<\/a>/);
+  assert.match(html, /<a href="\/">Home<\/a>/);
+  assert.doesNotMatch(html, /nav-[23]/);
   assert.match(html, /aria-controls="nav-1"/);
   assert.match(html, /aria-controls="nav-1"[^>]*>Docs\s+<svg aria-hidden="true"/);
   assert.match(html, /<ul id="nav-1" aria-hidden="true" class="w-96">/);

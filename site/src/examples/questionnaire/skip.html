@@ -1,0 +1,92 @@
+<form class="questionnaire" id="questionnaire-skip">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-task">
+    <legend>What kind of change is this?</legend>
+    <p>Choose the category that best describes the work.</p>
+    <label>
+      <input class="input" type="radio" name="task" value="feature" required />
+      <span>New feature</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="fix" />
+      <span>Bug fix</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="task" value="refactor" />
+      <span>Refactor</span>
+    </label>
+  </fieldset>
+  <fieldset name="step-constraints" data-optional>
+    <legend>Are there any implementation constraints?</legend>
+    <p>Answer if needed, or intentionally skip this question.</p>
+    <label>
+      <input class="input" type="radio" name="constraints" value="no-dependencies" />
+      <span>Do not add dependencies</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="constraints" value="no-migrations" />
+      <span>Do not change the database</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="constraints" value="preserve-api" />
+      <span>Preserve the public API</span>
+    </label>
+    <input class="input mt-2" name="constraints-text" aria-label="Describe another constraint…" placeholder="Describe another constraint…" />
+  </fieldset>
+  <fieldset name="step-review">
+    <legend>How should the work be reviewed?</legend>
+    <p>Choose the checks the agent should complete before handoff.</p>
+    <label>
+      <input class="input" type="radio" name="review" value="tests" required />
+      <span>Run the test suite</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="diff" />
+      <span>Review the final diff</span>
+    </label>
+    <label>
+      <input class="input" type="radio" name="review" value="both" />
+      <span>Tests and diff review</span>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-variant="outline" data-skip>Skip</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Submit brief</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-skip');
+  /* steps */
+  const skip = form.querySelector('[data-skip]');
+  skip.addEventListener('click', () => {
+    for (const input of current.querySelectorAll('input')) {
+      if (input.matches('[type="radio"], [type="checkbox"]')) input.checked = false;
+      else input.value = '';
+    }
+    show(steps()[steps().indexOf(current) + 1]);
+  });
+  let skipped = false;
+  function onStep(step, index, count) {
+    if (step.name === 'step-constraints') skipped = false;
+  }
+  form.querySelector('[data-skip]').addEventListener('click', () => { skipped = true; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent brief submitted',
+      description: 'Task: ' + answers.get('task') + ' · ' +
+        'Constraints: ' + ([answers.get('constraints'), answers.get('constraints-text')].filter(Boolean).join(', ') || (skipped ? 'Skipped' : 'None')) + ' · ' +
+        'Review: ' + answers.get('review'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

@@ -66,10 +66,10 @@ Use `field` with a label and description to create an accessible textarea.
 ### Invalid
 
 <Preview class="w-full max-w-xs">
-<div role="group" class="field w-full max-w-xs">
+<div role="group" class="field w-full max-w-xs" data-invalid="true">
   <label for="textarea-invalid">Message</label>
-  <textarea class="textarea" id="textarea-invalid" placeholder="Type your message here" aria-invalid="true"></textarea>
-  <p>Message is required.</p>
+  <textarea id="textarea-invalid" placeholder="Type your message here" aria-invalid="true" aria-describedby="textarea-invalid-error"></textarea>
+  <p id="textarea-invalid-error">Message is required.</p>
 </div>
 </Preview>
 
@@ -78,7 +78,7 @@ Use `field` with a label and description to create an accessible textarea.
 <Preview class="w-full max-w-xs">
 <div class="grid w-full max-w-xs gap-3">
   <textarea class="textarea" placeholder="Type your message here"></textarea>
-  <button type="submit" class="btn">Submit</button>
+  <button type="button" class="btn">Submit</button>
 </div>
 </Preview>
 

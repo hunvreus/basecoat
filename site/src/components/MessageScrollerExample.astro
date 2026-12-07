@@ -77,11 +77,11 @@ const files = () => menu('Add files', 'data-size="icon-sm" data-variant="outline
     `${i === 1 ? '<hr role="separator" />\n' : ''}<button type="button" role="menuitem">${icon([paperclip, imageIcon, telescope, globe][i])}${label}</button>`), 'data-side="top" class="w-44"');
 const reset = button('Reset ' + title, resetIcon, 'data-variant="outline" data-reset' + (variant === 'context' || variant === 'demo' ? '' : ' disabled'), 'icon', 'card-action');
 const headerAction = canReset ? reset : variant === 'commands' ? menu('Jump to a message', 'data-variant="secondary"', 'Jump to...', ['<div data-group-label>Conversations</div>', ...jumpItems], 'data-align="end" class="w-64"', 'card-action') : '';
-const outline = variant === 'visibility' ? `<div class="hover-card absolute end-1 top-1/2 z-10 -translate-y-1/2 sm:start-full sm:end-auto">
-  <button type="button" class="btn flex-col gap-1" data-variant="ghost" data-size="icon" aria-label="Open transcript outline" aria-controls="${id}-outline">
+const outline = variant === 'visibility' ? `<div class="popover absolute end-1 top-1/2 z-10 -translate-y-1/2 sm:start-full sm:end-auto">
+  <button type="button" class="btn flex-col gap-1" data-variant="ghost" data-size="icon" aria-label="Open transcript outline" aria-expanded="false" aria-controls="${id}-outline">
     ${jumpItems.map((_, i) => `<span data-line="${i}" class="h-0.5 w-4 rounded-full bg-muted-foreground/40 data-current:bg-foreground"></span>`).join('\n    ')}
   </button>
-  <div data-popover id="${id}-outline" aria-hidden="true" data-side="inline-start" data-align="center" class="flex w-64 flex-col gap-1 p-1 aria-[hidden=false]:transition-[opacity,scale,translate]">
+  <div data-popover id="${id}-outline" aria-hidden="true" data-side="inline-start" data-align="center" class="flex w-64 flex-col gap-1 p-1 aria-[hidden=false]:transition-opacity">
     ${messages.flatMap(([role, text], i) => role === 'user' ? [`<button type="button" class="btn justify-start aria-[current=location]:bg-accent" data-size="sm" data-variant="ghost" data-jump="${i}"><span class="truncate">${escape(text)}</span></button>`] : []).join('\n    ')}
   </div>
 </div>` : '';
@@ -120,13 +120,13 @@ const html = `<div id="${id}"${outline ? ' class="relative"' : ''}>
       <${heading}>${title}</${heading}>
       <p>${contents(example.description)}</p>${headerAction ? '\n' + indent(headerAction, 6) : ''}
     </header>
-    <div class="message-scroller flex-1 px-0"${variant === 'streaming' ? ' data-follow' : ''}${variant === 'opening' ? ' data-start="last-anchor"' : variant === 'status' ? '' : ' data-start="end"'}>
-      <section tabindex="0" aria-label="${title} conversation"${peek ? ` style="scroll-padding-block-start:${peek}px"` : ''}>
-        <div role="log" aria-label="Messages" aria-relevant="additions" class="p-4">
+    <div class="relative min-h-0 min-w-0 flex-1 px-0">
+      <section class="h-full overflow-y-auto overscroll-contain [overflow-anchor:none] [scrollbar-gutter:stable] [scrollbar-width:thin]" tabindex="0" aria-label="${title} conversation"${peek ? ` style="scroll-padding-block-start:${peek}px"` : ''}>
+        <div role="log" aria-label="Messages" aria-relevant="additions" class="flex min-h-full flex-col gap-6 p-4 [&>*]:min-w-0 [&>*]:shrink-0">
 ${indent(initial ? rows.slice(first, first + initial).join('\n') : empty, 10)}${variant === 'history' ? '\n          <p class="marker" data-variant="separator"><span>End of Conversation</span></p>' : ''}
         </div>
       </section>
-      ${button('Scroll to latest message', arrowDown, 'data-variant="secondary" hidden')}
+      ${button('Scroll to latest message', arrowDown, 'data-variant="secondary" hidden', 'icon-sm', 'absolute start-1/2 bottom-4 -translate-x-1/2 rtl:translate-x-1/2 hidden:hidden')}
     </div>${controls ? `\n    <footer class="${footerClass}">
 ${indent(controls, 6)}
     </footer>` : ''}

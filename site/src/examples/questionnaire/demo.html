@@ -1,0 +1,104 @@
+<form class="questionnaire" id="questionnaire-demo">
+  <output aria-label="Question progress"></output>
+  <fieldset name="step-direction" data-required aria-describedby="demo-answer-error">
+    <legend>What should the agent build next?</legend>
+    <p>Choose a direction or describe another task.</p>
+    <label>
+      <input class="input" type="radio" name="direction" value="tool-calls" aria-keyshortcuts="A" />
+      <span class="font-medium">Tool call timeline<small>Show what the agent ran and what came back.</small></span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="direction" value="approvals" aria-keyshortcuts="B" />
+      <span class="font-medium">Approval checkpoints<small>Ask before sensitive or destructive actions.</small></span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="direction" value="handoffs" aria-keyshortcuts="C" />
+      <span class="font-medium">Sub-agent handoffs<small>Make delegated work and results easier to follow.</small></span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <input class="input mt-2" name="direction-text" aria-label="Describe another feature…" placeholder="Describe another feature…" />
+    <p id="demo-answer-error" role="alert" class="empty:hidden"></p>
+  </fieldset>
+  <fieldset name="step-signals" data-optional>
+    <legend>What should every progress update include?</legend>
+    <p>Select all that apply, or skip this question.</p>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="progress" aria-keyshortcuts="A" />
+      <span>Progress</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="decisions" aria-keyshortcuts="B" />
+      <span>Decisions</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="risks" aria-keyshortcuts="C" />
+      <span>Risks</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+    <label>
+      <input class="input" type="checkbox" name="signals" value="next step" aria-keyshortcuts="D" />
+      <span>Next step</span>
+      <kbd aria-hidden="true">D</kbd>
+    </label>
+  </fieldset>
+  <fieldset name="step-timing">
+    <legend>When should work begin?</legend>
+    <p>Choose when the agent should begin the work.</p>
+    <label>
+      <input class="input" type="radio" name="timing" value="now" required aria-keyshortcuts="A" />
+      <span>Start now</span>
+      <kbd aria-hidden="true">A</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="timing" value="next-cycle" aria-keyshortcuts="B" />
+      <span>Next development cycle</span>
+      <kbd aria-hidden="true">B</kbd>
+    </label>
+    <label>
+      <input class="input" type="radio" name="timing" value="backlog" aria-keyshortcuts="C" />
+      <span>Add it to the backlog</span>
+      <kbd aria-hidden="true">C</kbd>
+    </label>
+  </fieldset>
+  <footer>
+    <button type="button" class="btn" data-variant="outline" data-previous>Previous</button>
+    <button type="button" class="btn" data-variant="outline" data-skip>Skip</button>
+    <button type="button" class="btn" data-next>Next</button>
+    <button type="submit" class="btn">Save plan</button>
+  </footer>
+</form>
+<script>
+{
+  const form = document.getElementById('questionnaire-demo');
+  /* shortcuts */
+  /* group */
+  /* steps */
+  const skip = form.querySelector('[data-skip]');
+  skip.addEventListener('click', () => {
+    for (const input of current.querySelectorAll('input')) {
+      if (input.matches('[type="radio"], [type="checkbox"]')) input.checked = false;
+      else input.value = '';
+    }
+    show(steps()[steps().indexOf(current) + 1]);
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    for (const step of steps()) {
+      if (!valid(step)) { show(step); valid(step, true); return; }
+    }
+    const answers = new FormData(form);
+    document.getElementById('toaster').toast({
+      category: null,
+      title: 'Agent plan saved',
+      description: 'Direction: ' + ([answers.get('direction'), answers.get('direction-text')].filter(Boolean).join(', ') || 'None') + ' · ' +
+        'Progress signals: ' + (answers.getAll('signals').join(', ') || 'None') + ' · ' +
+        'Timing: ' + answers.get('timing'),
+    });
+  });
+  show(steps()[0], false);
+}
+</script>

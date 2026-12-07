@@ -45,3 +45,10 @@ jobs:
 
       # Docs site: build it and check llms.txt links to the .md exports.
       - run: npm run check:site
+
+      - name: Exercise the copyable form and scrolling examples
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory site/dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          BASECOAT_DOCS_URL=http://127.0.0.1:4321 node scripts/check-compositions.js

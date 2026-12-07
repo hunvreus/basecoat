@@ -258,7 +258,8 @@ import { onFormReset } from './internal/form-reset.js';
     const range = fields.length === 2;
     const editor = !container.contains(input);
     const label = trigger.querySelector('span');
-    const placeholder = label?.textContent;
+    // HTML history snapshots retain the rendered label but reset native fields to their defaults.
+    const placeholder = label && (label.dataset.placeholder ??= label.textContent);
     const format = new Intl.DateTimeFormat(root.closest('[lang]')?.lang || undefined, {
       month: range ? 'short' : 'long', day: range ? '2-digit' : 'numeric', year: 'numeric', timeZone: 'UTC',
     });
@@ -275,13 +276,20 @@ import { onFormReset } from './internal/form-reset.js';
       trigger.toggleAttribute('data-empty', !values.length);
       if (label) label.textContent = values.length ? values.join(' - ') : placeholder;
     }
-    let committed = fields[0].value;
+    let committed;
     function sync() {
-      committed = fields[0].value;
-      if (editor) input.setCustomValidity('');
       const values = fields.map(field => field.value).filter(Boolean);
       instance.setDate(values, false, 'Y-m-d');
-      if (range && values.length) instance.jumpToDate(instance.selectedDates[0]);
+      const dates = instance.selectedDates;
+      if (editor) {
+        const rejected = values.length && !dates.length;
+        if (rejected) input.value = instance.formatDate(instance.parseDate(values[0], 'Y-m-d'), instance.config.dateFormat);
+        input.setCustomValidity(rejected ? 'Choose an available date.' : '');
+      }
+      const accepted = dates.map(date => instance.formatDate(date, 'Y-m-d'));
+      for (const field of fields) if (field.value && !accepted.includes(field.value)) field.value = '';
+      committed = fields[0].value;
+      if (range && dates.length) instance.jumpToDate(dates[0]);
       updateLabel();
     }
     let notifying = false;
@@ -307,19 +315,21 @@ import { onFormReset } from './internal/form-reset.js';
         const draft = input.value;
         const value = draft.trim();
         const date = value && parseField(value, instance.config.dateFormat, instance.l10n);
-        input.setCustomValidity(value && !date ? 'Enter a valid date.' : '');
-        const iso = date ? instance.formatDate(date, 'Y-m-d') : '';
+        const allowed = date && instance.isEnabled(date, false);
+        input.setCustomValidity(!value || allowed ? '' : date ? 'Choose an available date.' : 'Enter a valid date.');
+        const iso = allowed ? instance.formatDate(date, 'Y-m-d') : '';
         if (field.value === iso) return;
         const { selectionStart, selectionEnd, selectionDirection } = input;
         field.value = iso;
-        instance.setDate(date || [], false);
+        instance.setDate(allowed ? date : [], false);
         input.value = draft;
         if (selectionStart !== null) input.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
         updateLabel();
         field.dispatchEvent(new Event('input', { bubbles: true }));
       }, events);
       function commit() {
-        if (field.value) input.value = instance.formatDate(instance.selectedDates[0], instance.config.dateFormat);
+        const [selected] = instance.selectedDates;
+        if (selected) input.value = instance.formatDate(selected, instance.config.dateFormat);
         if (field.value === committed) return;
         committed = field.value;
         notifying = true;

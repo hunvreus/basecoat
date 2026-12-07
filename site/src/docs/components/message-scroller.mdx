@@ -8,28 +8,25 @@ Keep a conversation readable while responses stream or older messages load.
 
 ## Usage
 
-Load the Basecoat stylesheet and the runtime plus `message-scroller.js`, or the full JavaScript bundle. Give the scroller a height or place it in a height-constrained flex layout. The viewport is the first child and the conversation log is inside it.
+Use a height-constrained scroll area and a named log. The browser handles ordinary scrolling. No Message Scroller script is required.
 
 ```html
-<div class="message-scroller h-96" data-start="end" data-follow>
-  <section tabindex="0" aria-label="Conversation">
-    <div role="log" aria-label="Messages" aria-relevant="additions">
-      <p>Hello! What can I help with?</p>
-    </div>
-  </section>
-  <button type="button" class="btn" hidden>Jump to latest</button>
+<div class="h-96 overflow-y-auto overscroll-contain" tabindex="0" role="log" aria-label="Messages">
+  <p>Hello! What can I help with?</p>
 </div>
 ```
 
-### HTML structure
+To follow streamed replies, check the reader’s position before appending each update. Scroll only the transcript, and only when the reader was already at the bottom.
 
-Append one direct child to the log per message. Set `data-follow` to keep the live edge in view while the reader is there. Scrolling back pauses following. With the viewport focused, Home and End jump to the first and latest messages. The optional button jumps back to the latest message.
+```js
+function appendToken(log, reply, text) {
+  const following = log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
+  reply.append(text);
+  if (following) log.scrollTop = log.scrollHeight;
+}
+```
 
-Set `data-start="end"` to open at the latest message, or `data-start="last-anchor"` to open at the last message marked `data-anchor`. The default opening position is the top. Mark a new outgoing turn with `data-anchor` to align it with the viewport start as its reply grows. Set `scroll-padding-block-start` on the viewport to leave earlier context visible.
-
-### JavaScript API
-
-Call `scroller.scrollToMessage(element)` with a direct child of the log, `scroller.scrollToStart()` for the first message, or `scroller.scrollToEnd()` to return to the live edge. Prepend history with `log.prepend(...messages)`. The visible message keeps its place when an earlier message is inserted or grows, for example when an image finishes loading. Use ordinary DOM updates for streamed text. Basecoat manages the viewport, while your app owns the transcript and transport.
+Each example includes its own scrolling and button handlers in the Code tab.
 
 ## Examples
 

@@ -393,7 +393,7 @@
     @apply max-h-72 scroll-py-1;
   }
 
-  .command :is([role='listbox'], [role='menu']):not(:has(:is([role='option'], [role='menuitem']):not([aria-hidden='true'])))::before {
+  .command :is([role='listbox'], [role='menu'])::before {
     @apply py-6 text-center text-sm;
   }
 
@@ -1492,7 +1492,6 @@
 
 
   /* Tooltip */
-  .tooltip > [role='tooltip'],
   [data-tooltip]::before {
     @apply bg-foreground text-background rounded-none px-3 py-1.5 text-xs;
   }
@@ -1843,6 +1842,4 @@
   .questionnaire > fieldset > label > kbd { @apply border-input bg-background text-muted-foreground size-5 rounded-none border font-mono text-[0.625rem] font-medium leading-none; }
   .questionnaire > footer { @apply gap-2 sm:min-h-10; }
 
-  /* Message Scroller */
-  .message-scroller [role="log"] { @apply gap-8; }
 }
