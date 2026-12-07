@@ -904,8 +904,8 @@ async function commandEmptyState(page) {
 
 async function menubarInDisabledFieldset(page) {
   await load(page, `<input id="before"><fieldset disabled><div class="menubar" role="menubar">
-    <div><button role="menuitem" aria-controls="skip" disabled>Unavailable</button><div id="skip" role="menu" data-popover></div></div>
-    <div><button role="menuitem" aria-controls="file" id="trigger">File</button>
+    <div role="none"><button role="menuitem" aria-controls="skip" disabled>Unavailable</button><div id="skip" role="menu" data-popover></div></div>
+    <div role="none"><button role="menuitem" aria-controls="file" id="trigger">File</button>
     <div id="file" role="menu" data-popover><button role="menuitem" id="new">New</button></div></div>
     </div></fieldset><input id="after">`, 'menubar');
   const before = page.locator('#before');

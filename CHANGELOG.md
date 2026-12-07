@@ -7,7 +7,7 @@
 ### Fixed
 
 - Restored tooltip labels on hover and keyboard focus, including the site theme switch.
-- Kept pointer-opened date pickers from scrolling the page during day selection.
+- Kept pointer-opened date pickers from scrolling the page during day selection and respected reduced motion for page scrolling.
 
 ## [1.4.0] - 2026-12-07
 
