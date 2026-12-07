@@ -227,6 +227,7 @@ async function datePickerHistory(page) {
   const trigger = page.locator('#basic-trigger');
   const field = page.locator('#basic-value');
   const placeholder = await trigger.innerText();
+  await centerExample(trigger);
   await trigger.click();
   await page.locator('#basic-popup .flatpickr-day:not(.prevMonthDay,.nextMonthDay,.hidden)').nth(5).click();
   assert.ok(await field.inputValue());
