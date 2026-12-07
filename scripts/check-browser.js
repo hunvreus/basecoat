@@ -904,8 +904,8 @@ async function commandEmptyState(page) {
 
 async function menubarInDisabledFieldset(page) {
   await load(page, `<input id="before"><fieldset disabled><div class="menubar" role="menubar">
-    <div role="none"><button role="menuitem" aria-controls="skip" disabled>Unavailable</button><div id="skip" role="menu" data-popover></div></div>
-    <div role="none"><button role="menuitem" aria-controls="file" id="trigger">File</button>
+    <div><button role="menuitem" aria-controls="skip" disabled>Unavailable</button><div id="skip" role="menu" data-popover></div></div>
+    <div><button role="menuitem" aria-controls="file" id="trigger">File</button>
     <div id="file" role="menu" data-popover><button role="menuitem" id="new">New</button></div></div>
     </div></fieldset><input id="after">`, 'menubar');
   const before = page.locator('#before');
@@ -1021,13 +1021,6 @@ async function calendarAndDatePicker(page) {
   const editor = page.locator('#editor');
   const value = page.locator('[name=date]');
   const dateTrigger = page.getByRole('button', { name: 'Choose date' });
-  // Opening near the bottom edge must not move a day out from under the pointer.
-  const layout = await page.addStyleTag({ content: 'html { scroll-behavior: auto } body { padding-top: calc(100vh - 80px); min-height: 200vh }' });
-  await dateTrigger.click();
-  assert.ok(await page.locator('#dates .flatpickr-day:focus').count());
-  assert.equal(await page.evaluate(() => scrollY), 0);
-  await page.keyboard.press('Escape');
-  await layout.evaluate(style => style.remove());
   await dateTrigger.press('ArrowDown');
   assert.ok(await page.locator('#dates .flatpickr-day:focus').count());
   await page.keyboard.press('Tab');

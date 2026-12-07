@@ -352,8 +352,7 @@ import { onFormReset } from './internal/form-reset.js';
     root.addEventListener('click', event => {
       if (trigger.contains(event.target) && trigger.getAttribute('aria-expanded') === 'true') {
         instance.jumpToDate(instance.selectedDates[0]);
-        // A pointer-opened calendar must stay put while the user clicks a day.
-        currentDay(instance)?.focus({ preventScroll: event.detail > 0 });
+        currentDay(instance)?.focus();
       }
     }, events);
     root.addEventListener('keydown', event => {
