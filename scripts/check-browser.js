@@ -1159,16 +1159,27 @@ async function calendarAndDatePicker(page) {
 }
 
 async function tooltip(page) {
-  await load(page, '<button data-tooltip="Save a copy">Save</button>');
-  const trigger = page.getByRole('button');
-  const visibility = () => trigger.evaluate(el => getComputedStyle(el, '::before').visibility);
-  assert.equal(await visibility(), 'hidden');
+  await load(page, '<button aria-label="Appearance" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" style="margin:80px">☀</button>');
+  const trigger = page.getByRole('button', { name: 'Appearance' });
+  const checkLabel = async () => {
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-tooltip]'), '::before').visibility === 'visible');
+    // Measure text ink space as engines serialize attr() differently. An empty pill has only padding.
+    const textWidth = () => trigger.evaluate(el => {
+      const s = getComputedStyle(el, '::before');
+      return parseFloat(s.width) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    });
+    const width = await textWidth();
+    assert.ok(width > 0, 'The visible tooltip must contain text');
+    await trigger.evaluate(el => el.dataset.tooltip = 'X');
+    assert.ok(await textWidth() < width, 'The rendered label must follow data-tooltip');
+    await trigger.evaluate(el => el.dataset.tooltip = 'Toggle dark mode');
+  };
+  assert.equal(await trigger.evaluate(el => getComputedStyle(el, '::before').visibility), 'hidden');
   await page.keyboard.press('Tab');
-  await trigger.focus();
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-tooltip]'), '::before').visibility === 'visible');
+  await checkLabel();
   await trigger.blur();
   await trigger.hover();
-  await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-tooltip]'), '::before').visibility === 'visible');
+  await checkLabel();
 }
 
 for (const engine of [chromium, firefox, webkit]) {
