@@ -1021,6 +1021,13 @@ async function calendarAndDatePicker(page) {
   const editor = page.locator('#editor');
   const value = page.locator('[name=date]');
   const dateTrigger = page.getByRole('button', { name: 'Choose date' });
+  // Opening near the bottom edge must not move a day out from under the pointer.
+  const layout = await page.addStyleTag({ content: 'html { scroll-behavior: auto } body { padding-top: calc(100vh - 80px); min-height: 200vh }' });
+  await dateTrigger.click();
+  assert.ok(await page.locator('#dates .flatpickr-day:focus').count());
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.keyboard.press('Escape');
+  await layout.evaluate(style => style.remove());
   await dateTrigger.press('ArrowDown');
   assert.ok(await page.locator('#dates .flatpickr-day:focus').count());
   await page.keyboard.press('Tab');
