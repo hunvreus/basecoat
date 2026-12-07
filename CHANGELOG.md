@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a Date Picker with a pointer keeps the page in place while focusing the day.
+
 ## [1.4.1] - 2026-12-07
 
 ### Fixed
