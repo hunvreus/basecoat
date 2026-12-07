@@ -8,6 +8,10 @@
 
 - Restored tooltip labels on hover and keyboard focus, including the site theme switch.
 
+### Documentation
+
+- Calendar and Date Picker now call out their required Flatpickr dependency and separate `date-picker.js` script before the first preview.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added
