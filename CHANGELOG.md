@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-07
+
 ### Added
 
 - Added Calendar and Date Picker with a separate `date-picker.js` helper for Flatpickr, keyboard navigation and native form values.
