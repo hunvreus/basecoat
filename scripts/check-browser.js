@@ -1163,7 +1163,7 @@ async function tooltip(page) {
   const trigger = page.getByRole('button', { name: 'Appearance' });
   const checkLabel = async () => {
     await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-tooltip]'), '::before').visibility === 'visible');
-    // Measure text ink space as engines serialize attr() differently. An empty pill has only padding.
+    // Engines serialize attr() differently, so measure the space occupied by the label. An empty pill has only padding.
     const textWidth = () => trigger.evaluate(el => {
       const s = getComputedStyle(el, '::before');
       return parseFloat(s.width) - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
@@ -1176,6 +1176,7 @@ async function tooltip(page) {
   };
   assert.equal(await trigger.evaluate(el => getComputedStyle(el, '::before').visibility), 'hidden');
   await page.keyboard.press('Tab');
+  await trigger.focus(); // macOS WebKit skips buttons when full keyboard access is off.
   await checkLabel();
   await trigger.blur();
   await trigger.hover();
