@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-07
+
+### Fixed
+
+- Restored tooltip labels on hover and keyboard focus, including the site theme switch.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

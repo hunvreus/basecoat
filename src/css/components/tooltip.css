@@ -5,8 +5,11 @@
 
     &:before {
       @apply absolute block z-[60] w-fit max-w-xs origin-(--transform-origin) scale-95 truncate invisible opacity-0 transition-all pointer-events-none;
-      content: attr(data-tooltip);
-      content: attr(data-tooltip) / "";
+      /* Placement uses Tailwind before: utilities, which read --tw-content. */
+      @apply content-[attr(data-tooltip)];
+      @supports (content: attr(data-tooltip) / "") {
+        @apply content-[attr(data-tooltip)/""];
+      }
     }
 
     &:hover:before,
