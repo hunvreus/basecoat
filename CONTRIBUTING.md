@@ -33,14 +33,20 @@ Workers Builds settings:
 
 The site at basecoatui.com deploys from the `release` branch, not `main`. The workflow only deploys commits whose package version is already published on npm. Nobody commits to `release` directly.
 
-To cut a release:
+### Release notes
 
-1. Bump the version on `main`: `npm version 1.1.0 --no-git-tag-version`, then commit (for example "Prepare 1.1.0 release") and push.
-2. Tag that commit with the same version, with no `v` prefix, and push: `git tag 1.1.0 && git push origin 1.1.0`.
-3. Publish a GitHub release for the tag: `gh release create 1.1.0 --generate-notes --latest --verify-tag`.
-4. Approve the staged version on npmjs.com, in the package's Staged Packages tab, or with `npm stage approve <stage-id>`. Both ask for 2FA.
+Write the notes once in `CHANGELOG.md`. Move the unreleased entries under `## [VERSION] - YYYY-MM-DD` and leave an empty `## [Unreleased]` for the next release. Group bullets under headings such as `### Added`, `### Changed`, `### Fixed`, and `### Documentation`. Include only sections with changes. Describe what users will notice, use backticks for API names, and link relevant issues or PRs when they add context.
 
-Publishing the release runs `.github/workflows/release.yml`:
+Preview the exact GitHub Release body with `node scripts/release-notes.js 1.4.1` (substitute the release version). It preserves the sections and Markdown and appends a comparison with the preceding changelog version. Discord uses the same release body, shortened when necessary.
+
+### Cut a release
+
+1. Update `package.json`, both lockfiles, and the dated changelog entry together. Push the release commit to `main` and wait for CI to pass.
+2. Tag that commit with the package version, without a `v` prefix, and push the tag. For example, run `git tag -a 1.5.0 -m "Basecoat 1.5.0" <tested-commit>` followed by `git push origin refs/tags/1.5.0`.
+3. GitHub Actions creates the GitHub Release from the tagged changelog and stages the package on npm. No local GitHub CLI login or browser submission is required for this path.
+4. Approve the staged version in your npm account’s **Staged Packages** tab, or run `npm stage approve <stage-id>`. npm requires maintainer 2FA.
+
+The jobs in `.github/workflows/release.yml` then handle publication and deployment. A manually published, non-prerelease GitHub Release can also start the existing staging flow.
 
 - **publish** checks that the tag is on `main` and matches the version in `package.json`, runs `npm run check`, and stages the version on npm with `npm stage publish`, using trusted publishing. A staged version is not installable until a maintainer approves it. If the version is already staged or published, this step is skipped.
 - **deploy-site** waits until the version is live on npm, then points `release` at the tag, and Cloudflare builds and deploys the site. It checks every 30 seconds for up to about 5h50m. If you approve later than that, the job fails with a message: after approving, use Re-run failed jobs on that run, which re-runs deploy-site and then announce. If staging fails or you reject the version, the site is not deployed.

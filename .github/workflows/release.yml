@@ -1,6 +1,7 @@
 name: Release
 
-# Publishing a GitHub release (not a prerelease):
+# A stable version tag creates a GitHub Release with the tagged changelog entry.
+# Publishing a release manually remains supported. In either case:
 #   1. publish: checks the tag is on main and matches package.json, runs the checks,
 #      then stages the version on npm with `npm stage publish`, using trusted publishing
 #      (OIDC, no token). A maintainer then approves it on npmjs.com (Staged Packages tab)
@@ -27,6 +28,8 @@ name: Release
 # publishing.
 
 on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
   release:
     types: [published]
   workflow_dispatch:
@@ -52,18 +55,46 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  release-notes:
+    if: github.event_name == 'push' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Publish the tagged changelog entry on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          test "$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          node scripts/release-notes.js "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          if state=$(gh release view "$GITHUB_REF_NAME" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease'); then
+            test "$state" = false || { echo "::error::Existing release is a draft or prerelease"; exit 1; }
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
   publish:
     runs-on: ubuntu-latest
-    if: github.event_name == 'release' && github.event.release.prerelease == false
+    needs: release-notes
+    if: >-
+      !cancelled() &&
+      (needs.release-notes.result == 'success' ||
+      (github.event_name == 'release' && github.event.release.prerelease == false))
     permissions:
       contents: read
       id-token: write
     env:
-      TAG: ${{ github.event.release.tag_name }}
+      TAG: ${{ github.event.release.tag_name || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: refs/tags/${{ github.event.release.tag_name }}
+          ref: refs/tags/${{ github.event.release.tag_name || github.ref_name }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -152,15 +183,14 @@ jobs:
     needs: publish
     if: >-
       always() &&
-      (needs.publish.result == 'success' || needs.publish.result == 'skipped') &&
-      ((github.event_name == 'release' && github.event.release.prerelease == false) ||
+      (needs.publish.result == 'success' ||
       (github.event_name == 'workflow_dispatch' && inputs.mode != 'announce'))
     # GitHub-hosted jobs stop at 6 hours. The wait below gives up before that.
     timeout-minutes: 355
     permissions:
       contents: write
     env:
-      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -185,7 +215,7 @@ jobs:
           NAME: ${{ steps.tag.outputs.name }}
           VERSION: ${{ steps.tag.outputs.version }}
           # Manual runs do not wait: the version must already be on npm.
-          MAX_WAIT: ${{ github.event_name == 'release' && '21000' || '0' }}
+          MAX_WAIT: ${{ github.event_name != 'workflow_dispatch' && '21000' || '0' }}
         run: |
           while :; do
             STATUS=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$NAME/$VERSION" || echo 000)
@@ -217,8 +247,7 @@ jobs:
     if: >-
       always() &&
       ((needs.deploy-site.result == 'success' &&
-      ((github.event_name == 'release' && github.event.release.prerelease == false) ||
-      (github.event_name == 'workflow_dispatch' && inputs.mode == 'deploy and announce'))) ||
+      (github.event_name != 'workflow_dispatch' || inputs.mode == 'deploy and announce')) ||
       (github.event_name == 'workflow_dispatch' && inputs.mode == 'announce'))
     permissions:
       contents: read
@@ -226,13 +255,13 @@ jobs:
       - name: Send Discord announcement
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          RELEASE_TAG_INPUT: ${{ inputs.tag }}
+          RELEASE_TAG_INPUT: ${{ inputs.tag || github.event.release.tag_name || github.ref_name }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           test -n "$DISCORD_WEBHOOK_URL"
 
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ "$GITHUB_EVENT_NAME" != "release" ]; then
             test -n "$RELEASE_TAG_INPUT"
             curl --fail-with-body \
               -H "Accept: application/vnd.github+json" \
