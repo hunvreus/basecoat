@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-12-08
+
+### Fixed
+
+- Reverted marking background page siblings `inert` while the mobile Sidebar overlay is open so modal `<dialog>` elements, live regions, and toasts outside the sidebar remain interactive and announced. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/251).
+
+### Documentation
+
+- Documented that `<aside class="sidebar">` does not mark sibling page elements `inert` on mobile, and recommended [Sheet](https://basecoatui.com/components/sheet) when native modal `<dialog>` screen-reader isolation is required.
+
 ## [1.4.3] - 2026-12-08
 
 ### Upgrade notes
