@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.5] - 2026-12-08
+
+### Fixed
+
+- Restored `data-*-initialized` and `data-basecoat-component` markers in `basecoat.refresh()` for live instances when a DOM morph removes them. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/252).
+
 ## [1.4.4] - 2026-12-08
 
 ### Fixed
