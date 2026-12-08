@@ -1214,11 +1214,10 @@ async function sidebar(page) {
       <button type="button" id="sb-toggle" style="margin-top: 250px" aria-controls="sb" onclick="document.getElementById('sb').toggle()">Toggle</button>
       <a id="page-link" href="#page">Page link</a>
     </main>
-    <div id="already-inert" inert>Locked</div>`, 'sidebar', 'dropdown-menu');
+    <dialog id="sb-dialog"><button type="button" id="sb-dialog-close" onclick="this.closest('dialog').close()">Close</button></dialog>`, 'sidebar', 'dropdown-menu');
 
     const aside = page.locator('#sb');
     const main = page.locator('main');
-    const alreadyInert = page.locator('#already-inert');
     const toggle = page.locator('#sb-toggle');
     const activeId = () => page.evaluate(() => document.activeElement?.id);
 
@@ -1255,7 +1254,7 @@ async function sidebar(page) {
     };
     await toggle.press('Enter');
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');
-    assert.equal(await main.evaluate(el => el.inert), true);
+    assert.equal(await main.evaluate(el => el.inert), false);
     await assertVisibleFocus('nav-current');
     await page.keyboard.press('Tab');
     assert.equal(await activeId(), 'nav-menu-trigger');
@@ -1273,29 +1272,28 @@ async function sidebar(page) {
     assert.equal(await expanded(page.locator('#nav-menu-trigger')), 'false');
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');
 
+    // A modal dialog opened while the mobile sidebar is open stays interactive and focusable (#251).
+    await page.evaluate(() => document.getElementById('sb-dialog').showModal());
+    assert.equal(await activeId(), 'sb-dialog-close');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#sb-dialog').evaluate(el => el.open), false);
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+
     // Next Escape closes the mobile sidebar and restores focus to the trigger.
     await page.keyboard.press('Escape');
     assert.equal(await aside.getAttribute('aria-hidden'), 'true');
-    assert.equal(await main.evaluate(el => el.inert), false);
-    assert.equal(await alreadyInert.evaluate(el => el.inert), true);
     assert.equal(await activeId(), 'sb-toggle');
 
     // Backdrop click also closes mobile sidebar and restores focus to the trigger.
     await toggle.press('Enter');
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');
-    assert.equal(await main.evaluate(el => el.inert), true);
     await page.mouse.click(450, 350);
     assert.equal(await aside.getAttribute('aria-hidden'), 'true');
-    assert.equal(await main.evaluate(el => el.inert), false);
     assert.equal(await activeId(), 'sb-toggle');
 
-    // Resizing from open mobile overlay back to desktop clears background inert.
-    await toggle.press('Enter');
-    assert.equal(await main.evaluate(el => el.inert), true);
+    // Returning to desktop restores the previous desktop open state.
     await page.setViewportSize({ width: 1024, height: 700 });
-    await page.waitForFunction(() => !document.querySelector('main').inert);
-    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
-    assert.equal(await alreadyInert.evaluate(el => el.inert), true);
+    await page.waitForFunction(() => document.getElementById('sb').getAttribute('aria-hidden') === 'false');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
   } finally {
     if (initialSize) await page.setViewportSize(initialSize);

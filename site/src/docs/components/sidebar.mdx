@@ -96,7 +96,7 @@ Using CDN or bundler imports? See the [Installation page](/installation).
 </Steps>
 
 <Callout title="Differences with shadcn/ui" icon="info">
-  Basecoat intentionally supports the stable HTML sidebar surface: fixed left/right sidebars, mobile overlay behavior, grouped navigation, active states, and native `details` submenus. It does not expose shadcn/ui's React provider, rail, inset/floating variants, icon-only collapse mode, dedicated menu-action, menu-badge, or menu-skeleton APIs.
+  Basecoat intentionally supports the stable HTML sidebar surface: fixed left/right sidebars, mobile overlay behavior, grouped navigation, active states, and native `details` submenus. It does not expose shadcn/ui's React provider, rail, inset/floating variants, icon-only collapse mode, dedicated menu-action, menu-badge, or menu-skeleton APIs. Because Sidebar stays a single `<aside>` rather than a mobile `<dialog>`, opening it on mobile keeps keyboard Tab navigation inside the sidebar without marking sibling page elements `inert` (so dialogs, live regions, and toasts outside the sidebar remain interactive). Use [Sheet](/components/sheet) if you need native modal `<dialog>` screen-reader isolation on mobile.
 </Callout>
 
 ### HTML structure
