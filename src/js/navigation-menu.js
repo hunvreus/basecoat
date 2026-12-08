@@ -124,7 +124,8 @@ import { isDisabled } from './internal/flat-menu.js';
         const index = links.indexOf(event.target);
         if (index >= 0 && links.length) {
           event.preventDefault();
-          const step = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1;
+          const rtl = getComputedStyle(root).direction === 'rtl';
+          const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : (event.key === 'ArrowRight') !== rtl ? 1 : -1;
           links[(index + step + links.length) % links.length].focus();
         }
         return;

@@ -245,6 +245,7 @@ import { onFormReset } from './internal/form-reset.js';
     const removeReset = onFormReset(input, () => instance.setDate(input.value || defaults || []));
     root._destroy = () => { removeReset(); instance.destroy(); };
     root.dataset.calendarInitialized = 'true';
+    root.dispatchEvent(new CustomEvent('basecoat:initialized'));
   }
 
   function initDatePicker(root) {
@@ -372,6 +373,7 @@ import { onFormReset } from './internal/form-reset.js';
       if (label) label.textContent = placeholder;
     };
     root.dataset.datePickerInitialized = 'true';
+    root.dispatchEvent(new CustomEvent('basecoat:initialized'));
   }
 
   const basecoat = window.basecoat;

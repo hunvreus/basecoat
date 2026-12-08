@@ -13,14 +13,7 @@
   }
 
   .menubar > [role='none'] > [role='menu'] {
-    /* The menu must become focusable on the keydown that opens it. */
-    @apply outline-hidden;
-    &[aria-hidden='false'] {
-      transition-property: opacity, scale, translate;
-      /* Match this selector's specificity when reduced motion is requested. */
-      @media (prefers-reduced-motion: reduce) { transition: none; }
-    }
-    @media (prefers-reduced-motion: reduce) { transition: none; }
+    @apply outline-hidden motion-reduce:transition-none;
   }
 
   /* Upstream offsets: 8px below the trigger, aligned 4px before its start edge (the bar padding). */

@@ -91,8 +91,8 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-xl: min(calc(var(--radius) * 100), calc(var(--radius) + 4px));
+  --radius-2xl: min(calc(var(--radius) * 100), calc(var(--radius) + 8px));
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

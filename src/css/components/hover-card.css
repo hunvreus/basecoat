@@ -2,11 +2,10 @@
   .hover-card { @apply relative; }
 
   .hover-card > [data-popover] {
-    @apply block invisible opacity-0 scale-95 overflow-visible;
-    transition-delay: 150ms;
+    @apply block invisible opacity-0 scale-95 overflow-visible delay-150 motion-reduce:transition-[visibility];
 
     /* Bridge the placement gap so the pointer can reach the preview. */
-    &::before { @apply absolute -inset-1; content: ""; z-index: -1; }
+    &::before { @apply absolute -inset-1 -z-1 content-['']; }
 
     &:not([data-side]),
     &[data-side='bottom'] {
@@ -40,8 +39,7 @@
 
   .hover-card:has(> :first-child:not(:disabled, [aria-disabled="true"]):focus-visible) > [data-popover],
   .hover-card > [data-popover]:focus-within {
-    @apply visible opacity-100 scale-100;
-    transition-delay: 0ms;
+    @apply visible opacity-100 scale-100 delay-0;
 
     &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }
     &:is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) { @apply translate-x-0; }
@@ -49,23 +47,17 @@
 
   @media (hover: hover) {
     .hover-card > :first-child:not(:disabled, [aria-disabled="true"]):hover + [data-popover] {
-      @apply visible opacity-100 scale-100;
-      transition-delay: 200ms;
+      @apply visible opacity-100 scale-100 delay-200;
 
       &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }
       &:is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) { @apply translate-x-0; }
     }
 
     .hover-card > [data-popover]:hover {
-      @apply visible opacity-100 scale-100;
-      transition-delay: 0ms;
+      @apply visible opacity-100 scale-100 delay-0;
 
       &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }
       &:is([data-side='left'], [data-side='right'], [data-side='inline-start'], [data-side='inline-end']) { @apply translate-x-0; }
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hover-card > [data-popover] { transition-duration: 0s; }
   }
 }

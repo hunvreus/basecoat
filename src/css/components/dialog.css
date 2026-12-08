@@ -14,7 +14,7 @@
 
   .dialog,
   .alert-dialog {
-    @apply bg-transparent p-0 text-inherit opacity-0 transition-all transition-discrete backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete;
+    @apply bg-transparent p-0 text-inherit opacity-0 transition-all transition-discrete motion-reduce:transition-none backdrop:opacity-0 backdrop:transition-all backdrop:transition-discrete motion-reduce:backdrop:transition-none;
     max-width: none;
     max-height: none;
 
@@ -35,7 +35,7 @@
     }
 
     > * {
-      @apply fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%_-_2rem)] w-full -translate-x-1/2 -translate-y-1/2 scale-95 flex-col transition-all outline-hidden;
+      @apply fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100%_-_2rem)] w-full -translate-x-1/2 -translate-y-1/2 scale-95 flex-col transition-all motion-reduce:transition-none outline-hidden;
     }
   }
 

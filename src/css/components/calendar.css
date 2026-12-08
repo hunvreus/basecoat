@@ -3,6 +3,7 @@
     @apply relative w-fit max-w-full;
     --month-width: calc(7 * var(--cell-size));
   }
+  .date-picker [data-popover] { @apply min-w-0; }
   /* Flatpickr measures multi-month calendars in pixels. The grid also fits
      calendars initialized inside a closed popover and follows theme changes. */
   .calendar .flatpickr-calendar {

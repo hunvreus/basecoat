@@ -600,6 +600,19 @@ async function combobox(page) {
   await input.click();
   await page.locator('#outside').focus();
   assert.equal(await expanded(input), 'false');
+
+  // Popup combobox: clicking the trigger must focus the search input inside [data-popover] immediately.
+  await load(page, `<div class="combobox"><button type="button" aria-haspopup="listbox" aria-expanded="false"><span data-value data-placeholder="Choose fruit">Choose fruit</span></button>
+    <div data-popover aria-hidden="true"><input type="text" role="combobox" aria-expanded="false"><div role="listbox">
+    <div role="option" data-value="a">Apple</div><div role="option" data-value="b">Berry</div></div></div><input type="hidden"></div>`, 'combobox');
+  const popup = page.locator('.combobox [data-popover]');
+  await popup.waitFor({ state: 'hidden' });
+  await page.locator('.combobox > button').click();
+  const popupInput = page.locator('.combobox [data-popover] input[role="combobox"]');
+  assert.equal(await popupInput.evaluate(el => document.activeElement === el), true);
+  await page.keyboard.type('Ber');
+  assert.equal(await popupInput.inputValue(), 'Ber');
+  assert.equal(await page.locator('.combobox [role="option"]:not([aria-hidden="true"])').count(), 1);
 }
 
 async function multipleSelection(page) {
@@ -622,10 +635,11 @@ async function multipleSelection(page) {
 }
 
 async function navigation(page) {
-  await load(page, `<fieldset><nav class="navigation-menu"><ul><li><button aria-controls="first">First</button></li>
+  await load(page, `<fieldset><nav class="navigation-menu"><ul><li><button aria-controls="first">First<svg viewBox="0 0 24 24"></svg></button></li>
     <li hidden><button aria-controls="hidden-panel">Hidden</button></li><li><a href="#end">Last</a></li></ul>
     <div data-popover><ul id="first"><li><a href="#one">A link with several words</a></li></ul>
     <ul id="hidden-panel"><li><a href="#two">Two</a></li></ul></div></nav></fieldset>`, 'navigation-menu');
+  assert.equal(await page.locator('.navigation-menu button svg').first().evaluate(el => getComputedStyle(el).transitionProperty), 'none');
   const first = page.getByText('First', { exact: true });
   for (const dir of ['ltr', 'rtl']) {
     await page.locator('html').evaluate((el, direction) => { el.dir = direction; }, dir);
@@ -1158,6 +1172,108 @@ async function calendarAndDatePicker(page) {
   assert.deepEqual(blocked.slice(1), ['true', '2026-01-08']);
 }
 
+async function sidebar(page) {
+  const initialSize = page.viewportSize();
+  try {
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await load(page, `<aside id="sb" class="sidebar" data-side="left">
+      <nav aria-label="Sidebar">
+        <section>
+          <ul>
+            <li><a id="nav-first" href="#first">First</a></li>
+            <li style="height: 1200px" aria-hidden="true"></li>
+            <li><a id="nav-current" href="#current" aria-current="page">Current</a></li>
+            <li>
+              <div class="dropdown-menu">
+                <button type="button" id="nav-menu-trigger" data-keep-mobile-sidebar-open aria-haspopup="menu" aria-controls="nav-menu" aria-expanded="false">Account</button>
+                <div data-popover id="nav-menu" aria-hidden="true"><div role="menu"><div role="menuitem" id="nav-menu-item">Profile</div></div></div>
+              </div>
+            </li>
+            <li><a id="nav-last" href="#last">Last</a></li>
+            <li><button type="button" id="nav-untabbable" tabindex="-1">Untabbable</button></li>
+          </ul>
+        </section>
+      </nav>
+    </aside>
+    <main style="min-height: 2000px">
+      <button type="button" id="sb-toggle" style="margin-top: 250px" aria-controls="sb" onclick="document.getElementById('sb').toggle()">Toggle</button>
+      <a id="page-link" href="#page">Page link</a>
+    </main>`, 'sidebar', 'dropdown-menu');
+
+    const aside = page.locator('#sb');
+    const toggle = page.locator('#sb-toggle');
+    const activeId = () => page.evaluate(() => document.activeElement?.id);
+
+    // Desktop starts open and toggling on desktop does not steal focus from the trigger.
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await toggle.focus();
+    await toggle.press('Enter');
+    assert.equal(await aside.getAttribute('aria-hidden'), 'true');
+    assert.equal(await activeId(), 'sb-toggle');
+    await toggle.press('Enter');
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    assert.equal(await activeId(), 'sb-toggle');
+
+    // Crossing to mobile applies mobile state (closed by default) without losing desktop open state.
+    await page.setViewportSize({ width: 500, height: 700 });
+    await page.waitForFunction(() => document.getElementById('sb').getAttribute('aria-hidden') === 'true');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+
+    // Opening on mobile moves focus into nav (preferring aria-current="page") and traps Tab/Shift+Tab (skipping tabindex="-1").
+    await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }));
+    await toggle.focus();
+    const pageScrollBefore = await page.evaluate(() => window.scrollY);
+    const assertVisibleFocus = async (id) => {
+      assert.equal(await activeId(), id);
+      const inView = await page.locator('#' + id).evaluate(link => {
+        const bounds = link.closest('section').getBoundingClientRect();
+        const rect = link.getBoundingClientRect();
+        return rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1;
+      });
+      assert.ok(inView, `${id} should be visible inside the sidebar`);
+      assert.equal(await page.evaluate(() => window.scrollY), pageScrollBefore);
+    };
+    await toggle.press('Enter');
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    await assertVisibleFocus('nav-current');
+    await page.keyboard.press('Tab');
+    assert.equal(await activeId(), 'nav-menu-trigger');
+    await page.keyboard.press('Tab');
+    assert.equal(await activeId(), 'nav-last');
+    await page.keyboard.press('Tab');
+    await assertVisibleFocus('nav-first');
+    await page.keyboard.press('Shift+Tab');
+    await assertVisibleFocus('nav-last');
+
+    // Escape closes an open nested dropdown inside the mobile sidebar without closing the sidebar.
+    await page.locator('#nav-menu-trigger').click();
+    assert.equal(await expanded(page.locator('#nav-menu-trigger')), 'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await expanded(page.locator('#nav-menu-trigger')), 'false');
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+
+    // Next Escape closes the mobile sidebar and restores focus to the trigger.
+    await page.keyboard.press('Escape');
+    assert.equal(await aside.getAttribute('aria-hidden'), 'true');
+    assert.equal(await activeId(), 'sb-toggle');
+
+    // Backdrop click also closes mobile sidebar and restores focus to the trigger.
+    await toggle.press('Enter');
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    await page.mouse.click(450, 350);
+    assert.equal(await aside.getAttribute('aria-hidden'), 'true');
+    assert.equal(await activeId(), 'sb-toggle');
+
+    // Returning to desktop restores the previous desktop open state.
+    await page.setViewportSize({ width: 1024, height: 700 });
+    await page.waitForFunction(() => document.getElementById('sb').getAttribute('aria-hidden') === 'false');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  } finally {
+    if (initialSize) await page.setViewportSize(initialSize);
+  }
+}
+
 async function tooltip(page) {
   await load(page, '<button aria-label="Appearance" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" style="margin:80px">☀</button>');
   const trigger = page.getByRole('button', { name: 'Appearance' });
@@ -1189,7 +1305,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, tooltip]) {
+    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, sidebar, tooltip]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

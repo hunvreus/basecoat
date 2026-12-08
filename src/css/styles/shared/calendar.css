@@ -1,6 +1,7 @@
 @layer components {
   :is(.card, [data-popover]) .calendar { @apply bg-transparent; }
   .calendar .multiMonth { @apply gap-x-4; }
+  .calendar .multiMonth:has(.dayContainer:nth-child(2):last-child) .flatpickr-month ~ .flatpickr-month { @apply max-md:mt-4; }
   .calendar .flatpickr-current-month { @apply text-sm font-medium; }
   .calendar :is(.flatpickr-prev-month, .flatpickr-next-month) button { @apply rounded-(--cell-radius) hover:bg-accent; }
   .calendar .flatpickr-weekday { @apply mt-2 h-5 text-muted-foreground text-[0.8rem] font-normal; }

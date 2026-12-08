@@ -1,7 +1,12 @@
 /* Popover */
 @layer components {
   [data-popover] {
-    @apply absolute z-50 min-w-full w-max overflow-x-hidden overflow-y-auto visible opacity-100 scale-100 transition-all outline-hidden;
+    @apply absolute z-50 min-w-full w-max overflow-x-hidden overflow-y-auto visible opacity-100 scale-100 transition-all motion-reduce:transition-none outline-hidden;
+
+    /* Make focusable descendants visible as soon as the panel opens. */
+    &:where([aria-hidden='false']) {
+      @apply transition-[opacity,scale,translate] motion-reduce:transition-none;
+    }
 
     &[aria-hidden='true'] {
       @apply invisible opacity-0 scale-95;
@@ -103,10 +108,5 @@
 
   .popover {
     @apply relative inline-flex;
-
-    /* Make autofocus targets visible as soon as the panel opens. */
-    > [data-popover][aria-hidden='false'] {
-      transition-property: opacity, scale, translate;
-    }
   }
 }

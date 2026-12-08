@@ -137,7 +137,7 @@
   <input
     type="hidden"
     {% if name %}name="{{ name }}"{% endif %}
-    value='{{ hidden_value }}'
+    value='{{ hidden_value | escape }}'
     {% for key, value in hidden_input_attrs.items() %}
       {{ key }}="{{ value }}"
     {% endfor %}

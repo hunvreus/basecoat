@@ -6,10 +6,6 @@
 
   .dropdown-menu > [data-popover] {
     min-width: anchor-size(width);
-
-    &[aria-hidden='false'] {
-      transition-property: opacity, scale, translate;
-    }
   }
 
   .dropdown-menu [role='menu'] {

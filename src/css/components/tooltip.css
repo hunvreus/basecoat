@@ -4,7 +4,7 @@
     @apply relative;
 
     &:before {
-      @apply absolute block z-[60] w-fit max-w-xs origin-(--transform-origin) scale-95 truncate invisible opacity-0 transition-all pointer-events-none;
+      @apply absolute block z-[60] w-fit max-w-xs origin-(--transform-origin) scale-95 truncate invisible opacity-0 transition-all motion-reduce:transition-none pointer-events-none;
       /* Placement uses Tailwind before: utilities, which read --tw-content. */
       @apply content-[attr(data-tooltip)];
       @supports (content: attr(data-tooltip) / "") {
@@ -54,7 +54,7 @@
     }
 
     &[data-side='inline-start']:dir(rtl) {
-      @apply before:right-auto before:left-full before:mr-0 before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0;
+      @apply before:right-auto before:left-full before:mr-0 before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='inline-end'] {
@@ -62,7 +62,7 @@
     }
 
     &[data-side='inline-end']:dir(rtl) {
-      @apply before:left-auto before:right-full before:ml-0 before:mr-1.5 before:translate-x-2 hover:before:translate-x-0;
+      @apply before:left-auto before:right-full before:ml-0 before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='left'],

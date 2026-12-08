@@ -18,7 +18,7 @@
     @apply ms-auto flex shrink-0 items-center;
   }
   .code-block > div {
-    @apply absolute z-10 opacity-0 transition-opacity;
+    @apply absolute z-10 opacity-0 transition-opacity motion-reduce:transition-none;
   }
   .code-block:is(:hover, :focus-within) > div {
     @apply opacity-100;
@@ -73,8 +73,5 @@
   }
   @media (forced-colors: active) {
     .code-block:has(> pre:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .code-block > div { transition: none; }
   }
 }
