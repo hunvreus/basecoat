@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-08
+
+### Fixed
+
+- Kept popup Combobox search inputs focused when opening by clearing transition-hidden invisibility immediately on open. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/241).
+- Kept separate desktop and mobile Sidebar open states across viewport breakpoint changes and added mobile overlay focus management (scrolling the focused link into view on open, Tab wrapping, and focus restoration on close). Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/238) and [@memleakd](https://github.com/hunvreus/basecoat/issues/239).
+- Set `--radius: 0px` in the Lyra and Sera style packs (zeroing `--radius-xl` and `--radius-2xl` cleanly). Thanks to [@Jezda1337](https://github.com/hunvreus/basecoat/issues/244).
+- Honored `prefers-reduced-motion: reduce` across Popover, Dropdown Menu, Hover Card, Menubar, Navigation Menu, Tooltip, Dialog, Command, and Skeleton without style-pack transition utilities overriding it.
+- Fixed RTL keyboard arrow direction inside open Navigation Menu panels and RTL focus-visible slide offsets on `inline-start`/`inline-end` tooltips.
+- Sized Date Picker popovers to their calendar width instead of stretching to wider triggers, and added vertical spacing between stacked multi-month calendars on narrow viewports.
+- Dispatched `basecoat:initialized` from Calendar and Date Picker, and escaped hidden input values in the Jinja Combobox template.
+
+### Documentation
+
+- Added per-page descriptions, key usage rules in `llms.txt`, and `/.well-known/agent-skills/index.json` discovery for the Basecoat skill.
+- Replaced the payments table’s row action menu with a copy button that briefly shows a check after copying the payment ID.
+- Documented the JavaScript API and events on the Calendar and Date Picker pages.
+
 ## [1.4.1] - 2026-12-07
 
 ### Fixed
