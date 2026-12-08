@@ -85,8 +85,13 @@ test('replacing document.body cleans up detached components and initializes rest
   api.deferMutations()();
   assert.deepEqual(events, ['init first', 'destroy first', 'init second', 'init restored']);
 
-  // Simulate a DOM morph stripping data-*-initialized from a live element: initAll() restores markers without double-init.
+  // Simulate a DOM morph stripping data-*-initialized from a live element: refresh() and initAll() both restore markers without double-init.
   const live = document.getElementById('second');
+  live.removeAttribute('data-probe-initialized');
+  delete live.dataset.basecoatComponent;
+  api.refresh(live);
+  assert.equal(live.getAttribute('data-probe-initialized'), 'true');
+  assert.equal(live.dataset.basecoatComponent, 'probe');
   live.removeAttribute('data-probe-initialized');
   delete live.dataset.basecoatComponent;
   api.initAll();

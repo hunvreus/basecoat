@@ -204,12 +204,17 @@
 
   const refreshComponent = (element) => {
     if (!element) return;
+    const liveName = liveInstances.get(element);
+    if (liveName) {
+      element.setAttribute(`data-${liveName}-initialized`, 'true');
+      element.dataset.basecoatComponent = liveName;
+    }
     if (typeof element.refresh === 'function') {
       element.refresh();
       return;
     }
 
-    const componentName = liveInstances.get(element) || element.dataset?.basecoatComponent;
+    const componentName = liveName || element.dataset?.basecoatComponent;
     const component = componentName ? componentRegistry[componentName] : null;
     if (component?.refresh) {
       component.refresh(element);
