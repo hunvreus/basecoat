@@ -10,9 +10,7 @@
     > fieldset > label:has(small) > :is(input, kbd) { @apply mt-0.5 self-start; }
     > fieldset > label small { display: block; font-size: inherit; }
     > footer { @apply flex flex-wrap items-center; }
-    > footer > button { @apply min-h-11 sm:min-h-0; }
-    > footer > :is([data-skip], [data-next], [type="submit"]) { @apply ms-auto; }
-    > footer > [data-skip]:not([hidden]) ~ :is([data-next], [type="submit"]) { @apply ms-0; }
+    > footer button { @apply min-h-11 sm:min-h-0; }
     [hidden] { display: none; }
   }
 }

@@ -21,7 +21,11 @@
   }
 
   .item > figure:has(> img) {
-    @apply overflow-hidden [&_img]:size-full [&_img]:object-cover;
+    @apply overflow-hidden;
+  }
+
+  .item > figure > img {
+    @apply size-full object-cover;
   }
 
   .item > section {
@@ -40,11 +44,11 @@
     @apply flex basis-full items-center justify-between;
   }
 
-  .item :is(h2, h3, h4) {
+  .item > section > :is(h2, h3, h4) {
     @apply line-clamp-1 flex w-fit items-center;
   }
 
-  .item p {
+  .item > section > p {
     @apply text-muted-foreground line-clamp-2 text-start font-normal [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
   }
   @media (forced-colors: active) {

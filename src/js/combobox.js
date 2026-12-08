@@ -268,15 +268,17 @@ import { ensureId } from './internal/ensure-id.js';
     if (focusInput) (state.popover.contains(state.input) ? state.trigger : state.input)?.focus();
   };
 
-  const openPopover = (state) => {
+  const openPopover = (state, { preserveInput = false } = {}) => {
     const { root } = state;
     if (state.popover.getAttribute('aria-hidden') === 'false') return;
     document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
     root.refresh();
-    const selected = getSelection(state)[0];
-    if (state.valueTarget) state.input.value = '';
-    const search = !state.isMultiple && selected && state.input.value === selected.label ? '' : undefined;
-    filterOptions(state, { search });
+    if (!preserveInput) {
+      const selected = getSelection(state)[0];
+      if (state.valueTarget) state.input.value = '';
+      const search = !state.isMultiple && selected && state.input.value === selected.label ? '' : undefined;
+      filterOptions(state, { search });
+    }
     state.popover.setAttribute('aria-hidden', 'false');
     state.input.setAttribute('aria-expanded', 'true');
     state.trigger?.setAttribute('aria-expanded', 'true');
@@ -487,7 +489,14 @@ import { ensureId } from './internal/ensure-id.js';
     };
     const handleInputClick = () => openPopover(state);
     const handleInput = () => {
-      openPopover(state);
+      const { value, selectionStart, selectionEnd } = state.input;
+      openPopover(state, { preserveInput: true });
+      if (state.input.value !== value) {
+        state.input.value = value;
+        if (selectionStart !== null && selectionEnd !== null) {
+          try { state.input.setSelectionRange(selectionStart, selectionEnd); } catch (_) {}
+        }
+      }
       filterOptions(state);
       if (!state.isMultiple) {
         state.hiddenInput.value = '';

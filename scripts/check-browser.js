@@ -5,6 +5,12 @@ import { chromium, firefox, webkit } from 'playwright';
 
 const asset = name => fileURLToPath(new URL(`../dist/${name}`, import.meta.url));
 const expanded = locator => locator.getAttribute('aria-expanded');
+// With default keyboard settings, macOS WebKit uses Option+Tab to include links.
+function tabToLink(page) {
+  const macWebKit = process.platform === 'darwin' && page.context().browser().browserType().name() === 'webkit';
+  return page.keyboard.press(macWebKit ? 'Alt+Tab' : 'Tab');
+}
+
 async function load(page, markup, ...components) {
   await page.goto('about:blank');
   await page.setContent(markup);
@@ -601,6 +607,14 @@ async function combobox(page) {
   await page.locator('#outside').focus();
   assert.equal(await expanded(input), 'false');
 
+  // Typing into a focused closed combobox with a selected value must preserve typed text (#245).
+  await input.focus();
+  await input.fill('App');
+  assert.equal(await input.inputValue(), 'App');
+  assert.equal(await expanded(input), 'true');
+  assert.equal(await page.locator('.combobox [role="option"]:not([aria-hidden="true"])').count(), 1);
+  assert.equal(await page.locator('.combobox input[type=hidden]').inputValue(), '');
+
   // Popup combobox: clicking the trigger must focus the search input inside [data-popover] immediately.
   await load(page, `<div class="combobox"><button type="button" aria-haspopup="listbox" aria-expanded="false"><span data-value data-placeholder="Choose fruit">Choose fruit</span></button>
     <div data-popover aria-hidden="true"><input type="text" role="combobox" aria-expanded="false"><div role="listbox">
@@ -635,10 +649,13 @@ async function multipleSelection(page) {
 }
 
 async function navigation(page) {
-  await load(page, `<fieldset><nav class="navigation-menu"><ul><li><button aria-controls="first">First<svg viewBox="0 0 24 24"></svg></button></li>
-    <li hidden><button aria-controls="hidden-panel">Hidden</button></li><li><a href="#end">Last</a></li></ul>
-    <div data-popover><ul id="first"><li><a href="#one">A link with several words</a></li></ul>
-    <ul id="hidden-panel"><li><a href="#two">Two</a></li></ul></div></nav></fieldset>`, 'navigation-menu');
+  await load(page, `<fieldset><nav class="navigation-menu"><ul>
+    <li><button aria-controls="first">First<svg viewBox="0 0 24 24"></svg></button>
+      <div id="first" data-popover aria-hidden="true"><ul><li><a href="#one">A link with several words</a></li></ul></div></li>
+    <li hidden><button aria-controls="hidden-panel">Hidden</button>
+      <div id="hidden-panel" data-popover aria-hidden="true"><ul><li><a href="#two">Two</a></li></ul></div></li>
+    <li><a href="#end">Last</a></li>
+  </ul></nav></fieldset>`, 'navigation-menu');
   assert.equal(await page.locator('.navigation-menu button svg').first().evaluate(el => getComputedStyle(el).transitionProperty), 'none');
   const first = page.getByText('First', { exact: true });
   for (const dir of ['ltr', 'rtl']) {
@@ -650,7 +667,7 @@ async function navigation(page) {
     await page.keyboard.press('ArrowDown');
     await page.waitForFunction(() => document.activeElement.closest('#first'));
     assert.equal(await page.locator('#first a').evaluate(el => el.getClientRects().length), 1);
-    await page.keyboard.press('Tab');
+    await tabToLink(page);
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Last');
     assert.equal(await expanded(first), 'false');
   }
@@ -671,10 +688,10 @@ async function navigation(page) {
 }
 
 async function nestedEscape(page) {
-  await load(page, `<dialog><input id="outside-nav"><nav class="navigation-menu"><ul><li><button aria-controls="panel">Menu</button></li></ul>
-    <div data-popover><section id="panel"><div class="select"><button aria-expanded="false"><span>Pick</span></button>
+  await load(page, `<dialog><input id="outside-nav"><nav class="navigation-menu"><ul><li><button aria-controls="panel">Menu</button>
+    <div id="panel" data-popover aria-hidden="true"><section><div class="select"><button aria-expanded="false"><span>Pick</span></button>
     <div data-popover aria-hidden="true"><div role="listbox"><div role="option" data-value="a">A</div></div></div>
-    <input type="hidden"></div></section></div></nav></dialog>`, 'navigation-menu', 'select');
+    <input type="hidden"></div></section></div></li></ul></nav></dialog>`, 'navigation-menu', 'select');
   await page.locator('dialog').evaluate(el => el.showModal());
   const menu = page.getByText('Menu', { exact: true });
   await menu.focus();
@@ -710,9 +727,7 @@ async function hoverCard(page) {
   assert.equal(await panel.isVisible(), false);
   assert.equal(await panel.evaluate(el => getComputedStyle(el).scale), '0.95');
   await page.locator('#before').focus();
-  // macOS WebKit uses Option+Tab to include links with the default keyboard settings.
-  const macWebKit = process.platform === 'darwin' && page.context().browser().browserType().name() === 'webkit';
-  await page.keyboard.press(macWebKit ? 'Alt+Tab' : 'Tab');
+  await tabToLink(page);
   assert.ok(await trigger.evaluate(el => el === document.activeElement && el.matches(':focus-visible')));
   await panel.waitFor({ state: 'visible' });
   await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-popover]')).scale === '1');
@@ -1198,14 +1213,18 @@ async function sidebar(page) {
     <main style="min-height: 2000px">
       <button type="button" id="sb-toggle" style="margin-top: 250px" aria-controls="sb" onclick="document.getElementById('sb').toggle()">Toggle</button>
       <a id="page-link" href="#page">Page link</a>
-    </main>`, 'sidebar', 'dropdown-menu');
+    </main>
+    <div id="already-inert" inert>Locked</div>`, 'sidebar', 'dropdown-menu');
 
     const aside = page.locator('#sb');
+    const main = page.locator('main');
+    const alreadyInert = page.locator('#already-inert');
     const toggle = page.locator('#sb-toggle');
     const activeId = () => page.evaluate(() => document.activeElement?.id);
 
     // Desktop starts open and toggling on desktop does not steal focus from the trigger.
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    assert.equal(await main.evaluate(el => el.inert), false);
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
     await toggle.focus();
     await toggle.press('Enter');
@@ -1236,6 +1255,7 @@ async function sidebar(page) {
     };
     await toggle.press('Enter');
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    assert.equal(await main.evaluate(el => el.inert), true);
     await assertVisibleFocus('nav-current');
     await page.keyboard.press('Tab');
     assert.equal(await activeId(), 'nav-menu-trigger');
@@ -1256,18 +1276,26 @@ async function sidebar(page) {
     // Next Escape closes the mobile sidebar and restores focus to the trigger.
     await page.keyboard.press('Escape');
     assert.equal(await aside.getAttribute('aria-hidden'), 'true');
+    assert.equal(await main.evaluate(el => el.inert), false);
+    assert.equal(await alreadyInert.evaluate(el => el.inert), true);
     assert.equal(await activeId(), 'sb-toggle');
 
     // Backdrop click also closes mobile sidebar and restores focus to the trigger.
     await toggle.press('Enter');
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    assert.equal(await main.evaluate(el => el.inert), true);
     await page.mouse.click(450, 350);
     assert.equal(await aside.getAttribute('aria-hidden'), 'true');
+    assert.equal(await main.evaluate(el => el.inert), false);
     assert.equal(await activeId(), 'sb-toggle');
 
-    // Returning to desktop restores the previous desktop open state.
+    // Resizing from open mobile overlay back to desktop clears background inert.
+    await toggle.press('Enter');
+    assert.equal(await main.evaluate(el => el.inert), true);
     await page.setViewportSize({ width: 1024, height: 700 });
-    await page.waitForFunction(() => document.getElementById('sb').getAttribute('aria-hidden') === 'false');
+    await page.waitForFunction(() => !document.querySelector('main').inert);
+    assert.equal(await aside.getAttribute('aria-hidden'), 'false');
+    assert.equal(await alreadyInert.evaluate(el => el.inert), true);
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
   } finally {
     if (initialSize) await page.setViewportSize(initialSize);

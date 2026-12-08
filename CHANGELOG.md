@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Simplified Navigation Menu to nest each dropdown’s `<div data-popover>` inside its own `<li>` (preserving native DOM and Tab order), replaced the shared viewport with a lightweight Web Animations API panel morph between open triggers, and moved title + description link layouts to composition matching upstream shadcn/ui.
+- Removed implicit `<label><input>` choice-card styling from Field (keeping choice cards on `label:has(> .field)`), removed undocumented `[data-skip]`/`[data-next]` footer alignment rules from Questionnaire CSS, and removed dead Radix `[role=checkbox]` and `data-slot` selectors across Table, Card, Field, and Kbd.
+- Replaced Toast’s forced mount reflow with CSS `@starting-style` and focused Dropdown Menu panels synchronously on open.
+
+### Fixed
+
+- Preserved typed input when opening a closed Combobox that already has a selected value. Thanks to [@sgruendel](https://github.com/hunvreus/basecoat/issues/245).
+- Observed `document.documentElement` and tracked live component instances in a `WeakMap` so `document.body` replacements, restored HTML snapshots, and DOM morphs initialize and clean up reliably; added `inert` to closed popover templates/docs and a `refresh()` hook on Popover to resync `inert`. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/248).
+- Marked background page siblings `inert` while the mobile Sidebar overlay is open so screen readers cannot reach content behind it, restoring them before returning focus on close or desktop resize. Thanks to [@memleakd](https://github.com/hunvreus/basecoat/issues/249).
+- Fixed Input Group icon-button sizing across all style packs by targeting explicit `[data-size="icon-xs"]` instead of `:has(> svg):not(:has(> :not(svg)))`, which previously crushed text+icon buttons to `24×24`.
+- Scoped Item heading, paragraph, and figure-alignment selectors to direct `> section` children so nested popovers or dialogs inside an Item are not affected.
+- Replaced avoidable `:has()` selectors across Hover Card, Resizable, Combobox, Alert, Alert Dialog, Avatar Group, Code Block, Item, and Message with direct sibling or tighter selectors for faster style recalculation. Inspired by [@memleakd](https://github.com/hunvreus/basecoat/pull/236).
+
 ## [1.4.2] - 2026-12-08
 
 ### Fixed

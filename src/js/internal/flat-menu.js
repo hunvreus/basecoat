@@ -29,7 +29,6 @@ function revealItem(state, index) {
 
 export function handleItemKey(state, event, afterActivate) {
   if (!state.items.length) {
-    // Focus can still be on the trigger while the open animation runs.
     if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
     return;
   }

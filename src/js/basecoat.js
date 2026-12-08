@@ -8,6 +8,21 @@
   const queuedAdded = new Set();
   const queuedRemoved = new Set();
   const initializedInBatch = new Map();
+  const liveInstances = new WeakMap();
+
+  const isLiveInstance = (element, componentName) =>
+    liveInstances.get(element) === componentName || typeof element._destroy === 'function';
+
+  const clearStaleInSubtree = (rootNode) => {
+    const clean = (element) => {
+      const name = element.dataset?.basecoatComponent;
+      if (!name || isLiveInstance(element, name)) return;
+      element.removeAttribute(`data-${name}-initialized`);
+      delete element.dataset.basecoatComponent;
+    };
+    if (rootNode.nodeType === Node.ELEMENT_NODE) clean(rootNode);
+    for (const element of rootNode.querySelectorAll('[data-basecoat-component]')) clean(element);
+  };
 
   const registerComponent = (name, selectorOrOptions, initFunction) => {
     const options = typeof selectorOrOptions === 'object'
@@ -25,10 +40,17 @@
     const component = componentRegistry[componentName];
     if (!component) return;
 
+    if (liveInstances.get(element) === componentName) {
+      element.setAttribute(`data-${componentName}-initialized`, 'true');
+      element.dataset.basecoatComponent = componentName;
+      return;
+    }
+
     try {
       component.init(element);
       if (element.hasAttribute(`data-${componentName}-initialized`)) {
         element.dataset.basecoatComponent = componentName;
+        liveInstances.set(element, componentName);
       }
     } catch (error) {
       console.error(`Failed to initialize ${componentName}:`, error);
@@ -40,6 +62,7 @@
         }
       }
       delete element._destroy;
+      liveInstances.delete(element);
       element.removeAttribute(`data-${componentName}-initialized`);
       delete element.dataset.basecoatComponent;
     }
@@ -47,7 +70,8 @@
 
   const destroyComponent = (element) => {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
-    const componentName = element.dataset?.basecoatComponent;
+    const componentName = liveInstances.get(element) || element.dataset?.basecoatComponent;
+    liveInstances.delete(element);
 
     if (typeof element._destroy === 'function') {
       try {
@@ -74,6 +98,7 @@
 
   const initAllComponents = (options = {}) => {
     const force = options.force === true;
+    clearStaleInSubtree(document);
     Object.entries(componentRegistry).forEach(([name, { selector }]) => {
       getComponentElements(name, selector, force).forEach((element) => {
         const wasComponent = element.dataset?.basecoatComponent === name;
@@ -85,6 +110,7 @@
 
   // Keep a partially scanned root queued so release can rescan its final DOM.
   const initNewComponents = (node) => {
+    clearStaleInSubtree(node);
     for (const [name, { selector }] of Object.entries(componentRegistry)) {
       if (!initializedInBatch.has(name)) initializedInBatch.set(name, new WeakSet());
       const seen = initializedInBatch.get(name);
@@ -110,11 +136,14 @@
   const queueMutations = (mutations) => {
     mutations.forEach((mutation) => {
       mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.ELEMENT_NODE) queuedAdded.add(node);
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node === document.head || document.head?.contains(node)) return;
+        queuedAdded.add(node);
       });
       mutation.removedNodes.forEach((node) => {
         if (node.nodeType !== Node.ELEMENT_NODE || node.isConnected) return;
-        if (node.dataset?.basecoatComponent) queuedRemoved.add(node);
+        if (node === document.head) return;
+        if (liveInstances.has(node) || node.dataset?.basecoatComponent) queuedRemoved.add(node);
         node.querySelectorAll('[data-basecoat-component]').forEach(element => queuedRemoved.add(element));
       });
     });
@@ -133,7 +162,7 @@
           if (activeLeases) return;
           queuedRemoved.delete(element);
           if (!element.isConnected) {
-            initializedInBatch.get(element.dataset.basecoatComponent)?.delete(element);
+            initializedInBatch.get(liveInstances.get(element) || element.dataset?.basecoatComponent)?.delete(element);
             destroyComponent(element);
           }
         }
@@ -180,7 +209,7 @@
       return;
     }
 
-    const componentName = element.dataset?.basecoatComponent;
+    const componentName = liveInstances.get(element) || element.dataset?.basecoatComponent;
     const component = componentName ? componentRegistry[componentName] : null;
     if (component?.refresh) {
       component.refresh(element);
@@ -195,7 +224,7 @@
       processQueue();
     });
 
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
   };
 
   const stopObserver = () => {
@@ -214,6 +243,7 @@
     }
 
     const force = options.force === true;
+    clearStaleInSubtree(document);
     getComponentElements(componentName, component.selector, force).forEach((element) => {
       const wasComponent = element.dataset?.basecoatComponent === componentName;
       if (force) destroyComponent(element);

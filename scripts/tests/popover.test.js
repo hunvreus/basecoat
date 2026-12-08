@@ -24,7 +24,9 @@ test('Popover autofocus runs on open and leaves subsequent focus changes alone',
   });
   trigger.setAttribute('aria-expanded', 'false');
   const document = new EventTarget();
-  const basecoat = { register: (_name, _selector, init) => init(root) };
+  const basecoat = {
+    register: (_name, selectorOrOptions, init) => (typeof selectorOrOptions === 'function' ? selectorOrOptions : (init || selectorOrOptions.init))(root),
+  };
   let afterTab;
   vm.runInNewContext(source, {
     window: { basecoat }, document, CustomEvent,
@@ -56,6 +58,11 @@ test('Popover autofocus runs on open and leaves subsequent focus changes alone',
   root.dispatchEvent(Object.assign(new Event('keydown'), { key: 'Escape' }));
   assert.equal(trigger.getAttribute('aria-expanded'), 'false');
   assert.equal(focused, trigger);
+
+  // refresh() resyncs inert from aria-hidden after a DOM morph strips inert.
+  content.inert = false;
+  root.refresh();
+  assert.equal(content.inert, true);
 });
 
 test('Escape dismisses only the innermost open popup, including immediately after a click', () => {
@@ -86,7 +93,7 @@ test('Escape dismisses only the innermost open popup, including immediately afte
   outer.click();
   assert.equal(document.activeElement, outer);
   inner.click();
-  assert.equal(document.activeElement, inner);
+  assert.equal(document.activeElement, document.querySelector('[role="menu"]'));
   escape();
   assert.equal(inner.getAttribute('aria-expanded'), 'false');
   assert.equal(outer.getAttribute('aria-expanded'), 'true');

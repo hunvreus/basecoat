@@ -37,7 +37,7 @@
     }
   }
 
-  .hover-card:has(> :first-child:not(:disabled, [aria-disabled="true"]):focus-visible) > [data-popover],
+  .hover-card > :first-child:not(:disabled, [aria-disabled="true"]):focus-visible ~ [data-popover],
   .hover-card > [data-popover]:focus-within {
     @apply visible opacity-100 scale-100 delay-0;
 
@@ -46,7 +46,7 @@
   }
 
   @media (hover: hover) {
-    .hover-card > :first-child:not(:disabled, [aria-disabled="true"]):hover + [data-popover] {
+    .hover-card > :first-child:not(:disabled, [aria-disabled="true"]):hover ~ [data-popover] {
       @apply visible opacity-100 scale-100 delay-200;
 
       &:is(:not([data-side]), [data-side='top'], [data-side='bottom']) { @apply translate-y-0; }

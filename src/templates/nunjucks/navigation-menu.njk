@@ -1,4 +1,4 @@
-{# Top-level links and dropdown lists sharing one panel. #}
+{# Top-level navigation links and per-item dropdown popovers. #}
 {% macro navigation_menu(items, label="Main navigation", id=None, main_attrs={}, align=None) %}
 {% set id = id or ("navigation-menu-" ~ ((range(100, 1000) | random) * 1000 + (range(1000) | random))) %}
 <nav id="{{ id }}" class="navigation-menu {{ main_attrs.class }}" aria-label="{{ label }}" {% for key, value in main_attrs %}{% if key != 'class' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>
@@ -6,26 +6,31 @@
     {% for item in items %}
     {% set list_attrs = item.list_attrs or {} %}
     {% set panel_id = list_attrs.id or (id ~ "-" ~ loop.index) %}
-    <li>{% if item.items | length %}<button type="button" aria-controls="{{ panel_id }}" aria-expanded="false">{{ item.label }} <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button>{% else %}<a href="{{ item.url }}">{{ item.label }}</a>{% endif %}</li>
-    {% endfor %}
-  </ul>
-  <div data-popover{% if align %} data-align="{{ align }}"{% endif %} aria-hidden="true">
-    {% for item in items %}
-    {% set list_attrs = item.list_attrs or {} %}
-    {% set panel_id = list_attrs.id or (id ~ "-" ~ loop.index) %}
+    {% set item_align = item.align or align %}
     {% if item.items | length %}
-    <ul id="{{ panel_id }}" aria-hidden="true"{% for key, value in list_attrs %}{% if key != 'id' and key != 'aria-hidden' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>
-      {% for link in item.items %}
-      <li>
-        <a href="{{ link.url }}">
-          {% if link.icon %}{{ link.icon | safe }}{% endif %}{{ link.label }}
-          {% if link.description %}<p>{{ link.description }}</p>{% endif %}
-        </a>
-      </li>
-      {% endfor %}
-    </ul>
+    <li>
+      <button type="button" aria-controls="{{ panel_id }}" aria-expanded="false">{{ item.label }} <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg></button>
+      <div id="{{ panel_id }}" data-popover{% if item_align %} data-align="{{ item_align }}"{% endif %} aria-hidden="true" inert>
+        <ul{% for key, value in list_attrs %}{% if key != 'id' and key != 'aria-hidden' %} {{ key }}="{{ value }}"{% endif %}{% endfor %}>
+          {% for link in item.items %}
+          <li>
+            <a href="{{ link.url }}"{% if link.description %} class="flex-col items-start gap-1"{% endif %}>
+              {% if link.description %}
+              <div class="flex items-center gap-1.5 font-medium leading-none">{% if link.icon %}{{ link.icon | safe }}{% endif %}{{ link.label }}</div>
+              <p class="line-clamp-2 leading-snug text-muted-foreground">{{ link.description }}</p>
+              {% else %}
+              {% if link.icon %}{{ link.icon | safe }}{% endif %}{{ link.label }}
+              {% endif %}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </li>
+    {% else %}
+    <li><a href="{{ item.url }}">{{ item.label }}</a></li>
     {% endif %}
     {% endfor %}
-  </div>
+  </ul>
 </nav>
 {% endmacro %}

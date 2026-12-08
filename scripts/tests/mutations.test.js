@@ -71,3 +71,34 @@ test('stopping during deferral cleans up removals and leaves additions for expli
   assert.deepEqual(events, ['init before', 'destroy before', 'init after']);
   api.stop();
 });
+
+test('replacing document.body cleans up detached components and initializes restored snapshots', () => {
+  const { api, document, events } = setup();
+  document.body.innerHTML = '<i id="first" class="probe"></i>';
+  api.deferMutations()();
+  assert.deepEqual(events, ['init first']);
+
+  // Simulate Turbo Drive / HTMX swapping <body> with a fresh body and a cached snapshot carrying stale markers.
+  const nextBody = document.createElement('body');
+  nextBody.innerHTML = '<i id="second" class="probe"></i><i id="restored" class="probe" data-probe-initialized="true" data-basecoat-component="probe"></i>';
+  document.body.replaceWith(nextBody);
+  api.deferMutations()();
+  assert.deepEqual(events, ['init first', 'destroy first', 'init second', 'init restored']);
+
+  // Simulate a DOM morph stripping data-*-initialized from a live element: initAll() restores markers without double-init.
+  const live = document.getElementById('second');
+  live.removeAttribute('data-probe-initialized');
+  delete live.dataset.basecoatComponent;
+  api.initAll();
+  assert.equal(live.getAttribute('data-probe-initialized'), 'true');
+  assert.equal(live.dataset.basecoatComponent, 'probe');
+  assert.deepEqual(events, ['init first', 'destroy first', 'init second', 'init restored']);
+
+  // Forced reinit still destroys and reinitializes live instances cleanly.
+  api.init('probe', { force: true });
+  assert.deepEqual(events, [
+    'init first', 'destroy first', 'init second', 'init restored',
+    'destroy second', 'init second', 'destroy restored', 'init restored',
+  ]);
+  api.stop();
+});

@@ -31,11 +31,12 @@
   .resizable:has(> [role='separator'][aria-orientation='horizontal']) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: var(--_resizable-tracks);
-    > [role='separator'] {
-      @apply cursor-row-resize;
-      &::before { @apply h-6 w-full; }
-      &::after { @apply rotate-90; }
-      @media (pointer: fine) { &::before { @apply h-1; } }
-    }
+  }
+
+  .resizable > [role='separator'][aria-orientation='horizontal'] {
+    @apply cursor-row-resize;
+    &::before { @apply h-6 w-full; }
+    &::after { @apply rotate-90; }
+    @media (pointer: fine) { &::before { @apply h-1; } }
   }
 }

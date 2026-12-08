@@ -245,7 +245,7 @@
   }
 
 
-  .alert:has(> svg) > :is(h2, h3, h4, h5, h6, strong, [data-title]) {
+  .alert > svg ~ :is(h2, h3, h4, h5, h6, strong, [data-title]) {
     @apply col-start-2;
   }
   .alert > :is(section, div, p):not([data-title]) {
@@ -293,11 +293,11 @@
     @apply bg-muted text-muted-foreground size-8 rounded-full text-xs [&>svg]:size-4;
   }
 
-  .avatar-group:has(> .avatar[data-size='sm']) > [data-count] {
+  .avatar-group > .avatar[data-size='sm'] ~ [data-count] {
     @apply size-6 [&>svg]:size-3;
   }
 
-  .avatar-group:has(> .avatar[data-size='lg']) > [data-count] {
+  .avatar-group > .avatar[data-size='lg'] ~ [data-count] {
     @apply size-10 [&>svg]:size-5;
   }
 
@@ -942,7 +942,7 @@
 
   /* Field */
   .fieldset {
-    @apply gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3;
+    @apply gap-4;
 
     &:has(> [role='radiogroup']),
     &:has(> [role='group'] > .field > input[type='checkbox']:not([role='switch'])) {
@@ -960,9 +960,7 @@
 
     &[role='radiogroup'],
     &:has(> .field > input[type='checkbox']:not([role='switch'])),
-    &:has(> .field > input[type='radio']),
-    &[data-slot='checkbox-group'],
-    &[data-slot='radio-group'] {
+    &:has(> .field > input[type='radio']) {
       @apply gap-3;
     }
   }
@@ -986,18 +984,9 @@
     @apply has-[:checked]:bg-primary/5 has-[:checked]:border-primary/30 dark:has-[:checked]:border-primary/20 dark:has-[:checked]:bg-primary/10 gap-2 leading-snug in-data-[disabled=true]:opacity-50;
   }
 
-  .field > label:has(input[type='radio']),
-  .field > label:has(input[type='checkbox']),
-  .field > label:has(input[role='switch']),
   .field > label:has(> .field),
   label:has(> .field) {
     @apply rounded-none border;
-  }
-
-  .field > label:has(input[type='radio']),
-  .field > label:has(input[type='checkbox']),
-  .field > label:has(input[role='switch']) {
-    @apply p-2;
   }
 
   :is(.field > label, label:has(> .field)) > .field {
@@ -1149,7 +1138,7 @@
   }
 
 
-  .input-group > :is(button, [role='group'] > button, header > button, footer > button):has(> svg):not(:has(> :not(svg))) {
+  .input-group > :is(button, [role='group'] > button, header > button, footer > button)[data-size='icon-xs'] {
     @apply size-6 rounded-none p-0;
   }
 
@@ -1189,8 +1178,8 @@
   .message > div:last-child > :is(header, footer) {
     @apply px-2.5 text-xs font-medium text-muted-foreground;
   }
-  .message:has(.bubble[data-variant='ghost']) > div:last-child > :is(header, footer) { @apply px-0; }
-  .message:has(> div:last-child > footer) > .avatar { @apply -translate-y-8; }
+  .message > div:last-child:has(> .bubble[data-variant='ghost']) > :is(header, footer) { @apply px-0; }
+  .message > .avatar:has(+ div > footer) { @apply -translate-y-8; }
 
   /* Trace */
   .trace { @apply gap-2; }
@@ -1255,12 +1244,13 @@
     @apply gap-2;
   }
 
-  .item:has(p) > figure {
+  .item > figure:has(~ section > p),
+  .item > section:has(> p) ~ figure {
     @apply translate-y-0.5 self-start;
   }
 
-  .item > figure:has(> svg:only-child) {
-    @apply [&_svg:not([class*='size-'])]:size-4;
+  .item > figure > svg:only-child:not([class*='size-']) {
+    @apply size-4;
   }
 
   .item > figure:has(> img) {
@@ -1283,15 +1273,15 @@
     @apply gap-0;
   }
 
-  .item :is(h2, h3, h4) {
+  .item > section > :is(h2, h3, h4) {
     @apply gap-2 text-xs font-medium underline-offset-4;
   }
 
-  .item p {
+  .item > section > p {
     @apply text-xs/relaxed;
   }
 
-  .item[data-size='xs'] p {
+  .item[data-size='xs'] > section > p {
     @apply text-xs/relaxed;
   }
 
@@ -1318,7 +1308,7 @@
 
   /* Kbd */
   .kbd {
-    @apply bg-muted text-muted-foreground in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 h-5 w-fit min-w-5 gap-1 rounded-none px-1 font-sans text-xs font-medium [&_svg:not([class*='size-'])]:size-3;
+    @apply bg-muted text-muted-foreground h-5 w-fit min-w-5 gap-1 rounded-none px-1 font-sans text-xs font-medium [&_svg:not([class*='size-'])]:size-3;
   }
 
   /* Label */
@@ -1460,11 +1450,11 @@
   }
 
   .table th {
-    @apply text-foreground h-10 px-2 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0;
+    @apply text-foreground h-10 px-2 text-start align-middle font-medium whitespace-nowrap;
   }
 
   .table td {
-    @apply p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0;
+    @apply p-2 align-middle whitespace-nowrap;
   }
 
   .table caption {
@@ -1784,9 +1774,9 @@
   .code-block[data-size='sm'] > div { @apply top-1.5 end-1.5; }
   .code-block > div > button { @apply bg-background ring-1 ring-foreground/10; }
   .code-block > pre { @apply leading-relaxed; padding: var(--_code-padding); }
-  .code-block:has(> header) > pre { @apply pt-2; }
-  .code-block:has(> footer) > pre { @apply pb-2; }
-  .code-block[data-size='sm']:has(> header) > pre { @apply pt-1.5; }
+  .code-block > header ~ pre { @apply pt-2; }
+  .code-block > pre:has(~ footer) { @apply pb-2; }
+  .code-block[data-size='sm'] > header ~ pre { @apply pt-1.5; }
   .code-block > pre > code > span { margin-inline: calc(-1 * var(--_code-padding)); padding-inline: var(--_code-padding); }
   .code-block > pre > code > span::before { @apply text-end text-muted-foreground; }
 
@@ -1812,14 +1802,11 @@
   .navigation-menu > ul > li > button[aria-expanded='true'],
   .navigation-menu > ul > li > a[aria-current='page'] { @apply bg-muted/50; }
   .navigation-menu > ul > li > button > svg:last-child { @apply relative top-px ms-1 size-3 duration-300; }
-  .navigation-menu > [data-popover] { @apply bg-popover text-popover-foreground ring-foreground/10 rounded-none shadow ring-1 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]; }
+  .navigation-menu > ul > li > [data-popover] { @apply bg-popover text-popover-foreground ring-foreground/10 rounded-none p-1 shadow ring-1; }
   .navigation-menu > ul > li > button[aria-expanded='true']:is(:hover, :focus),
-  .navigation-menu > [data-popover] a[aria-current='page']:is(:hover, :focus) { @apply bg-muted; }
-  .navigation-menu > [data-popover] a[aria-current='page'] { @apply bg-muted/50; }
-  .navigation-menu > [data-popover] > [id] { @apply p-1 duration-300; }
-  .navigation-menu > [data-popover] a { @apply focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-none p-2 text-xs transition-all outline-none focus-visible:ring-1 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4; }
-  .navigation-menu > [data-popover] a:has(> p) { @apply gap-y-1 font-medium leading-none; }
-  .navigation-menu > [data-popover] a > p { @apply line-clamp-2 font-normal leading-normal text-muted-foreground; }
+  .navigation-menu > ul > li > [data-popover] a[aria-current='page']:is(:hover, :focus) { @apply bg-muted; }
+  .navigation-menu > ul > li > [data-popover] a[aria-current='page'] { @apply bg-muted/50; }
+  .navigation-menu > ul > li > [data-popover] a { @apply focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-none p-2 text-xs transition-[color,background-color,box-shadow] motion-reduce:transition-none outline-none focus-visible:ring-1 focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4; }
 
 
   /* Calendar */

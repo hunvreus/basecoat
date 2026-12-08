@@ -214,8 +214,6 @@
       if (!element.isConnected) updateStack();
     };
     updateStack();
-    // Flush the initial offscreen position before transitioning to the stack.
-    element.getBoundingClientRect();
     element.dataset.toastInitialized = 'true';
     element.dataset.basecoatComponent = 'toast';
   }

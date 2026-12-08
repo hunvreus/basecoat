@@ -69,16 +69,8 @@
   }
 
   .field > label:has(> .field),
-  .field > label:has(input[type='radio']),
-  .field > label:has(input[type='checkbox']),
-  .field > label:has(input[role='switch']),
   label:has(> .field) {
-    @apply w-full;
-  }
-
-  .field > label:has(> .field),
-  label:has(> .field) {
-    @apply flex-col;
+    @apply w-full flex-col;
   }
 
   .fieldset legend + p,

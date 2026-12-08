@@ -273,14 +273,14 @@ Pass `menus` as a list of objects with `label`, `items`, and an optional `align`
 
 ### `navigation_menu()`
 
-Pass `items` as top-level links with `label` and `url`, or dropdowns with `label` and an `items` list of links. Dropdown links can include `description` text and a trusted HTML `icon`. Use `list_attrs` on a dropdown to add attributes such as a width class to its list. Dropdown content supports one level of links.
+Pass `items` as top-level links with `label` and `url`, or dropdowns with `label` and an `items` list of links. Dropdown links can include `description` text and a trusted HTML `icon`. Use `align` on an item (or on the macro as a default) to control popover alignment, and `list_attrs` on a dropdown to add attributes such as a width class to its list. Dropdown content supports one level of links.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `array` | Required | Top-level links and dropdowns. |
-| `align` | `string` | `None` / `none` | Shared panel alignment. Omit for `start`, or pass `start`, `center`, or `end`. |
+| `items` | `array` | Required | Top-level links and dropdowns (each dropdown supports `align` and `list_attrs`). |
+| `align` | `string` | `None` / `none` | Default panel alignment (`start`, `center`, or `end`). Omit for `start`. |
 | `label` | `string` | `Main navigation` | Accessible name for the navigation landmark. |
-| `id` | `string` | Generated | Root ID, used to generate panel list IDs. |
+| `id` | `string` | Generated | Root ID, used to generate panel IDs. |
 | `main_attrs` | `object` | `{}` | Additional root attributes. |
 
 ```jinja

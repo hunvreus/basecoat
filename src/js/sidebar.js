@@ -19,9 +19,30 @@
     let desktopOpen = initialOpen;
     let mobileOpen = sidebarComponent.dataset.initialMobileOpen === 'true';
     let opener;
+    const inertSiblings = new Set();
     const isMobile = () => Boolean(mediaQuery?.matches);
     const isOpen = () => (isMobile() ? mobileOpen : desktopOpen);
     const getNav = () => sidebarComponent.querySelector(':scope > nav');
+
+    const clearBackgroundInert = () => {
+      for (const el of inertSiblings) el.inert = false;
+      inertSiblings.clear();
+    };
+
+    const setBackgroundInert = (active) => {
+      clearBackgroundInert();
+      if (!active) return;
+      let current = sidebarComponent;
+      while (current && current !== document.body && current.parentElement) {
+        for (const sibling of current.parentElement.children) {
+          if (sibling !== current && !sibling.inert && sibling.tagName !== 'SCRIPT' && sibling.tagName !== 'STYLE') {
+            sibling.inert = true;
+            inertSiblings.add(sibling);
+          }
+        }
+        current = current.parentElement;
+      }
+    };
 
     const updateState = () => {
       const open = isOpen();
@@ -32,6 +53,7 @@
         }
       }
       sidebarComponent.toggleAttribute('inert', !open);
+      setBackgroundInert(isMobile() && open);
     };
 
     const focusSidebar = () => {
@@ -114,6 +136,7 @@
     sidebarComponent.addEventListener('click', handleClick);
 
     sidebarComponent._destroy = () => {
+      clearBackgroundInert();
       mediaQuery?.removeEventListener('change', handleMediaChange);
       document.removeEventListener('keydown', handleKeydown);
       sidebarComponent.removeEventListener('click', handleClick);

@@ -52,9 +52,9 @@ test('menu templates share item rendering and wire their controls', () => {
   assert.doesNotMatch(html, /nav-[23]/);
   assert.match(html, /aria-controls="nav-1"/);
   assert.match(html, /aria-controls="nav-1"[^>]*>Docs\s+<svg aria-hidden="true"/);
-  assert.match(html, /<ul id="nav-1" aria-hidden="true" class="w-96">/);
+  assert.match(html, /<div id="nav-1" data-popover data-align="center" aria-hidden="true" inert>\s*<ul class="w-96">/);
   assert.match(html, /<svg aria-hidden="true"><\/svg>/);
-  assert.match(html, /<p>Start &lt;here&gt;<\/p>/);
+  assert.match(html, /<p class="line-clamp-2 leading-snug text-muted-foreground">Start &lt;here&gt;<\/p>/);
   assert.equal((html.match(/<kbd>⌘O<\/kbd>/g) || []).length, 3);
   assert.equal((html.match(/<kbd>⌘N<\/kbd>/g) || []).length, 3);
   assert.equal((html.match(/role="menuitemcheckbox" aria-checked="true"/g) || []).length, 3);

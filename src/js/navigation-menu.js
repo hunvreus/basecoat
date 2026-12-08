@@ -3,11 +3,12 @@ import { isDisabled } from './internal/flat-menu.js';
   const init = root => {
     if (root.dataset.navigationMenuInitialized) return;
     const list = root.querySelector(':scope > ul');
-    const viewport = root.querySelector(':scope > [data-popover]');
-    if (!list || !viewport) return;
-    const triggers = Array.from(list.querySelectorAll(':scope > li > button[aria-controls]'));
-    const panels = new Map(triggers.map(trigger => [trigger, document.getElementById(trigger.getAttribute('aria-controls'))])
-      .filter(([, panel]) => panel && panel.parentElement === viewport));
+    if (!list) return;
+    const triggers = Array.from(list.querySelectorAll(':scope > li > button'));
+    const panels = new Map(triggers.map(trigger => [
+      trigger,
+      trigger.parentElement?.querySelector(':scope > [data-popover]'),
+    ]).filter(([, panel]) => panel));
     if (!panels.size) return;
 
     const controller = new AbortController();
@@ -22,56 +23,84 @@ import { isDisabled } from './internal/flat-menu.js';
       el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible' && !el.closest('[inert]');
     const topItems = () => Array.from(list.querySelectorAll(':scope > li > :is(button, a[href])')).filter(available);
     const focusable = panel => Array.from(panel.querySelectorAll('a[href], button')).filter(available);
-    const sizeViewport = () => {
-      if (!active) return;
-      const panel = panels.get(active);
-      viewport.style.width = `${panel.offsetWidth}px`;
-      viewport.style.height = `${panel.offsetHeight}px`;
-    };
+    const cancelAnimations = el => el?.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
+    const reducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
     const close = (restoreFocus = false) => {
       clearTimers();
       if (!active) return;
       const trigger = active;
       const panel = panels.get(trigger);
+      cancelAnimations(panel);
+      delete panel.dataset.instant;
       trigger.setAttribute('aria-expanded', 'false');
       panel.setAttribute('aria-hidden', 'true');
       panel.inert = true;
-      viewport.setAttribute('aria-hidden', 'true');
       active = null;
       hoverOpened = false;
       if (restoreFocus) trigger.focus({ preventScroll: true });
     };
+
     const show = (trigger, fromHover = false) => {
       clearTimers();
-      if (isDisabled(trigger)) return;
-      if (active === trigger) return;
-      const previous = active;
+      if (isDisabled(trigger) || active === trigger) return;
       const panel = panels.get(trigger);
       if (!panel) return;
-      const direction = previous && triggers.indexOf(trigger) < triggers.indexOf(previous) ? -1 : 1;
+      const previous = active;
+      let from = null;
       if (previous) {
         const oldPanel = panels.get(previous);
+        from = oldPanel.getBoundingClientRect();
+        cancelAnimations(oldPanel);
+        oldPanel.dataset.instant = '';
         previous.setAttribute('aria-expanded', 'false');
         oldPanel.setAttribute('aria-hidden', 'true');
         oldPanel.inert = true;
-        oldPanel.dataset.motion = direction > 0 ? 'exit-start' : 'exit-end';
+        requestAnimationFrame(() => { if (oldPanel !== panels.get(active)) delete oldPanel.dataset.instant; });
       }
       document.dispatchEvent(new CustomEvent('basecoat:popover', { detail: { source: root } }));
       active = trigger;
       hoverOpened = fromHover;
-      panel.dataset.motion = previous ? (direction > 0 ? 'enter-end' : 'enter-start') : 'initial';
+      cancelAnimations(panel);
+
+      if (from && from.width > 0 && from.height > 0 && typeof panel.animate === 'function' && !reducedMotion()) {
+        panel.dataset.instant = '';
+        panel.inert = false;
+        panel.setAttribute('aria-hidden', 'false');
+        trigger.setAttribute('aria-expanded', 'true');
+        const to = panel.getBoundingClientRect();
+        requestAnimationFrame(() => delete panel.dataset.instant);
+        if (to.width > 0 && to.height > 0) {
+          const timing = { duration: 350, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+          panel.animate([
+            { width: `${from.width}px`, height: `${from.height}px`, transform: `translate3d(${from.left - to.left}px, ${from.top - to.top}px, 0)`, overflow: 'hidden' },
+            { width: `${to.width}px`, height: `${to.height}px`, transform: 'translate3d(0px, 0px, 0)', overflow: 'hidden' },
+          ], timing);
+          const dir = (triggers.indexOf(trigger) < triggers.indexOf(previous) ? -1 : 1) * (getComputedStyle(root).direction === 'rtl' ? -1 : 1);
+          for (const child of panel.children || []) {
+            const width = `${child.offsetWidth}px`;
+            child.animate?.([
+              { opacity: 0, translate: `${dir * 16}px 0`, width },
+              { opacity: 1, translate: '0 0', width },
+            ], timing);
+          }
+        }
+        return;
+      }
+
+      delete panel.dataset.instant;
       panel.inert = false;
       panel.setAttribute('aria-hidden', 'false');
       trigger.setAttribute('aria-expanded', 'true');
-      viewport.setAttribute('aria-hidden', 'false');
-      sizeViewport();
-      requestAnimationFrame(() => { if (active === trigger) panel.dataset.motion = 'active'; });
     };
+
     const scheduleClose = () => {
-      clearTimeout(openTimer);
-      clearTimeout(closeTimer);
-      closeTimer = setTimeout(() => { if (hoverOpened && !root.matches(':hover') && !panels.get(active)?.contains(document.activeElement)) close(); }, 50);
+      clearTimers();
+      closeTimer = setTimeout(() => {
+        if (hoverOpened && !root.matches(':hover') && !panels.get(active)?.contains(document.activeElement)) close();
+      }, 50);
     };
+
     for (const [trigger, panel] of panels) {
       trigger.setAttribute('aria-expanded', 'false');
       panel.setAttribute('aria-hidden', 'true');
@@ -88,14 +117,16 @@ import { isDisabled } from './internal/flat-menu.js';
         if (active === trigger && hoverOpened) { hoverOpened = false; return; }
         if (active === trigger) close(); else show(trigger);
       }, { signal });
+      panel.addEventListener('click', event => { if (event.target.closest('a')) close(); }, { signal });
     }
+
     for (const link of list.querySelectorAll(':scope > li > a')) {
       link.addEventListener('pointerenter', event => {
         if (event.pointerType === 'mouse') close();
       }, { signal });
     }
+
     root.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') scheduleClose(); }, { signal });
-    window.addEventListener('resize', sizeViewport, { signal });
     root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') clearTimeout(closeTimer); }, { signal });
     // WebKit clears focus while pressing a link. Let its click finish before hiding the panel.
     root.addEventListener('mousedown', event => { pressingInside = event.button === 0; }, { signal });
@@ -104,11 +135,17 @@ import { isDisabled } from './internal/flat-menu.js';
     root.addEventListener('dragstart', endPress, { signal });
     window.addEventListener('blur', endPress, { signal });
     root.addEventListener('focusout', event => {
-      if (pressingInside && !event.relatedTarget) return;
-      requestAnimationFrame(() => {
-        if (!root.contains(document.activeElement) && (!hoverOpened || !root.matches(':hover'))) close();
-      });
+      if (!active || (pressingInside && !event.relatedTarget)) return;
+      const check = () => {
+        if (active && !active.parentElement?.contains(document.activeElement) && (!hoverOpened || !root.matches(':hover'))) close();
+      };
+      if (event.relatedTarget) {
+        if (!active.parentElement?.contains(event.relatedTarget) && (!hoverOpened || !root.matches(':hover'))) close();
+      } else {
+        requestAnimationFrame(check);
+      }
     }, { signal });
+
     root.addEventListener('keydown', event => {
       if (event.defaultPrevented) return;
       if (event.key === 'Escape' && active) {
@@ -130,24 +167,6 @@ import { isDisabled } from './internal/flat-menu.js';
         }
         return;
       }
-      if (event.key === 'Tab' && active) {
-        const links = focusable(panels.get(active));
-        if (!event.shiftKey && event.target === active && links.length) {
-          event.preventDefault();
-          links[0].focus();
-          return;
-        }
-        if (event.shiftKey && event.target === links[0]) {
-          event.preventDefault();
-          active.focus();
-          return;
-        }
-        if (!event.shiftKey && event.target === links.at(-1)) {
-          const items = topItems();
-          const next = items[items.indexOf(active) + 1];
-          if (next) { event.preventDefault(); close(); next.focus(); }
-        }
-      }
       const items = topItems();
       const index = items.indexOf(event.target);
       if (index < 0) return;
@@ -161,20 +180,19 @@ import { isDisabled } from './internal/flat-menu.js';
         event.preventDefault();
         show(event.target);
         const trigger = event.target;
-        requestAnimationFrame(() => requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
           if (active === trigger && document.activeElement === trigger) focusable(panels.get(trigger))[0]?.focus();
-        }));
+        });
         return;
       } else return;
       event.preventDefault();
       items[next].focus();
       if (active) { if (panels.has(items[next])) show(items[next]); else close(); }
     }, { signal });
-    viewport.addEventListener('click', event => { if (event.target.closest('a')) close(); }, { signal });
+
     document.addEventListener('click', event => { if (!root.contains(event.target)) close(); }, { signal });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !event.defaultPrevented && active && !root.contains(event.target)) close(); }, { signal });
     document.addEventListener('basecoat:popover', event => { if (!root.contains(event.detail?.source)) close(); }, { signal });
-    viewport.setAttribute('aria-hidden', 'true');
     root.dataset.navigationMenuInitialized = 'true';
     root._destroy = () => { close(); controller.abort(); };
     root.dispatchEvent(new CustomEvent('basecoat:initialized'));

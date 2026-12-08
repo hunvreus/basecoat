@@ -41,6 +41,7 @@
     id="{{ id }}-popover"
     data-popover
     aria-hidden="true"
+    inert
     {% for key, value in popover_attrs.items() %}
       {{ key }}="{{ value }}"
     {% endfor %}

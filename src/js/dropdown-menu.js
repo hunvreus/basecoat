@@ -47,13 +47,7 @@ import { getItems, guardMenuClick, ownsMenuKey, selectMenuItem } from './interna
     state.trigger.setAttribute('aria-expanded', 'true');
     state.popover.setAttribute('aria-hidden', 'false');
     root.refresh();
-    if (!root.contains(document.activeElement)) state.trigger.focus({ preventScroll: true });
-    const focusedOnOpen = document.activeElement;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (state.trigger.getAttribute('aria-expanded') === 'true' && document.activeElement === focusedOnOpen) {
-        state.menu.focus({ preventScroll: true });
-      }
-    }));
+    state.menu.focus({ preventScroll: true });
 
     if (initialSelection && state.items.length > 0) {
       setActiveItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);

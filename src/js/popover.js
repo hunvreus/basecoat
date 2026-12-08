@@ -83,6 +83,10 @@
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('basecoat:popover', handleDocumentPopover);
 
+    popoverComponent.refresh = () => {
+      content.inert = content.getAttribute('aria-hidden') === 'true';
+    };
+
     popoverComponent._destroy = () => {
       content.inert = initiallyInert;
       trigger.removeEventListener('click', handleTriggerClick);
@@ -90,6 +94,7 @@
       popoverComponent.removeEventListener('keydown', handleTab, true);
       document.removeEventListener('click', handleDocumentClick);
       document.removeEventListener('basecoat:popover', handleDocumentPopover);
+      delete popoverComponent.refresh;
     };
 
     popoverComponent.dataset.popoverInitialized = true;
@@ -97,6 +102,10 @@
   };
 
   if (window.basecoat) {
-    window.basecoat.register('popover', '.popover:not([data-popover-initialized])', initPopover);
+    window.basecoat.register('popover', {
+      selector: '.popover:not([data-popover-initialized])',
+      init: initPopover,
+      refresh: (el) => el.refresh?.(),
+    });
   }
 })();

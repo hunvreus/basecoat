@@ -26,10 +26,10 @@ class SelectTest(unittest.TestCase):
                      menu_template="dropdown-menu.html.jinja")
         self.assertNotIn('data-align=', plain)
         nav = env.get_template("navigation-menu.html.jinja").module.navigation_menu
-        html = nav([{"label": "Help", "url": "/help", "items": []}], align="center")
+        html = nav([{"label": "Docs", "items": [{"label": "Intro", "url": "/"}]}, {"label": "Help", "url": "/help", "items": []}], align="center")
         self.assertIn('data-popover data-align="center"', html)
         self.assertIn('<a href="/help">Help</a>', html)
-        self.assertNotIn('aria-controls=', html)
+        self.assertEqual(html.count('aria-controls='), 1)
 
     def test_optional_group_label_in_strict_menus(self):
         root = Path(__file__).resolve().parents[2] / "src/templates/jinja"
