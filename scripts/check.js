@@ -1,6 +1,7 @@
 // Cheap sanity checks. Run after a build.
 //   node scripts/check.js        package: every export target exists, JS parses, min CSS keeps all selectors
 //   node scripts/check.js site   docs site: site/dist built, llms.txt links to .md exports
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -209,6 +210,18 @@ function checkSite() {
       html.includes('aria-multiselectable="true"') && html.includes('class="combobox') && html.includes('role="option"')
     )) {
       errors.push(`${file} is missing the multiple-selection Combobox example`);
+    }
+  }
+  const skillIndexPath = path.join(dist, '.well-known/agent-skills/index.json');
+  const skillDocPath = path.join(dist, '.well-known/agent-skills/basecoat/SKILL.md');
+  if (!fs.existsSync(skillIndexPath) || !fs.existsSync(skillDocPath)) {
+    errors.push('Missing .well-known/agent-skills discovery files in site/dist');
+  } else {
+    const index = JSON.parse(fs.readFileSync(skillIndexPath, 'utf8'));
+    const entry = index.skills?.find(skill => skill.name === 'basecoat');
+    const digest = `sha256:${crypto.createHash('sha256').update(fs.readFileSync(skillDocPath)).digest('hex')}`;
+    if (!entry || entry.type !== 'skill-md' || !entry.url?.endsWith('/.well-known/agent-skills/basecoat/SKILL.md') || entry.digest !== digest) {
+      errors.push('.well-known/agent-skills/index.json does not match the built SKILL.md');
     }
   }
 }

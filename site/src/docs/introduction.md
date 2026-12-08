@@ -1,3 +1,7 @@
+---
+description: "Overview of Basecoat: shadcn/ui-style components in semantic HTML, Tailwind CSS, and vanilla JavaScript."
+---
+
 # Introduction
 
 ## Why Basecoat?

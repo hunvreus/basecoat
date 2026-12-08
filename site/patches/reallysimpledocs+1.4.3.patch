@@ -316,6 +316,16 @@ index 056af3d..e796835 100644
  
    (manifest.menu || []).forEach((group) => {
      if (group?.type !== "group") return;
+@@ -17,8 +19,8 @@ export function GET({ site }) {
+     const addSlug = (slug) => {
+       const doc = bySlug.get(slug);
+       if (!doc) return;
+       const url = `${siteUrl}${doc.markdownPath}`;
+-      lines.push(`- [${doc.title}](${url})`);
++      lines.push(doc.description ? `- [${doc.title}](${url}): ${doc.description}` : `- [${doc.title}](${url})`);
+     };
+ 
+     flattenMenuSlugs([group]).forEach(addSlug);
 diff --git a/node_modules/reallysimpledocs/src/runtime/pages/markdown.ts b/node_modules/reallysimpledocs/src/runtime/pages/markdown.ts
 index 8b670e3..8a5c7dd 100644
 --- a/node_modules/reallysimpledocs/src/runtime/pages/markdown.ts

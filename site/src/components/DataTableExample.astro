@@ -2,8 +2,8 @@
 import './payments.css';
 import paymentStyles from './payments.css?raw';
 import { Preview } from 'reallysimpledocs/components';
+import Copy from 'lucide-static/icons/copy.svg?raw';
 import Check from 'lucide-static/icons/check.svg?raw';
-import More from 'lucide-static/icons/ellipsis.svg?raw';
 import Sort from 'lucide-static/icons/arrow-up-down.svg?raw';
 import Chevron from 'lucide-static/icons/chevron-down.svg?raw';
 const { rtl = false } = Astro.props;
@@ -26,25 +26,11 @@ const rows = payments.map(([key, status, email, amount]) => `        <tr data-pa
           <td class="capitalize">${statusLabels[status]}</td>
           <td><bdi>${email}</bdi></td>
           <td class="text-end font-medium"><bdi>$${amount}</bdi></td>
-          <td>
-            <div class="dropdown-menu">
-              <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" aria-label="${t(`Actions for ${email}`, `إجراءات ${email}`)}" aria-haspopup="menu" aria-expanded="false" aria-controls="${id}-${key}-menu">
-                ${icon(More)}
-              </button>
-              <div data-popover data-side="inline-start" data-align="end" aria-hidden="true" class="w-44">
-                <div role="menu" id="${id}-${key}-menu" aria-label="${t('Payment actions', 'إجراءات الدفع')}">
-                  <div role="group" aria-label="${t('Actions', 'الإجراءات')}">
-                    <div data-group-label aria-hidden="true">${t('Actions', 'الإجراءات')}</div>
-                    <button type="button" role="menuitem" data-copy-payment>${t('Copy payment ID', 'نسخ معرف الدفع')}</button>
-                  </div>
-                  <hr />
-                  <div role="group">
-                    <button type="button" role="menuitem" data-customer="${email}">${t('View customer', 'عرض العميل')}</button>
-                    <button type="button" role="menuitem" data-payment-details>${t('View payment details', 'عرض تفاصيل الدفع')}</button>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <td class="text-end">
+            <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" data-copy-id data-tooltip="${t('Copy ID', 'نسخ المعرّف')}" data-side="inline-start" aria-label="${t(`Copy ID for ${email}`, `نسخ المعرّف لـ ${email}`)}">
+              ${icon(Copy)}
+              ${icon(Check)}
+            </button>
           </td>
         </tr>`).join('\n');
 const html = `<div id="${id}" data-payments-example class="w-full space-y-4"${rtl ? ' dir="rtl" lang="ar"' : ''}>
@@ -81,7 +67,7 @@ ${columns.map(([index, label]) => `          <button type="button" role="menuite
             </button>
           </th>
           <th class="text-end">${t('Amount', 'المبلغ')}</th>
-          <th><span class="sr-only">${t('Actions', 'الإجراءات')}</span></th>
+          <th class="text-end"><span class="sr-only">${t('Actions', 'الإجراءات')}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -97,7 +83,7 @@ ${rows}
       <button type="button" class="btn" data-variant="outline" data-size="sm" data-next>${t('Next', 'التالي')}</button>
     </div>
   </div>
-  <output class="sr-only"></output>
+  <span role="status" class="sr-only"></span>
 </div>`;
 const source = `${html}\n<style>\n${paymentStyles.trimEnd()}\n</style>`;
 ---

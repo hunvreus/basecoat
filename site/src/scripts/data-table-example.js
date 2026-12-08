@@ -1,14 +1,6 @@
 // Docs recipe only: simple-datatables is not part of Basecoat's runtime.
 export function mountPayments(root, DataTable) {
   const element = root.querySelector('table');
-  // The library snapshots the HTML. Do not copy initialized menus without their listeners.
-  element.querySelectorAll('.dropdown-menu').forEach(menu => {
-    menu.close?.(false);
-    menu._destroy?.();
-    delete menu._destroy;
-    delete menu.dataset.dropdownMenuInitialized;
-    delete menu.dataset.basecoatComponent;
-  });
   const selected = new Set();
   const arabic = root.lang === 'ar';
   const table = new DataTable(element, {
@@ -26,7 +18,9 @@ export function mountPayments(root, DataTable) {
   });
   const previous = root.querySelector('[data-previous]');
   const next = root.querySelector('[data-next]');
-  const status = root.querySelector('output');
+  const status = root.querySelector('[role="status"]');
+  let resetFeedback;
+  let timer;
   let currentPage = 1;
   let sortColumn = -1;
   let sortDirection = 'asc';
@@ -67,7 +61,6 @@ export function mountPayments(root, DataTable) {
       th.removeAttribute('aria-sort');
       if (button && Number(button.dataset.sort) === sortColumn) th.setAttribute('aria-sort', sortDirection === 'asc' ? 'ascending' : 'descending');
     });
-    window.basecoat?.initAll();
   };
   const onInput = (event) => {
     if (event.target.matches('input[type="search"]')) table.search(event.target.value);
@@ -96,17 +89,28 @@ export function mountPayments(root, DataTable) {
       table.page(currentPage + (forward ? 1 : -1));
       // A disabled pagination control should not strand keyboard focus.
       if (button.disabled && document.activeElement === button) (forward ? previous : next).focus();
-    } else if (button.hasAttribute('data-copy-payment')) {
+    } else if (button.hasAttribute('data-copy-id')) {
+      const id = button.closest('tr').dataset.paymentId;
+      let copied = false;
       try {
-        await navigator.clipboard.writeText(button.closest('tr').dataset.paymentId);
-        if (root.isConnected) status.textContent = arabic ? 'تم نسخ معرف الدفع.' : 'Payment ID copied.';
-      } catch (_) {
-        if (root.isConnected) status.textContent = arabic ? 'تعذر نسخ معرف الدفع.' : 'Could not copy the payment ID.';
-      }
-    } else if (button.hasAttribute('data-payment-details')) {
-      status.textContent = `${arabic ? 'معرف الدفع' : 'Payment ID'}: ${button.closest('tr').dataset.paymentId}`;
-    } else if (button.hasAttribute('data-customer')) {
-      status.textContent = `${arabic ? 'العميل' : 'Customer'}: ${button.dataset.customer}`;
+        await navigator.clipboard.writeText(id);
+        copied = true;
+      } catch { /* Clipboard access can be denied. */ }
+      if (!root.contains(button) || button.closest('tr').dataset.paymentId !== id) return;
+      clearTimeout(timer);
+      resetFeedback?.();
+      const label = button.dataset.tooltip;
+      button.toggleAttribute('data-copied', copied);
+      status.textContent = button.dataset.tooltip = copied
+        ? (arabic ? 'تم النسخ' : 'Copied')
+        : (arabic ? 'تعذّر النسخ' : 'Copy failed');
+      resetFeedback = () => {
+        button.removeAttribute('data-copied');
+        button.dataset.tooltip = label;
+        status.textContent = '';
+        resetFeedback = undefined;
+      };
+      timer = setTimeout(resetFeedback, 1200);
     }
   };
   table.on('datatable.page', page => { currentPage = page; sync(); });
@@ -122,6 +126,8 @@ export function mountPayments(root, DataTable) {
     root.removeEventListener('input', onInput);
     root.removeEventListener('change', onChange);
     root.removeEventListener('click', onClick);
+    clearTimeout(timer);
+    resetFeedback?.();
     table.destroy();
     root.querySelector('input[type="search"]').value = '';
     root.querySelectorAll('[data-column]').forEach(item => item.setAttribute('aria-checked', 'true'));

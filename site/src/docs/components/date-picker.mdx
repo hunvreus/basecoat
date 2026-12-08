@@ -1,3 +1,7 @@
+---
+description: "Choose a date or a range from a calendar in a popover."
+---
+
 import Preview from "../../components/ScriptPreview.astro"
 import CalendarDependency from "../../components/CalendarDependency.astro"
 import NaturalDateExample from "../../components/NaturalDateExample.astro"
@@ -87,7 +91,17 @@ The picker uses [Popover](/components/popover) and [Calendar](/components/calend
   </dd>
 </dl>
 
-Selecting a date fires `input` and `change` on the date fields. Arrow Down opens the calendar from the trigger or the date editor. Escape closes it and returns focus to the trigger. Tabbing out of the popover closes it and leaves focus on the control you tabbed to.
+Arrow Down opens the calendar from the trigger or the date editor. Escape closes it and returns focus to the trigger. Tabbing out of the popover closes it and leaves focus on the control you tabbed to.
+
+### JavaScript API
+
+Basecoat initializes `.date-picker` automatically once Flatpickr is loaded. Date Picker communicates through native events on its `input[type="date"]` element(s) rather than custom methods.
+
+| API | Type | Description |
+| --- | --- | --- |
+| `input` | Event | Native event dispatched (bubbling) on each `input[type="date"]` when a date is picked or a valid formatted text entry is typed. |
+| `change` | Event | Native event dispatched (bubbling) on each `input[type="date"]` when a selection is committed. To update the picker programmatically, set `field.value = "YYYY-MM-DD"` and dispatch a bubbling `change` event on the date field. |
+| `basecoat:initialized` | Event | Dispatched on the `.date-picker` root after initialization completes. |
 
 ## Examples
 

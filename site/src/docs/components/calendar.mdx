@@ -1,3 +1,7 @@
+---
+description: "Select a day or a date range using a keyboard-accessible calendar."
+---
+
 import Preview from "../../components/ScriptPreview.astro"
 import CalendarDependency from "../../components/CalendarDependency.astro"
 
@@ -54,7 +58,13 @@ Load `basecoat.js` followed by `date-picker.js` (`basecoat-css/date-picker` with
 
 ### JavaScript API
 
-Basecoat initializes `.calendar` automatically. To configure a standalone calendar with [Flatpickr options](https://flatpickr.js.org/options/), call `basecoat.calendar(element, options)`. After Flatpickr loads, the call returns the [Flatpickr instance](https://flatpickr.js.org/instance-methods-properties-elements/). Use `setDate(date, true)` to update the calendar and fire a change event. A single date is submitted as `YYYY-MM-DD`.
+Basecoat initializes `.calendar` automatically once Flatpickr is loaded. A single date is submitted as `YYYY-MM-DD`.
+
+| API | Type | Description |
+| --- | --- | --- |
+| `basecoat.calendar(element, options)` | Method | Configures a standalone `.calendar` root with [Flatpickr options](https://flatpickr.js.org/options/) and returns the [Flatpickr instance](https://flatpickr.js.org/instance-methods-properties-elements/) once Flatpickr is loaded. Use `instance.setDate(date, true)` to update the calendar and fire a change event. |
+| `basecoat:initialized` | Event | Dispatched on the `.calendar` root after initialization completes. |
+| `change` | Event | Native event fired by Flatpickr on the `<input>` when the selected date changes. |
 
 ## Examples
 

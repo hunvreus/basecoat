@@ -3,6 +3,9 @@
   text-align: center;
 }
 
+[data-copy-id]:not([data-copied]) > svg:last-child,
+[data-copy-id][data-copied] > svg:first-child { display: none; }
+
 /* Reserve the first page until the table initializes. */
 @media (scripting: enabled) {
   [data-payments-example]:has([data-table-controls][inert]) tbody tr:nth-child(3) { border-bottom-width: 0; }

@@ -72,7 +72,14 @@ export default defineConfig({
         markdownVariables: { basecoatVersion: packageJson.version },
         llmsIntro: `> Basecoat provides shadcn/ui-style components in semantic HTML, Tailwind CSS, and vanilla JavaScript.
 
-Start with the [agent setup and prompt](${new URL('/installation.md#using-basecoat-with-ai', siteUrl)}), then fetch the component pages you need. The [full Markdown reference](${new URL('/llms-full.txt', siteUrl)}) contains all pages.`,
+Start with the [agent setup and prompt](${new URL('/installation.md#using-basecoat-with-ai', siteUrl)}) or install the [Basecoat skill](${new URL('/.well-known/agent-skills/basecoat/SKILL.md', siteUrl)}) (\`npx skills add hunvreus/basecoat --skill basecoat\`), then fetch only the component pages you need. The [full Markdown reference](${new URL('/llms-full.txt', siteUrl)}) contains all pages.
+
+## Key rules
+
+- **Basecoat 1.x API:** Use root classes with \`data-variant\` and \`data-size\` attributes — not legacy v0 classes (\`btn-outline\`, \`btn-sm\`, \`badge-secondary\`).
+- **Tailwind v4 + one standalone style bundle:** Import \`tailwindcss\` and one bundle (\`vega\`, \`nova\`, \`maia\`, \`lyra\`, \`mira\`, \`luma\`, \`sera\`, or \`rhea\`). Never layer two style bundles.
+- **Semantic HTML + vanilla JS (no React):** No Radix, Base UI, \`asChild\`, or \`data-slot\`. Preserve documented elements, roles, and ARIA attributes.
+- **Scripts:** \`all.min.js\` covers core interactive components. \`chart.js\` (requires Chart.js) and \`date-picker.js\` (requires Flatpickr) are separate opt-in scripts.`,
         subtitle: `v${packageJson.version}`,
         description: 'A components library built with Tailwind CSS that works with any web stack.',
         url: siteUrl,
@@ -96,6 +103,22 @@ Start with the [agent setup and prompt](${new URL('/installation.md#using-baseco
           if (config.markdown?.processor?.options) {
             config.markdown.processor.options.smartypants = { dashes: false };
           }
+        },
+      },
+    },
+    {
+      name: 'agent-skills-well-known',
+      hooks: {
+        'astro:config:setup': ({ injectRoute, addWatchFile }) => {
+          addWatchFile(new URL('../skills/basecoat/SKILL.md', import.meta.url));
+          injectRoute({
+            pattern: '/.well-known/agent-skills/index.json',
+            entrypoint: './src/well-known/agent-skills-index.ts',
+          });
+          injectRoute({
+            pattern: '/.well-known/agent-skills/basecoat/SKILL.md',
+            entrypoint: './src/well-known/basecoat-skill.ts',
+          });
         },
       },
     },
