@@ -257,7 +257,8 @@
   }
 
 
-  .alert:has(> svg) > :is(h2, h3, h4, h5, h6, strong, [data-title]) {
+  .alert > svg ~ :is(h2, h3, h4, h5, h6, strong, [data-title]),
+  .alert > :is(h2, h3, h4, h5, h6, strong, [data-title]):has(~ svg) {
     @apply col-start-2;
   }
   .alert > :is(section, div, p):not([data-title]) {
@@ -305,11 +306,11 @@
     @apply bg-muted text-muted-foreground size-8 rounded-full text-sm [&>svg]:size-4;
   }
 
-  .avatar-group:has(> .avatar[data-size='sm']) > [data-count] {
+  .avatar-group > .avatar[data-size='sm'] ~ [data-count] {
     @apply size-6 [&>svg]:size-3;
   }
 
-  .avatar-group:has(> .avatar[data-size='lg']) > [data-count] {
+  .avatar-group > .avatar[data-size='lg'] ~ [data-count] {
     @apply size-10 [&>svg]:size-5;
   }
 
@@ -1207,7 +1208,7 @@
     @apply px-3 text-xs font-medium text-muted-foreground;
   }
   .message:has(.bubble[data-variant='ghost']) > div:last-child > :is(header, footer) { @apply px-0; }
-  .message:has(> div:last-child > footer) > .avatar { @apply -translate-y-8; }
+  .message > .avatar:has(~ div:last-child > footer) { @apply -translate-y-8; }
 
   /* Trace */
   .trace { @apply gap-2; }
@@ -1272,12 +1273,13 @@
     @apply gap-2;
   }
 
-  .item:has(p) > figure {
+  .item > p ~ figure,
+  .item > figure:has(p, ~ p, ~ * p) {
     @apply translate-y-0.5 self-start;
   }
 
-  .item > figure:has(> svg:only-child) {
-    @apply [&_svg:not([class*='size-'])]:size-4;
+  .item > figure > svg:only-child:not([class*='size-']) {
+    @apply size-4;
   }
 
   .item > figure:has(> img) {
@@ -1809,9 +1811,9 @@
   .code-block[data-size='sm'] > div { @apply top-2 end-2; }
   .code-block > div > button { @apply bg-background ring-1 ring-foreground/10; }
   .code-block > pre { @apply leading-relaxed; padding: var(--_code-padding); }
-  .code-block:has(> header) > pre { @apply pt-2; }
-  .code-block:has(> footer) > pre { @apply pb-2; }
-  .code-block[data-size='sm']:has(> header) > pre { @apply pt-1.5; }
+  .code-block > header ~ pre, .code-block > pre:has(~ header) { @apply pt-2; }
+  .code-block > footer ~ pre, .code-block > pre:has(~ footer) { @apply pb-2; }
+  .code-block[data-size='sm'] > header ~ pre, .code-block[data-size='sm'] > pre:has(~ header) { @apply pt-1.5; }
   .code-block > pre > code > span { margin-inline: calc(-1 * var(--_code-padding)); padding-inline: var(--_code-padding); }
   .code-block > pre > code > span::before { @apply text-end text-muted-foreground; }
   .code-block > header > div > button.btn[data-variant='ghost'],
