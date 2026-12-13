@@ -15,6 +15,58 @@ const examples = {
 // Keep the example clear of the sticky site header before sending pointer input.
 const centerExample = locator => locator.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 
+// Exercise the relationships screen readers use. Spoken feedback still needs a live audit.
+async function keyboardAccessibility(page) {
+  async function activeOption(control, name) {
+    assert.equal(await control.evaluate(el => el === document.activeElement), true);
+    assert.equal(await control.getAttribute('aria-expanded'), 'true');
+    const list = page.locator('#' + await control.getAttribute('aria-controls'));
+    const option = list.getByRole('option', { name, exact: true });
+    const id = await option.getAttribute('id');
+    assert.ok(id && await option.isVisible());
+    assert.equal(await control.getAttribute('aria-activedescendant'), id);
+  }
+
+  await page.goto(url + '/components/command/');
+  const command = page.locator('#demo-command-standalone').getByRole('combobox', { name: 'Search commands' });
+  await command.press('ArrowDown');
+  await activeOption(command, 'Search Emoji');
+  await command.press('ArrowDown');
+  await activeOption(command, /^Profile/); // Skip the disabled Calculator.
+  await command.fill('no such command');
+  assert.equal(await command.getAttribute('aria-activedescendant'), null);
+
+  for (const [slug, root, name, option, value] of [
+    ['select', '#select-demo', 'Fruit', 'Apple', 'apple'],
+    ['combobox', '#framework-combobox', 'Select a framework', 'SvelteKit', 'SvelteKit'],
+  ]) {
+    await page.goto(url + '/components/' + slug + '/');
+    const example = page.locator(root);
+    const control = example.getByRole('combobox', { name });
+    await control.press(slug === 'select' ? 'Enter' : 'ArrowDown');
+    await control.press('ArrowDown');
+    await activeOption(control, option);
+    await control.press('Enter');
+    assert.equal(await example.locator('input[type=hidden]').inputValue(), value);
+    await control.press('ArrowDown');
+    await control.press('Escape');
+    assert.equal(await control.getAttribute('aria-expanded'), 'false');
+    assert.equal(await control.getAttribute('aria-activedescendant'), null);
+    assert.equal(await control.evaluate(el => el === document.activeElement), true);
+    assert.equal(await example.locator('input[type=hidden]').inputValue(), value);
+  }
+
+  await page.goto(url + '/components/tabs/');
+  const tabs = page.locator('#demo-tabs-with-panels');
+  await tabs.getByRole('tab', { name: 'Account' }).press('ArrowRight');
+  const selected = tabs.getByRole('tab', { selected: true });
+  assert.equal(await selected.innerText(), 'Password');
+  assert.equal(await selected.evaluate(el => el === document.activeElement), true);
+  const panel = tabs.getByRole('tabpanel', { name: 'Password' });
+  assert.equal(await panel.getAttribute('id'), await selected.getAttribute('aria-controls'));
+  assert.equal(await tabs.getByRole('tabpanel').count(), 1);
+}
+
 async function questionnaires(page) {
   await page.goto(url + '/components/questionnaire/');
   assert.equal(await page.locator('form.questionnaire').count(), Object.keys(examples).length);
@@ -32,7 +84,10 @@ async function questionnaires(page) {
     if (name === 'navigation-state') assert.equal(await form.locator('[data-next]').isDisabled(), true);
     if (name === 'multiple' || name === 'freeform') {
       await submit.click();
-      await form.getByRole('alert').filter({ hasText: 'Choose an answer' }).waitFor();
+      const alert = form.getByRole('alert').filter({ hasText: 'Choose an answer' });
+      await alert.waitFor();
+      assert.equal(await alert.getAttribute('id'), await step.getAttribute('aria-describedby'));
+      assert.equal(await step.locator('input').first().evaluate(el => el === document.activeElement), true);
       assert.equal(await page.locator('#toaster h2').filter({ hasText: title }).count(), 0);
     }
     if (name === 'demo') {
@@ -55,6 +110,7 @@ async function questionnaires(page) {
         if (await choices.count()) await choices.first().check();
         if (name === 'multiple') await choices.last().check();
       }
+      if (name === 'multiple' || name === 'freeform') assert.equal(await form.getByRole('alert').count(), 0);
       if (await submit.isVisible()) {
         await submit.click();
         if (name === 'validation' && i === 1) {
@@ -252,7 +308,7 @@ for (const name of (process.env.BROWSERS || 'chromium,firefox,webkit').split(','
     page.setDefaultTimeout(9000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    for (const test of [copiedExamples, datePickerHistory, questionnaires, scrollers]) {
+    for (const test of [copiedExamples, datePickerHistory, keyboardAccessibility, questionnaires, scrollers]) {
       await test(page);
       assert.deepEqual(errors, []);
       console.log(name, test.name, 'passed');
