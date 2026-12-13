@@ -21,7 +21,7 @@ const styleUrls = {
 };
 ---
 
-<div class:list={["items-center gap-2", Astro.props.mobile ? "flex" : "hidden sm:flex"]}>
+<div class="hidden items-center gap-2 sm:flex">
   <select id="style-variant-select" class="select h-8 w-28 text-sm leading-none" aria-label="Style pack">
     <option value="vega" selected={defaultStyle === "vega"}>Vega</option>
     <option value="nova" selected={defaultStyle === "nova"}>Nova</option>

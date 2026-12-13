@@ -61,6 +61,11 @@ const styleUrls = {
 <style is:inline>
   html { scrollbar-gutter: stable; }
 
+  #content:has(#kitchen-sink) [data-docs-toc] {
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+  }
+
   /* Keep the docs navigation compact in packs with roomier sidebar menus. */
   #sidebar > nav > section > [role="group"] > ul > li > a {
     max-height: 1.875rem;

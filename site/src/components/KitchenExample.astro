@@ -1,37 +1,18 @@
 ---
-import BarePreview from './BarePreview.astro';
-import ChartExample from './ChartExample.astro';
-import DataTableExample from './DataTableExample.astro';
-import MessageScrollerExample from './MessageScrollerExample.astro';
-import QuestionnaireExample from './QuestionnaireExample.astro';
-import CodeBlockExample from './CodeBlockExample.astro';
-import chevron from 'lucide-static/icons/chevron-down.svg?raw';
-const { slug, html, className } = Astro.props;
-function missingPreview() {
-  throw new Error('Missing Kitchen Sink preview for ' + slug);
-}
+import { Preview } from 'reallysimpledocs/components';
+import { previewHtml } from './preview-html.js';
+
+// Reuse the first HTML preview and its Code tab from each component page.
+const pages = import.meta.glob(['../docs/components/*.mdx', '../docs/typeset.mdx'], { eager: true, query: '?raw', import: 'default' });
+const { name } = Astro.props;
+const page = pages[`../docs/components/${name}.mdx`] ?? pages[`../docs/${name}.mdx`];
+const preview = page?.split('## Usage')[0].match(/<Preview( typeset)?(?: class="([^"]*)")?>([\s\S]*?)<\/Preview>/);
+if (!preview) throw new Error('Missing Kitchen Sink preview for ' + name);
+const [, typeset, className, markup] = preview;
+const html = previewHtml(markup.trim());
 ---
-{slug === 'chart' ? <div class="w-full max-w-xl space-y-3 text-sm"><ChartExample Preview={BarePreview} name="overview" label="Visitors by device" /></div>
-  : slug === 'data-table' ? <DataTableExample Preview={BarePreview} />
-  : slug === 'message-scroller' ? <MessageScrollerExample Preview={BarePreview} />
-  : slug === 'questionnaire' ? <QuestionnaireExample Preview={BarePreview} name="demo" class="w-full max-w-md" />
-  : slug === 'code-block' ? <CodeBlockExample Preview={BarePreview} title="index.html" lang="html" copy={false} code={'<button class="btn">Save</button>'} />
-  : slug === 'sidebar' ? <button class="btn" data-variant="outline" aria-controls="component-index" onclick="document.getElementById('component-index').toggle()">Toggle sidebar</button>
-  : slug === 'typeset' ? <article class="typeset max-w-lg"><h3>Typography</h3><p>Use <code>.typeset</code> for articles, documentation, and <a href="/typeset/">rendered Markdown</a>.</p><blockquote>Good typography makes text easy to read.</blockquote></article>
-  : slug === 'navigation-menu' ? (
-    <nav class="navigation-menu" aria-label="Documentation">
-      <ul>
-        <li>
-          <button type="button" aria-controls="sink-docs" aria-expanded="false">Get started <Fragment set:html={chevron} /></button>
-          <div id="sink-docs" data-popover aria-hidden="true" inert>
-            <ul class="w-44">
-              <li><a href="/introduction/">Introduction</a></li>
-              <li><a href="/installation/">Installation</a></li>
-            </ul>
-          </div>
-        </li>
-        <li><a href="/templates/">Templates</a></li>
-      </ul>
-    </nav>
-  )
-  : <div class:list={['min-w-0 max-w-full', className]} set:html={html ?? missingPreview()} />}
+{Astro.locals.markdownExamples ? <template data-md-example="KitchenExample" data-source={encodeURIComponent(html)}></template> : (
+  <Preview code={html} class={className} typeset={!!typeset}>
+    <Fragment set:html={html} />
+  </Preview>
+)}

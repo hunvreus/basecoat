@@ -60,6 +60,7 @@ export default defineConfig({
       site: {
         title: 'Basecoat',
         markdownExamples: {
+          'kitchen-sink': ['KitchenExample', 'CalendarDependency', 'ChartExample', 'CodeBlockExample', 'DataTableExample', 'MessageScrollerExample', 'QuestionnaireExample'],
           'components/code-block': ['CodeBlockExample'],
           'components/data-table': ['DataTableExample'],
           'components/chart': ['ChartExample'],

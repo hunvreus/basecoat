@@ -25,9 +25,8 @@
         {
           "type": "item",
           "label": "Kitchen Sink",
-          "url": "/kitchen-sink/",
-          "icon": "layout-grid",
-          "attrs": { "hx-boost": "false" }
+          "slug": "kitchen-sink",
+          "icon": "layout-grid"
         },
         {
           "type": "item",

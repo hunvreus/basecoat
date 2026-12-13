@@ -1,5 +1,5 @@
 ---
-import { Preview as DocsPreview } from 'reallysimpledocs/components';
+import { Preview } from 'reallysimpledocs/components';
 import arrowUp from 'lucide-static/icons/arrow-up.svg?raw';
 import arrowDown from 'lucide-static/icons/arrow-down.svg?raw';
 import resetIcon from 'lucide-static/icons/rotate-cw.svg?raw';
@@ -12,7 +12,7 @@ import globe from 'lucide-static/icons/globe.svg?raw';
 import examples from '../data/message-scroller.json';
 import { exampleScript } from '../scripts/message-scroller-examples';
 
-const { variant = 'demo', title = 'New Chat', Preview = DocsPreview } = Astro.props;
+const { variant = 'demo', title = 'New Chat' } = Astro.props;
 const id = 'conversation-' + variant;
 const example = examples[variant];
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
