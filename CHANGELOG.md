@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- Restored the [Kitchen Sink](https://basecoatui.com/kitchen-sink/) with live examples for every component, all eight style packs, and light and dark modes.
+
 ## [1.4.5] - 2026-12-08
 
 ### Fixed

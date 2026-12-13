@@ -1,0 +1,115 @@
+---
+import { previewHtml } from '../components/preview-html.js';
+import StyleHead from '../components/StyleHead.astro';
+import ContentHeader from '../components/ContentHeader.astro';
+import KitchenExample from '../components/KitchenExample.astro';
+import CalendarDependency from '../components/CalendarDependency.astro';
+import basecoat from 'basecoat-css/all.min?url';
+import arrow from 'lucide-static/icons/arrow-up-right.svg?raw';
+import panel from 'lucide-static/icons/panel-left.svg?raw';
+import moon from 'lucide-static/icons/moon.svg?raw';
+import sun from 'lucide-static/icons/sun.svg?raw';
+
+const groups = {
+  'Controls': ['button', 'button-group', 'badge', 'toggle', 'toggle-group', 'switch', 'slider', 'label', 'kbd'],
+  'Inputs': ['input', 'input-group', 'input-otp', 'select', 'native-select', 'combobox', 'textarea', 'radio-group', 'date-picker', 'calendar', 'checkbox', 'field'],
+  'Navigation': ['breadcrumb', 'menubar', 'sidebar', 'navigation-menu', 'pagination', 'tabs', 'command'],
+  'Overlays': ['dialog', 'alert-dialog', 'drawer', 'sheet', 'popover', 'dropdown-menu', 'context-menu', 'hover-card', 'tooltip'],
+  'Feedback': ['progress', 'spinner', 'skeleton', 'alert', 'empty', 'toast'],
+  'Layout': ['separator', 'resizable', 'collapsible', 'accordion', 'scroll-area', 'carousel', 'aspect-ratio', 'card', 'direction'],
+  'Content': ['avatar', 'item', 'theme-switcher', 'code-block', 'chart', 'table', 'data-table', 'typeset'],
+  'Conversation': ['bubble', 'marker', 'attachment', 'message', 'questionnaire', 'message-scroller', 'trace'],
+};
+
+// Read the plain HTML examples at build time. Render the scripted Astro examples below.
+const docs = import.meta.glob(['../docs/components/*.mdx', '../docs/typeset.mdx'], { eager: true, query: '?raw', import: 'default' });
+const slugs = Object.values(groups).flat();
+if (new Set(slugs).size !== slugs.length) throw new Error('Duplicate Kitchen Sink example');
+const examples = new Map();
+for (const [path, source] of Object.entries(docs)) {
+  const slug = path.split('/').pop().replace('.mdx', '');
+  if (!slugs.includes(slug)) throw new Error('Missing Kitchen Sink group for ' + slug);
+  const label = source.match(/^# (.+)$/m)[1];
+  const match = source.split('## Usage')[0].match(/<Preview(?: class="([^"]*)")?>([\s\S]*?)<\/Preview>/);
+  const html = match && previewHtml(match[2]);
+  examples.set(slug, { label, html, className: match?.[1], href: path.replace('../docs', '').replace(/\.mdx$/, '/') });
+}
+const wide = ['data-table', 'table', 'chart', 'typeset', 'trace'];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kitchen Sink | Basecoat</title>
+    <link rel="icon" href="/assets/favicon.svg" />
+    <StyleHead />
+    <script is:inline src={basecoat}></script>
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <aside class="sidebar" id="component-index">
+      <nav aria-label="Kitchen Sink">
+        <header><a class="btn w-full justify-start" data-variant="ghost" href="/introduction/">Basecoat docs</a></header>
+        <section class="scrollbar scrollbar-thin">
+          {Object.entries(groups).map(([group, items]) => (
+            <div role="group" aria-label={group}>
+              <h3>{group}</h3>
+              <ul>
+                {items.map(slug => <li><a href={'#' + slug}>{examples.get(slug).label}</a></li>)}
+              </ul>
+            </div>
+          ))}
+        </section>
+      </nav>
+    </aside>
+    <div>
+      <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-3 sm:px-6">
+        <button class="btn" data-variant="ghost" data-size="icon" aria-label="Toggle component index" aria-controls="component-index" onclick="document.getElementById('component-index').toggle()" set:html={panel}></button>
+        <h1 class="me-auto text-sm font-semibold sm:text-base">Kitchen Sink</h1>
+        <ContentHeader mobile />
+        <button class="btn" data-variant="ghost" data-size="icon" aria-label="Toggle theme" onclick="basecoat.theme.toggle()">
+          <span class="dark:hidden" set:html={moon} />
+          <span class="hidden dark:block" set:html={sun} />
+        </button>
+      </header>
+      <main class="@container mx-auto max-w-[96rem] space-y-10 px-3 py-6 sm:p-6 lg:p-8">
+        <CalendarDependency />
+        {Object.entries(groups).map(([group, items]) => (
+          <section>
+            <h2 class="mb-4 text-xl font-semibold tracking-tight">{group}</h2>
+            <div class="grid gap-4 @3xl:grid-cols-2 @min-[68rem]:grid-cols-3">
+              {items.map(slug => {
+                const { label, html, className, href } = examples.get(slug);
+                return (
+                  <section id={slug} class:list={['flex min-w-0 scroll-mt-20 flex-col rounded-xl border', wide.includes(slug) && 'col-span-full']}>
+                    <h3 class="px-4 pt-3 text-sm font-medium">
+                      <a href={href} class="inline-flex items-center gap-1 hover:underline">{label}<span aria-hidden="true" class="text-muted-foreground [&_svg]:size-3.5" set:html={arrow} /></a>
+                    </h3>
+                    <div class="flex min-h-24 min-w-0 flex-1 items-center justify-center p-4">
+                      <KitchenExample {slug} {html} {className} />
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </main>
+      <script>
+        // The mock account and checkout forms have no server endpoint.
+        document.querySelector('main')?.addEventListener('submit', event => {
+          if (event.target instanceof HTMLFormElement && event.target.method !== 'dialog') event.preventDefault();
+        });
+      </script>
+    </div>
+  </body>
+</html>
+
+<style>
+  /* Allow the fixed-width examples to fit narrower columns than the docs. */
+  #button-group :global(.flex), #pagination :global(ul), #empty :global(footer .flex) { flex-wrap: wrap; justify-content: center; }
+  #menubar :global(.menubar) { max-width: 100%; }
+  #skeleton :global(.grid) { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  #skeleton :global(.skeleton) { max-width: 100%; }
+  #dropdown-menu :global([data-popover]), #menubar :global(#demo-view-menu) { inset-inline-start: 50%; translate: -50% 0; }
+</style>

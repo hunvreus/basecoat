@@ -1,5 +1,5 @@
 ---
-import { Preview } from 'reallysimpledocs/components';
+import { Preview as DocsPreview } from 'reallysimpledocs/components';
 import { codeToHtml } from 'shiki';
 import Copy from 'lucide-static/icons/copy.svg?raw';
 import Check from 'lucide-static/icons/check.svg?raw';
@@ -9,7 +9,7 @@ import Download from 'lucide-static/icons/download.svg?raw';
 import Terminal from 'lucide-static/icons/terminal.svg?raw';
 import FileCode from 'lucide-static/icons/file-code.svg?raw';
 
-const { code, title, lang, numbered = false, lineClasses = {}, sizes = [undefined], compareWrap = false, variant, description, floating = false, wrap = false, maxHeight = false, rtl = false, wrapControl = false, titleIcon, class: width = 'max-w-md', filename, copy = true, showMore, contentId } = Astro.props;
+const { code, title, lang, numbered = false, lineClasses = {}, sizes = [undefined], compareWrap = false, variant, description, floating = false, wrap = false, maxHeight = false, rtl = false, wrapControl = false, titleIcon, class: width = 'max-w-md', filename, copy = true, showMore, contentId, Preview = DocsPreview } = Astro.props;
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 let content = escape(code);
 if (lang) {

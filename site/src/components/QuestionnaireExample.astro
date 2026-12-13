@@ -1,8 +1,8 @@
 ---
-import { Preview } from 'reallysimpledocs/components';
+import { Preview as DocsPreview } from 'reallysimpledocs/components';
 import { questionnaireSource } from '../scripts/questionnaire-examples.js';
 const examples = import.meta.glob('../examples/questionnaire/*.html', { eager: true, query: '?raw', import: 'default' });
-const { name } = Astro.props;
+const { name, Preview = DocsPreview } = Astro.props;
 const source = questionnaireSource(examples[`../examples/questionnaire/${name}.html`]);
 const [html, script] = source.split('\n<script>\n');
 ---

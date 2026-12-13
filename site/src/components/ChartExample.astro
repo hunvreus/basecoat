@@ -1,7 +1,7 @@
 ---
-import { Preview } from 'reallysimpledocs/components';
+import { Preview as DocsPreview } from 'reallysimpledocs/components';
 import { charts } from '../examples/chart/configs.js';
-const { name, label } = Astro.props;
+const { name, label, Preview = DocsPreview } = Astro.props;
 const config = charts[name];
 const id = 'chart-example-' + name;
 const keys = Object.keys(config.series);

@@ -1,12 +1,12 @@
 ---
 import './payments.css';
 import paymentStyles from './payments.css?raw';
-import { Preview } from 'reallysimpledocs/components';
+import { Preview as DocsPreview } from 'reallysimpledocs/components';
 import Copy from 'lucide-static/icons/copy.svg?raw';
 import Check from 'lucide-static/icons/check.svg?raw';
 import Sort from 'lucide-static/icons/arrow-up-down.svg?raw';
 import Chevron from 'lucide-static/icons/chevron-down.svg?raw';
-const { rtl = false } = Astro.props;
+const { rtl = false, Preview = DocsPreview } = Astro.props;
 const id = rtl ? 'payments-rtl' : 'payments-demo';
 const t = (en, ar) => rtl ? ar : en;
 const statusLabels = { success: t('success', 'ناجح'), processing: t('processing', 'قيد المعالجة'), failed: t('failed', 'فشل') };

@@ -24,6 +24,13 @@
         },
         {
           "type": "item",
+          "label": "Kitchen Sink",
+          "url": "/kitchen-sink/",
+          "icon": "layout-grid",
+          "attrs": { "hx-boost": "false" }
+        },
+        {
+          "type": "item",
           "label": "Templates",
           "slug": "templates",
           "icon": "code"
