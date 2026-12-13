@@ -125,11 +125,33 @@ import QuestionnaireExample from '../components/QuestionnaireExample.astro';
 
 ## Dropdown Menu
 
-<KitchenExample name="dropdown-menu" />
+<Preview>
+<div class="dropdown-menu">
+  <button type="button" class="btn" data-variant="outline" id="account-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">Open</button>
+  <div data-popover data-align="center" aria-hidden="true" class="w-40">
+    <div role="menu" id="account-menu" aria-labelledby="account-trigger">
+      <div role="menuitem">Profile</div>
+      <div role="menuitem">Settings</div>
+      <hr role="separator" />
+      <div role="menuitem">Log out</div>
+    </div>
+  </div>
+</div>
+</Preview>
 
 ## Empty
 
-<KitchenExample name="empty" />
+<Preview>
+<section class="empty">
+  <header>
+    <h2>No projects yet</h2>
+    <p>Create a project to get started.</p>
+  </header>
+  <footer>
+    <button type="button" class="btn">Create Project</button>
+  </footer>
+</section>
+</Preview>
 
 ## Field
 
@@ -149,7 +171,19 @@ import QuestionnaireExample from '../components/QuestionnaireExample.astro';
 
 ## Input OTP
 
-<KitchenExample name="input-otp" />
+<Preview>
+<div class="input-otp">
+  <input class="input" type="text" name="code" aria-label="Four-digit PIN" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" data-filter pattern="[0-9]+" maxlength="4" dir="ltr" />
+  <div aria-hidden="true">
+    <div>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+</div>
+</Preview>
 
 ## Item
 
@@ -173,14 +207,14 @@ import QuestionnaireExample from '../components/QuestionnaireExample.astro';
 <div class="menubar" role="menubar" aria-label="Application menu">
   <div role="none">
     <button type="button" role="menuitem" id="file-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="file-menu">File</button>
-    <div id="file-menu" role="menu" aria-labelledby="file-trigger" data-popover aria-hidden="true" inert>
+    <div id="file-menu" role="menu" aria-labelledby="file-trigger" data-popover data-align="center" aria-hidden="true" inert>
       <div role="menuitem">New Tab</div>
       <div role="menuitem">New Window</div>
     </div>
   </div>
   <div role="none">
     <button type="button" role="menuitem" id="edit-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="edit-menu" tabindex="-1">Edit</button>
-    <div id="edit-menu" role="menu" aria-labelledby="edit-trigger" data-popover aria-hidden="true" inert>
+    <div id="edit-menu" role="menu" aria-labelledby="edit-trigger" data-popover data-align="center" aria-hidden="true" inert>
       <div role="menuitem">Undo</div>
       <div role="menuitem">Redo</div>
     </div>
