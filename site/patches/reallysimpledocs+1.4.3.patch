@@ -62,7 +62,8 @@ index 2bbb444..4bc02ee 100644
          >
 -          <h2 class="flex items-center gap-1 font-medium">On this page</h2>
 +          <h2 id="docs-toc-title" class="flex items-center gap-1 font-medium">On this page</h2>
-           <ol>
+-          <ol>
++          <ol class:list={[page.slug === "kitchen-sink" && "max-h-[calc(100dvh-9.5rem)] overflow-y-auto scroll-py-10 scrollbar scrollbar-thin scroll-fade"]}>
 @@ -251,3 +251,3 @@
          </div>
 -      </aside>
