@@ -2,9 +2,11 @@
 
 ## [Unreleased]
 
+## [1.4.6] - 2026-12-14
+
 ### Performance
 
-- Reduced component checks during DOM updates and simplified Input selectors across all eight styles.
+- Reduced component checks during DOM updates and simplified Input and Tabs selectors across all eight styles.
 - Sped up setting and restoring multiple values in Select and Combobox.
 - Reduced layout checks when moving between Carousel slides and tabbing through a mobile Sidebar.
 - Reduced filtering work in Combobox and Command. Command now checks only the items needed to move the active selection.
