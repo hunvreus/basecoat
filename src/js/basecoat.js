@@ -1,5 +1,6 @@
 (() => {
   const componentRegistry = {};
+  let componentSelector;
   let observer = null;
   // Mutation deferral: observer records are queued here and processed against the
   // live DOM, immediately when no lease is held, or when the last lease is released.
@@ -20,7 +21,8 @@
       element.removeAttribute(`data-${name}-initialized`);
       delete element.dataset.basecoatComponent;
     };
-    if (rootNode.nodeType === Node.ELEMENT_NODE) clean(rootNode);
+    if (rootNode.nodeType === Node.ELEMENT_NODE && rootNode.hasAttribute('data-basecoat-component')) clean(rootNode);
+    if (!rootNode.firstElementChild) return;
     for (const element of rootNode.querySelectorAll('[data-basecoat-component]')) clean(element);
   };
 
@@ -29,6 +31,7 @@
       ? selectorOrOptions
       : { selector: selectorOrOptions, init: initFunction };
 
+    componentSelector = null;
     componentRegistry[name] = {
       selector: options.selector,
       init: options.init,
@@ -111,6 +114,12 @@
   // Keep a partially scanned root queued so release can rescan its final DOM.
   const initNewComponents = (node) => {
     clearStaleInSubtree(node);
+    // Reject plain leaves and batches of siblings cheaply. Avoid an extra walk for a single subtree.
+    if (!node.firstElementChild || queuedAdded.size > 1) {
+      componentSelector ??= Object.values(componentRegistry).map(component => component.selector).join(',');
+      if (!componentSelector) return true;
+      if (!node.matches(componentSelector) && !node.querySelector(componentSelector)) return true;
+    }
     for (const [name, { selector }] of Object.entries(componentRegistry)) {
       if (!initializedInBatch.has(name)) initializedInBatch.set(name, new WeakSet());
       const seen = initializedInBatch.get(name);
@@ -143,7 +152,8 @@
       mutation.removedNodes.forEach((node) => {
         if (node.nodeType !== Node.ELEMENT_NODE || node.isConnected) return;
         if (node === document.head) return;
-        if (liveInstances.has(node) || node.dataset?.basecoatComponent) queuedRemoved.add(node);
+        if (liveInstances.has(node) || node.hasAttribute('data-basecoat-component')) queuedRemoved.add(node);
+        if (!node.firstElementChild) return;
         node.querySelectorAll('[data-basecoat-component]').forEach(element => queuedRemoved.add(element));
       });
     });

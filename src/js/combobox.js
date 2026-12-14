@@ -1,3 +1,5 @@
+import { getValue, optionLookup, toSelected } from './internal/options.js';
+import { filterOption } from './internal/filter-option.js';
 import { onFormReset } from './internal/form-reset.js';
 import { ensureId } from './internal/ensure-id.js';
 
@@ -30,11 +32,8 @@ import { ensureId } from './internal/ensure-id.js';
     return getElements(root);
   };
 
-  const getValue = option => option.dataset.value ?? option.textContent.trim();
-  const getLabel = option => option.dataset.label || option.textContent.trim();
   const getFormat = root => root.dataset.format === 'object' ? 'object' : 'value';
   const isDisabled = option => option.getAttribute('aria-disabled') === 'true';
-  const toSelected = option => ({ value: getValue(option), label: getLabel(option) });
   const normalizeEntry = entry => {
     if (entry && typeof entry === 'object') {
       const value = entry.value == null ? '' : String(entry.value);
@@ -74,10 +73,11 @@ import { ensureId } from './internal/ensure-id.js';
         parsed = [];
       }
       if (!Array.isArray(parsed)) return [];
+      const find = optionLookup(state.options, parsed.length);
       return parsed.map(item => {
         const entry = normalizeEntry(state.format === 'object' ? item : { value: item, label: state.selected.get(String(item))?.label ?? item });
         if (!entry) return null;
-        const option = state.options.find(opt => getValue(opt) === entry.value);
+        const option = find(entry.value);
         return option ? toSelected(option) : entry;
       }).filter(Boolean);
     }
@@ -133,35 +133,11 @@ import { ensureId } from './internal/ensure-id.js';
 
   const filterOptions = (state, { preserveActive = false, search: forcedSearch } = {}) => {
     const previousActive = state.activeIndex > -1 ? state.options[state.activeIndex] : null;
-    state.visibleOptions = [];
-
-    if (state.manualFilter) {
-      state.visibleOptions = state.options.filter(option => option.getAttribute('aria-hidden') !== 'true');
-
-      if (preserveActive && previousActive && state.visibleOptions.includes(previousActive)) {
-        setActiveOption(state, state.options.indexOf(previousActive));
-      } else {
-        setActiveOption(state, state.autoHighlight && state.visibleOptions.length > 0 ? state.options.indexOf(state.visibleOptions[0]) : -1);
-      }
-      syncEmptyState(state);
-      return;
+    if (!state.manualFilter) {
+      const search = (forcedSearch ?? state.input.value).trim().toLowerCase();
+      for (const option of state.allOptions) filterOption(option, search, option.dataset.label);
     }
-
-    const search = (forcedSearch ?? state.input.value).trim().toLowerCase();
-
-    state.allOptions.forEach(option => {
-      if (option.hasAttribute('data-force')) {
-        option.setAttribute('aria-hidden', 'false');
-        if (state.options.includes(option)) state.visibleOptions.push(option);
-        return;
-      }
-
-      const optionText = (option.dataset.filter || option.dataset.label || option.textContent).trim().toLowerCase();
-      const keywords = (option.dataset.keywords || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
-      const matches = !search || optionText.includes(search) || keywords.some(keyword => keyword.includes(search));
-      option.setAttribute('aria-hidden', String(!matches));
-      if (matches && state.options.includes(option)) state.visibleOptions.push(option);
-    });
+    state.visibleOptions = state.options.filter(option => option.getAttribute('aria-hidden') !== 'true');
 
     if (preserveActive && previousActive && state.visibleOptions.includes(previousActive)) {
       setActiveOption(state, state.options.indexOf(previousActive));
@@ -214,13 +190,13 @@ import { ensureId } from './internal/ensure-id.js';
 
   const syncClearButton = (state) => {
     if (!state.clearButton) return;
-    state.clearButton.hidden = getSelection(state).length === 0 && state.input.value === '';
+    state.clearButton.hidden = state.selected.size === 0 && state.input.value === '';
   };
 
   const syncSelectedOptions = (state) => {
     state.options.forEach(option => {
       if (state.selected.has(getValue(option))) {
-        option.setAttribute('aria-selected', 'true');
+        if (option.getAttribute('aria-selected') !== 'true') option.setAttribute('aria-selected', 'true');
       } else {
         option.removeAttribute('aria-selected');
       }
@@ -331,15 +307,15 @@ import { ensureId } from './internal/ensure-id.js';
     syncClearButton(state);
   };
 
-  const resolveEntry = (state, value) => {
+  const resolveEntry = (state, value, find = optionLookup(state.options)) => {
     if (value && typeof value === 'object') {
       const entry = normalizeEntry(value);
       if (!entry) return null;
-      const option = state.options.find(opt => getValue(opt) === entry.value);
+      const option = find(entry.value);
       return option ? toSelected(option) : entry;
     }
 
-    const option = state.options.find(opt => getValue(opt) === value);
+    const option = find(value);
     if (option) return toSelected(option);
     const existing = state.selected.get(String(value));
     return existing || null;
@@ -461,7 +437,8 @@ import { ensureId } from './internal/ensure-id.js';
     root.selectByValue = root.select;
     root.setValue = (value) => {
       const entries = state.isMultiple ? (Array.isArray(value) ? value : (value == null ? [] : [value])) : [value];
-      const resolved = entries.map(entry => resolveEntry(state, entry) || normalizeEntry(entry)).filter(Boolean);
+      const find = optionLookup(state.options, entries.length);
+      const resolved = entries.map(entry => resolveEntry(state, entry, find) || normalizeEntry(entry)).filter(Boolean);
       setSelected(root, state.isMultiple ? resolved : resolved[0]);
     };
     if (state.isMultiple) {

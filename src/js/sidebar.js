@@ -1,8 +1,18 @@
 (() => {
   const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]';
-  const getFocusable = (el) => [...(el?.querySelectorAll(FOCUSABLE) || [])].filter(
-    (node) => node.tabIndex >= 0 && !node.closest('[hidden], [inert], [aria-hidden="true"]') && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden'
-  );
+  const isFocusable = node => node.tabIndex >= 0 && !node.closest('[hidden], [inert], [aria-hidden="true"]')
+    && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden';
+
+  const nextFocusable = (nav, from, backwards = false) => {
+    const items = [...nav.querySelectorAll(FOCUSABLE)];
+    if (backwards) items.reverse();
+    const index = items.indexOf(from);
+    const start = index !== -1 && isFocusable(from) ? index + 1 : 0;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[(start + i) % items.length];
+      if (isFocusable(item)) return item;
+    }
+  };
 
   const initSidebar = (sidebarComponent) => {
     if (sidebarComponent.dataset.sidebarInitialized && typeof sidebarComponent.toggle === 'function') return;
@@ -34,12 +44,12 @@
       sidebarComponent.toggleAttribute('inert', !open);
     };
 
-    const focusSidebar = () => {
+    const focusSidebar = (from, backwards) => {
       const nav = getNav();
       if (!nav) return;
-      const focusables = getFocusable(nav);
-      const current = nav.querySelector('[aria-current="page"]');
-      const target = (current && focusables.includes(current)) ? current : focusables[0];
+      const current = !from && nav.querySelector('[aria-current="page"]');
+      const target = current && current.matches(FOCUSABLE) && isFocusable(current)
+        ? current : nextFocusable(nav, from, backwards);
       if (target) target.focus();
       else {
         if (!nav.hasAttribute('tabindex')) nav.tabIndex = -1;
@@ -87,20 +97,12 @@
     };
 
     const handleKeydown = (event) => {
+      if (event.key !== 'Escape' && event.key !== 'Tab') return;
       if (!isMobile() || !mobileOpen || event.defaultPrevented || document.querySelector('dialog:modal')) return;
+      event.preventDefault();
       if (event.key === 'Escape') {
-        event.preventDefault();
         setState(false, true);
-      } else if (event.key === 'Tab') {
-        const focusables = getFocusable(getNav());
-        event.preventDefault();
-        if (!focusables.length) return focusSidebar();
-        const index = focusables.indexOf(document.activeElement);
-        const next = index === -1
-          ? focusables[event.shiftKey ? focusables.length - 1 : 0]
-          : focusables[(index + (event.shiftKey ? -1 : 1) + focusables.length) % focusables.length];
-        next.focus();
-      }
+      } else focusSidebar(document.activeElement, event.shiftKey);
     };
 
     const handleMediaChange = () => {

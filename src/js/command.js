@@ -1,3 +1,4 @@
+import { filterOption } from './internal/filter-option.js';
 import { available } from './internal/menu-panel.js';
 import { ensureId } from './internal/ensure-id.js';
 
@@ -37,12 +38,7 @@ import { ensureId } from './internal/ensure-id.js';
   const filterItems = (state) => {
     if (!state.manualFilter) {
       const term = state.input.value.trim().toLowerCase();
-      for (const item of state.items) {
-        const text = (item.dataset.filter || item.textContent).trim().toLowerCase();
-        const keywords = (item.dataset.keywords || '').toLowerCase().split(/[\s,]+/).filter(Boolean);
-        const matches = item.hasAttribute('data-force') || text.includes(term) || keywords.some(word => word.includes(term));
-        item.setAttribute('aria-hidden', String(!matches));
-      }
+      for (const item of state.items) filterOption(item, term);
     }
     setActiveItem(state, state.items.find(selectable));
     if (state.active && !state.manualFilter) scrollItemIntoMenu(state, state.active);
@@ -80,26 +76,26 @@ import { ensureId } from './internal/ensure-id.js';
       return;
     }
 
-    const visibleItems = state.items.filter(selectable);
-    if (!visibleItems.length) {
+    // Check visibility as we go, since items can be hidden or disabled between keys.
+    const { items, active } = state;
+    const current = active && selectable(active) ? items.indexOf(active) : -1;
+    let step = 1;
+    let index = current + 1;
+    if (event.key === 'Home') index = 0;
+    if (event.key === 'End' || (event.key === 'ArrowUp' && current !== -1)) {
+      step = -1;
+      index = event.key === 'End' ? items.length - 1 : current - 1;
+    }
+    while (items[index] && !selectable(items[index])) index += step;
+
+    if (!items[index] && current === -1) {
       setActiveItem(state, null);
       return;
     }
-
     event.preventDefault();
-
-    const currentVisibleIndex = visibleItems.indexOf(state.active);
-    let nextVisibleIndex = currentVisibleIndex;
-
-    if (event.key === 'ArrowDown' && currentVisibleIndex < visibleItems.length - 1) nextVisibleIndex = currentVisibleIndex + 1;
-    if (event.key === 'ArrowUp') nextVisibleIndex = currentVisibleIndex > 0 ? currentVisibleIndex - 1 : 0;
-    if (event.key === 'Home') nextVisibleIndex = 0;
-    if (event.key === 'End') nextVisibleIndex = visibleItems.length - 1;
-
-    if (nextVisibleIndex !== currentVisibleIndex) {
-      const newActiveItem = visibleItems[nextVisibleIndex];
-      setActiveItem(state, newActiveItem);
-      scrollItemIntoMenu(state, newActiveItem);
+    if (items[index] && index !== current) {
+      setActiveItem(state, items[index]);
+      scrollItemIntoMenu(state, items[index]);
     }
   };
 

@@ -1,3 +1,4 @@
+import { getLabel, getValue, optionLookup, toSelected } from './internal/options.js';
 import { onFormReset } from './internal/form-reset.js';
 import { ensureId } from './internal/ensure-id.js';
 
@@ -13,10 +14,7 @@ import { ensureId } from './internal/ensure-id.js';
     return { trigger, selectedLabel, popover, listbox, input };
   };
 
-  const getValue = (option) => option.dataset.value ?? option.textContent.trim();
-  const getLabel = (option) => option.dataset.label || option.textContent.trim();
   const getFormat = (root) => root.dataset.format === 'object' ? 'object' : 'value';
-  const toSelected = (option) => ({ value: getValue(option), label: getLabel(option) });
 
   const parseStoredValues = (storedValue, { isMultiple, format }) => {
     if (isMultiple) {
@@ -43,6 +41,8 @@ import { ensureId } from './internal/ensure-id.js';
 
     return storedValue || '';
   };
+
+  const optionsForValues = (options, values) => values.map(optionLookup(options, values.length)).filter(Boolean);
 
   const serializeSelection = (state, selected) => {
     if (state.format === 'object') {
@@ -93,9 +93,7 @@ import { ensureId } from './internal/ensure-id.js';
     let selectedDetail;
 
     if (state.isMultiple) {
-      const selected = Array.isArray(optionOrOptions) ? optionOrOptions : [];
-      state.selectedOptions.clear();
-      selected.forEach(option => state.selectedOptions.add(option));
+      if (optionOrOptions !== state.selectedOptions) state.selectedOptions = new Set(optionOrOptions);
 
       const selectedInOrder = state.options.filter(option => state.selectedOptions.has(option));
       selectedDetail = selectedInOrder.map(toSelected);
@@ -112,7 +110,6 @@ import { ensureId } from './internal/ensure-id.js';
     } else {
       const option = optionOrOptions;
       if (!option) {
-        state.options.forEach(option => option.removeAttribute('aria-selected'));
         showPlaceholder(state);
         selectedDetail = null;
         value = '';
@@ -132,7 +129,7 @@ import { ensureId } from './internal/ensure-id.js';
     state.options.forEach(option => {
       const isSelected = state.isMultiple ? state.selectedOptions.has(option) : optionOrOptions && option === optionOrOptions;
       if (isSelected) {
-        option.setAttribute('aria-selected', 'true');
+        if (option.getAttribute('aria-selected') !== 'true') option.setAttribute('aria-selected', 'true');
       } else {
         option.removeAttribute('aria-selected');
       }
@@ -180,10 +177,9 @@ import { ensureId } from './internal/ensure-id.js';
     state.closeOnSelect = root.dataset.closeOnSelect === 'true';
 
     if (state.isMultiple) {
-      if (!state.selectedOptions) state.selectedOptions = new Set();
       const values = parseStoredValues(previousValue, state);
       const selected = values.length
-        ? values.map(value => state.options.find(option => getValue(option) === value)).filter(Boolean)
+        ? optionsForValues(state.options, values)
         : state.options.filter(option => option.getAttribute('aria-selected') === 'true');
       updateValue(root, selected, false);
     } else {
@@ -192,7 +188,6 @@ import { ensureId } from './internal/ensure-id.js';
         ? null
         : state.options.find(option => getValue(option) === value)
         || state.options.find(option => option.getAttribute('aria-selected') === 'true');
-      state.options.forEach(option => option.removeAttribute('aria-selected'));
       updateValue(root, selected || null, false);
     }
 
@@ -207,7 +202,7 @@ import { ensureId } from './internal/ensure-id.js';
     } else {
       state.selectedOptions.add(option);
     }
-    updateValue(root, state.options.filter(opt => state.selectedOptions.has(opt)));
+    updateValue(root, state.selectedOptions);
   };
 
   const selectValue = (root, value) => {
@@ -216,7 +211,7 @@ import { ensureId } from './internal/ensure-id.js';
       const option = state.options.find(opt => getValue(opt) === value && !state.selectedOptions.has(opt));
       if (!option) return;
       state.selectedOptions.add(option);
-      updateValue(root, state.options.filter(opt => state.selectedOptions.has(opt)));
+      updateValue(root, state.selectedOptions);
     } else {
       const option = state.options.find(opt => getValue(opt) === value);
       if (!option) return;
@@ -236,7 +231,7 @@ import { ensureId } from './internal/ensure-id.js';
     const option = state.options.find(opt => getValue(opt) === value && state.selectedOptions.has(opt));
     if (!option) return;
     state.selectedOptions.delete(option);
-    updateValue(root, state.options.filter(opt => state.selectedOptions.has(opt)));
+    updateValue(root, state.selectedOptions);
   };
 
   const chooseOption = (root, state, option) => {
@@ -428,7 +423,7 @@ import { ensureId } from './internal/ensure-id.js';
       set: (value) => {
         if (state.isMultiple) {
           const values = Array.isArray(value) ? value : (value != null ? [value] : []);
-          updateValue(root, values.map(v => state.options.find(option => getValue(option) === v)).filter(Boolean));
+          updateValue(root, optionsForValues(state.options, values));
         } else {
           if (value == null || value === '') {
             updateValue(root, null);

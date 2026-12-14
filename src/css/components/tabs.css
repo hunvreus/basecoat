@@ -3,7 +3,6 @@
   .tabs {
     @apply flex;
 
-    &:has(> [role='tablist'][aria-orientation='horizontal']),
     &:not(:has(> [role='tablist'][aria-orientation='vertical'])) {
       @apply flex-col;
     }

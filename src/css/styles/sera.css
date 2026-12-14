@@ -200,34 +200,9 @@
     @apply border-transparent border-b-input bg-transparent focus-visible:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 resize-none rounded-none border px-0 py-3 text-base transition-[color,border-color] md:text-sm;
   }
   /* Input */
-  .field > input[type='text']:not(:is(.command > header input, .dialog > * > header input)),
-  .field > input[type='email'],
-  .field > input[type='password'],
-  .field > input[type='number'],
-  .field > input[type='file'],
-  .field > input[type='tel'],
-  .field > input[type='url'],
-  .field > input[type='search']:not(:is(.command > header input, .dialog > * > header input)),
-  .field > input[type='date'],
-  .field > input[type='datetime-local'],
-  .field > input[type='month'],
-  .field > input[type='week'],
-  .field > input[type='time'],
-  .field > input:not([type]),
-  .input[type='text'],
-  .input[type='email'],
-  .input[type='password'],
-  .input[type='number'],
-  .input[type='file'],
-  .input[type='tel'],
-  .input[type='url'],
-  .input[type='search'],
-  .input[type='date'],
-  .input[type='datetime-local'],
-  .input[type='month'],
-  .input[type='week'],
-  .input[type='time'],
-  .input:not([type]) {
+  .field > input:is([type='text'], [type='search']):not(:is(.command > header input, .dialog > * > header input)),
+  .field > input:is([type='email'], [type='password'], [type='number'], [type='file'], [type='tel'], [type='url'], [type='date'], [type='datetime-local'], [type='month'], [type='week'], [type='time'], :not([type])),
+  .input:is([type='text'], [type='email'], [type='password'], [type='number'], [type='file'], [type='tel'], [type='url'], [type='search'], [type='date'], [type='datetime-local'], [type='month'], [type='week'], [type='time'], :not([type])) {
     @apply border-transparent border-b-input bg-transparent focus-visible:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 h-10 border px-0 py-1 text-base transition-[color,border-color] file:h-7 file:text-sm file:font-medium md:text-sm;
   }
 

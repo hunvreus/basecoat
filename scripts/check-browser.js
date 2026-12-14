@@ -1187,6 +1187,36 @@ async function calendarAndDatePicker(page) {
   assert.deepEqual(blocked.slice(1), ['true', '2026-01-08']);
 }
 
+async function carousel(page) {
+  for (const mode of ['ltr', 'rtl', 'vertical']) {
+    const vertical = mode === 'vertical';
+    const rtl = mode === 'rtl';
+    await load(page, `<div class="carousel" dir="${rtl ? 'rtl' : 'ltr'}" data-orientation="${mode}">
+      <ul tabindex="0" style="width:200px;height:120px;gap:10px">
+        <li>First</li><li style="flex-basis:50%">Second</li><li>Last</li>
+      </ul><button>Previous</button><button>Next</button>
+    </div>`, 'carousel');
+    const track = page.locator('ul');
+    const previous = page.getByText('Previous');
+    const next = page.getByText('Next');
+    const forward = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+    const position = offset => page.waitForFunction(expected => {
+      const list = document.querySelector('ul');
+      return Math.abs(Math.abs(list.scrollLeft) + list.scrollTop - expected) < 1;
+    }, offset, { timeout: 3000 });
+    await track.press(forward);
+    await position(vertical ? 130 : 210);
+    await next.click();
+    await position(vertical ? 200 : 320);
+    await page.waitForFunction(() => document.querySelector('button:last-child').disabled);
+    await track.press(backward);
+    await position(vertical ? 130 : 210);
+    await previous.click();
+    await position(0);
+  }
+}
+
 async function sidebar(page) {
   const initialSize = page.viewportSize();
   try {
@@ -1265,6 +1295,14 @@ async function sidebar(page) {
     await page.keyboard.press('Shift+Tab');
     await assertVisibleFocus('nav-last');
 
+    // Focusability can change between keystrokes.
+    await page.locator('#nav-menu-trigger').evaluate(button => { button.disabled = true; });
+    await page.keyboard.press('Shift+Tab');
+    await assertVisibleFocus('nav-current');
+    await page.locator('#nav-menu-trigger').evaluate(button => { button.disabled = false; });
+    await page.keyboard.press('Tab');
+    assert.equal(await activeId(), 'nav-menu-trigger');
+
     // Escape closes an open nested dropdown inside the mobile sidebar without closing the sidebar.
     await page.locator('#nav-menu-trigger').click();
     assert.equal(await expanded(page.locator('#nav-menu-trigger')), 'true');
@@ -1331,7 +1369,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, sidebar, tooltip]) {
+    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, carousel, sidebar, tooltip]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

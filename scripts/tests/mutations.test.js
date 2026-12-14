@@ -107,3 +107,20 @@ test('replacing document.body cleans up detached components and initializes rest
   ]);
   api.stop();
 });
+
+test('batched insertions recognize late registrations, nested components and stale clones', () => {
+  const { api, document, events } = setup();
+  document.body.append(document.createElement('span'));
+  api.deferMutations()();
+
+  api.register('late', '.late:not([data-late-initialized]), .alias', element => {
+    element.dataset.lateInitialized = 'true';
+    events.push('init ' + element.id);
+  });
+  document.body.insertAdjacentHTML('beforeend',
+    '<span></span><div><i class="alias" id="nested"></i></div>' +
+    '<i id="clone" class="late" data-late-initialized="true" data-basecoat-component="late"></i>');
+  api.deferMutations()();
+  assert.deepEqual(events, ['init nested', 'init clone']);
+  api.stop();
+});

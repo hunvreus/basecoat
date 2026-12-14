@@ -24,6 +24,28 @@ function setup(component, markup) {
   return { document, root, press };
 }
 
+for (const component of ['select', 'combobox']) {
+  test(`${component} resolves multiple values against the first enabled match on each refresh`, () => {
+    const select = component === 'select';
+    const { root } = setup(component, `<div id="${component}" class="${component}" data-format="object">
+      ${select ? '<button><span></span></button>' : '<input role="combobox">'}
+      <div data-popover><div role="listbox" aria-multiselectable="true">
+        <div role="option" data-value="a" aria-disabled="true">Disabled</div>
+        <div role="option" data-value="a" id="apple">Apple</div>
+        <div role="option" data-value="a">Apricot</div>
+        <div role="option" data-value="b">Berry</div>
+      </div></div><input type="hidden">
+    </div>`);
+    root.value = ['b', 'a', 'missing'];
+    const labels = () => Array.from(root.selected, item => item.label);
+    assert.deepEqual(labels(), select ? ['Apple', 'Berry'] : ['Berry', 'Apple', 'missing']);
+    root.querySelector('#apple').dataset.value = 'c';
+    root.refresh();
+    assert.deepEqual(labels(), select ? ['Apricot', 'Berry'] : ['Berry', 'Apricot', 'missing']);
+    assert.deepEqual(JSON.parse(root.querySelector('input[type=hidden]').value).map(item => item.label), labels());
+  });
+}
+
 const items = `<div role="option" data-value="apple">Apple</div>
 <div role="option" aria-disabled="true">Berry disabled</div>
 <div role="option" data-value="banana">Banana</div>
@@ -89,4 +111,25 @@ test('Dropdown Menu typeahead identifies the active item on the focused menu', (
   assert.equal(active(document, menu), 'Blueberry');
   press(menu, 'Tab');
   assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+});
+
+test('Command navigation stops at the first available item in either direction', () => {
+  const { document, root, press } = setup('command', `<div id="command" class="command">
+    <header><input></header><div role="listbox">${items}</div>
+  </div>`);
+  const input = root.querySelector('input');
+  const options = root.querySelectorAll('[role=option]');
+  for (const [key, expected] of [
+    ['ArrowUp', 'Apple'], ['ArrowDown', 'Banana'], ['End', 'Blackberry'],
+    ['ArrowDown', 'Blackberry'], ['ArrowUp', 'Blueberry'], ['Home', 'Apple'],
+  ]) {
+    press(input, key);
+    assert.equal(active(document, input), expected);
+  }
+  options[2].hidden = true;
+  press(input, 'ArrowDown');
+  assert.equal(active(document, input), 'Blueberry');
+  options[3].setAttribute('aria-disabled', 'true');
+  press(input, 'ArrowUp');
+  assert.equal(active(document, input), 'Apple');
 });

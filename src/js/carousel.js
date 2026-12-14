@@ -28,17 +28,22 @@
       const bounds = track.getBoundingClientRect();
       const current = position();
       const limit = maximum();
-      const points = [...track.children].map(item => {
-        const rect = item.getBoundingClientRect();
-        const offset = vertical() ? rect.top - bounds.top
-          : rtl() ? bounds.right - rect.right : rect.left - bounds.left;
-        return Math.max(0, Math.min(limit, current + offset));
-      });
       const from = Math.min(limit, target ?? current);
-      target = direction > 0
-        ? (points.find(point => point > from + 1) ?? limit)
-        : (points.findLast(point => point < from - 1) ?? 0);
-      track.scrollTo(vertical() ? { top: target } : { left: rtl() ? -target : target });
+      const stacked = vertical();
+      const reversed = !stacked && rtl();
+      const slides = track.children;
+      target = direction > 0 ? limit : 0;
+      for (let i = direction > 0 ? 0 : slides.length - 1; i >= 0 && i < slides.length; i += direction) {
+        const rect = slides[i].getBoundingClientRect();
+        const offset = stacked ? rect.top - bounds.top
+          : reversed ? bounds.right - rect.right : rect.left - bounds.left;
+        const point = Math.max(0, Math.min(limit, current + offset));
+        if (direction > 0 ? point > from + 1 : point < from - 1) {
+          target = point;
+          break;
+        }
+      }
+      track.scrollTo(stacked ? { top: target } : { left: reversed ? -target : target });
     };
     const releaseTarget = () => { target = null; };
     const onScroll = () => {

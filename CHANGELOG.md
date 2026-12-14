@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Performance
+
+- Reduced component checks during DOM updates and simplified Input selectors across all eight styles.
+- Sped up setting and restoring multiple values in Select and Combobox.
+- Reduced layout checks when moving between Carousel slides and tabbing through a mobile Sidebar.
+- Reduced filtering work in Combobox and Command. Command now checks only the items needed to move the active selection.
+
 ### Documentation
 
 - Restored the [Kitchen Sink](https://basecoatui.com/kitchen-sink/) with live examples for every component, all eight style packs, and light and dark modes.
