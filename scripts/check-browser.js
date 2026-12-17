@@ -368,21 +368,24 @@ async function menubar(page) {
 
 async function scrollableMenus(page) {
   const items = Array.from({ length: 16 }, (_, i) => `<div role="menuitem">Action ${i}</div>`).join('');
-  await load(page, `<div class="menubar" role="menubar"><div role="none">
-      <button role="menuitem" aria-controls="file-list">File</button>
+  const examples = {
+    menubar: `<div class="menubar" role="menubar"><div role="none">
+      <button id="trigger" role="menuitem" aria-controls="file-list">File</button>
       <div data-popover role="menu" id="file-list" style="max-height:100px">${items}</div>
-    </div></div>
-    <div class="dropdown-menu"><button>Actions</button>
+    </div></div>`,
+    'dropdown-menu': `<div class="dropdown-menu"><button id="trigger">Actions</button>
       <div data-popover style="max-height:100px"><div role="menu">${items}</div></div>
-    </div>
-    <div class="context-menu"><div tabindex="0">Area</div>
+    </div>`,
+    'context-menu': `<div class="context-menu"><div id="trigger" tabindex="0">Area</div>
       <div role="menu" popover="manual" hidden style="max-height:100px">${items}</div>
-    </div>`, 'menubar', 'dropdown-menu', 'context-menu');
+    </div>`,
+  };
 
   async function checkSelection(label) {
     const active = await page.getByRole('menu').evaluate(menu => {
       const panel = menu.closest('[data-popover]') || menu;
       const item = document.getElementById(menu.getAttribute('aria-activedescendant'));
+      if (!item) return null;
       const bounds = panel.getBoundingClientRect();
       const rect = item.getBoundingClientRect();
       return {
@@ -394,9 +397,11 @@ async function scrollableMenus(page) {
     assert.deepEqual(active, { label, focused: true, visible: true });
   }
 
-  for (const selector of ['.menubar button', '.dropdown-menu button', '.context-menu > :first-child']) {
-    const trigger = page.locator(selector);
-    const context = selector.startsWith('.context-menu');
+  // A pending scroll event from another fixture would dismiss the context menu.
+  for (const [component, markup] of Object.entries(examples)) {
+    await load(page, markup, component);
+    const trigger = page.locator('#trigger');
+    const context = component === 'context-menu';
     await trigger.press(context ? 'Shift+F10' : 'ArrowUp');
     if (context) await page.keyboard.press('End');
     await checkSelection('Action 15');
