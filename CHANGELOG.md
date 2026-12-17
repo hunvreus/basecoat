@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.4.7] - 2026-12-17
+
+### Fixed
+
+- Kept the selected item visible when opening a scrollable Menubar, Context Menu, or Dropdown Menu with the keyboard.
+- Resizable now keeps its split and responds to dragging and arrow keys after a separator is replaced. Call `group.refresh()` to reread bounds changed in place.
+
+### Documentation
+
+- Fixed Menubar previews overflowing on narrow screens, including in RTL.
+
 ## [1.4.6] - 2026-12-14
 
 ### Performance
