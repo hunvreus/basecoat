@@ -1,4 +1,4 @@
-import { handleItemKey, isDisabled, setActiveItem, toggleItem } from './flat-menu.js';
+import { handleItemKey, isDisabled, revealItem, setActiveItem, toggleItem } from './flat-menu.js';
 
 export function available(element) {
   return !isDisabled(element) && !element.closest('[hidden], [inert], [aria-hidden="true"]')
@@ -51,7 +51,7 @@ export function activatePanel(menu, onSelect, initialSelection) {
   }
   refresh();
   if (state.items.length && initialSelection) {
-    setActiveItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);
+    revealItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);
   }
   menu.addEventListener('keydown', event => {
     if (event.defaultPrevented || !ownsMenuKey(menu, event.target)) return;

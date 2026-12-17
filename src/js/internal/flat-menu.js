@@ -18,13 +18,19 @@ export const setActiveItem = (state, index) => {
   }
 };
 
-function revealItem(state, index) {
+export function revealItem(state, index) {
   setActiveItem(state, index);
-  const item = state.items[index];
-  const itemRect = item.getBoundingClientRect();
-  const popoverRect = state.popover.getBoundingClientRect();
-  if (itemRect.top < popoverRect.top) state.popover.scrollTop -= popoverRect.top - itemRect.top;
-  else if (itemRect.bottom > popoverRect.bottom) state.popover.scrollTop += itemRect.bottom - popoverRect.bottom;
+  const { popover } = state;
+  if (popover.scrollHeight <= popover.clientHeight) return;
+  // The opening scale affects client rectangles, but scrollTop uses layout pixels.
+  const rect = popover.getBoundingClientRect();
+  if (!rect.height) return;
+  const scale = rect.height / popover.offsetHeight;
+  const item = state.items[index].getBoundingClientRect();
+  const top = rect.top + popover.clientTop * scale;
+  const bottom = top + popover.clientHeight * scale;
+  if (item.top < top) popover.scrollTop -= Math.ceil((top - item.top) / scale);
+  else if (item.bottom > bottom) popover.scrollTop += Math.ceil((item.bottom - bottom) / scale);
 }
 
 export function handleItemKey(state, event, afterActivate) {

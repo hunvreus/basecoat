@@ -1,4 +1,4 @@
-import { handleItemKey, isDisabled, setActiveItem } from './internal/flat-menu.js';
+import { handleItemKey, isDisabled, revealItem, setActiveItem } from './internal/flat-menu.js';
 import { getItems, guardMenuClick, ownsMenuKey, selectMenuItem } from './internal/menu-panel.js';
 
 (() => {
@@ -50,7 +50,7 @@ import { getItems, guardMenuClick, ownsMenuKey, selectMenuItem } from './interna
     state.menu.focus({ preventScroll: true });
 
     if (initialSelection && state.items.length > 0) {
-      setActiveItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);
+      revealItem(state, initialSelection === 'last' ? state.items.length - 1 : 0);
     }
   };
 

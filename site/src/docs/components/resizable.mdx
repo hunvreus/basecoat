@@ -73,11 +73,14 @@ The handle accepts mouse, touch, and pen. Arrow keys move it five percentage poi
 
 Panels clip overflow by default. Add `overflow-auto` when a panel should scroll. A fully closed panel is inert until reopened. Each group supports two panels.
 
+Replacing the separator keeps the current split unless the new separator specifies `aria-valuenow`. Its minimum and maximum still apply.
+
 ### JavaScript API
 
 | API | Type | Description |
 | --- | --- | --- |
 | `group.setSize(percent)` | Method | Sets the primary panel's percentage, clamps it to the configured bounds, and updates `aria-valuenow`. |
+| `group.refresh()` | Method | Rereads the separator’s value and bounds after an in-place attribute change. |
 
 ## Examples
 

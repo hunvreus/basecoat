@@ -1,10 +1,16 @@
 (() => {
   function init(root) {
     if (root.dataset.resizableInitialized) return;
-    const handle = root.children[1];
-    if (root.children.length !== 3 || !handle.matches('[role="separator"]')) return;
-    const controller = new AbortController();
-    const { signal } = controller;
+    const getHandle = () => root.children.length === 3 && root.children[1].matches('[role="separator"]')
+      ? root.children[1] : null;
+    if (!getHandle()) return;
+    let handle;
+    let controller;
+    let min;
+    let max;
+    let value;
+    let drag;
+    const inertPanels = new Set();
 
     const readPercent = (name, fallback) => {
       const raw = handle.getAttribute(name);
@@ -12,15 +18,6 @@
       const value = Number(raw);
       return Number.isFinite(value) ? value : fallback;
     };
-    let min = readPercent('aria-valuemin', 0);
-    let max = readPercent('aria-valuemax', 100);
-    if (min < 0 || max > 100 || min >= max) {
-      min = 0;
-      max = 100;
-    }
-    let value;
-    let drag;
-    const inertPanels = new Set();
 
     function updatePanels() {
       const current = root.children.length === 3 && root.children[1] === handle
@@ -42,13 +39,9 @@
         }
       });
     }
-    const observer = new MutationObserver(records => {
-      if (records.some(record => record.type === 'childList' ? record.target === root : record.target.parentElement === root)) updatePanels();
-    });
-    observer.observe(root, { childList: true, attributes: true, attributeFilter: ['inert'], subtree: true });
 
     function setSize(percent) {
-      if (!Number.isFinite(percent)) return;
+      if (!handle || !Number.isFinite(percent)) return;
       value = Math.min(max, Math.max(min, Math.round(percent * 10) / 10));
       root.style.setProperty('--_resizable-value', value);
       handle.setAttribute('aria-valuenow', String(value));
@@ -62,7 +55,8 @@
       drag = null;
       if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
     }
-    handle.addEventListener('pointerdown', event => {
+
+    function startDrag(event) {
       if (drag || !event.isPrimary || event.button !== 0) return;
       const vertical = stacked();
       const axis = vertical ? 'height' : 'width';
@@ -79,18 +73,19 @@
         origin: vertical ? event.clientY : event.clientX,
         sign: vertical ? 1 : inlineSign(),
       };
-    }, { signal });
-    handle.addEventListener('pointermove', event => {
+    }
+
+    function moveDrag(event) {
       if (event.pointerId !== drag?.id) return;
       const delta = (drag.vertical ? event.clientY : event.clientX) - drag.origin;
       setSize(drag.value + delta * drag.sign * 100 / drag.length);
-    }, { signal });
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      handle.addEventListener(type, event => {
-        if (event.pointerId === drag?.id) stopDrag();
-      }, { signal });
     }
-    handle.addEventListener('keydown', event => {
+
+    function endDrag(event) {
+      if (event.pointerId === drag?.id) stopDrag();
+    }
+
+    function onKeyDown(event) {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       let next;
       switch (event.key) {
@@ -104,20 +99,59 @@
       }
       event.preventDefault();
       setSize(next);
-    }, { signal });
-    handle.tabIndex = 0;
-    if (!handle.hasAttribute('aria-orientation')) handle.setAttribute('aria-orientation', 'vertical');
-    handle.setAttribute('aria-valuemin', String(min));
-    handle.setAttribute('aria-valuemax', String(max));
+    }
+
+    function refresh() {
+      const next = getHandle();
+      if (next !== handle) {
+        stopDrag();
+        controller?.abort();
+        handle = next;
+        if (!handle) return updatePanels();
+        controller = new AbortController();
+        const { signal } = controller;
+        handle.addEventListener('pointerdown', startDrag, { signal });
+        handle.addEventListener('pointermove', moveDrag, { signal });
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+          handle.addEventListener(type, endDrag, { signal });
+        }
+        handle.addEventListener('keydown', onKeyDown, { signal });
+      }
+      if (!handle) return;
+      min = readPercent('aria-valuemin', 0);
+      max = readPercent('aria-valuemax', 100);
+      if (min < 0 || max > 100 || min >= max) {
+        min = 0;
+        max = 100;
+      }
+      handle.tabIndex = 0;
+      if (!handle.hasAttribute('aria-orientation')) handle.setAttribute('aria-orientation', 'vertical');
+      handle.setAttribute('aria-valuemin', String(min));
+      handle.setAttribute('aria-valuemax', String(max));
+      setSize(readPercent('aria-valuenow', value));
+    }
+
     const startingSize = Number(getComputedStyle(root).getPropertyValue('--resizable-size').trim() || 50);
-    setSize(readPercent('aria-valuenow', Number.isFinite(startingSize) ? startingSize : 50));
-    root.setSize = setSize;
+    value = Number.isFinite(startingSize) ? startingSize : 50;
+    refresh();
+    const observer = new MutationObserver(records => {
+      if (records.some(record => record.type === 'childList' && record.target === root)) refresh();
+      else if (records.some(record => record.type === 'attributes' && record.target.parentElement === root)) updatePanels();
+    });
+    observer.observe(root, { childList: true, attributes: true, attributeFilter: ['inert'], subtree: true });
+    root.refresh = refresh;
+    root.setSize = percent => {
+      // A caller can replace the separator and resize before the observer runs.
+      if (getHandle() !== handle) refresh();
+      setSize(percent);
+    };
     root._destroy = () => {
       stopDrag();
-      controller.abort();
+      controller?.abort();
       observer.disconnect();
       root.style.removeProperty('--_resizable-value');
       for (const panel of inertPanels) panel.inert = false;
+      delete root.refresh;
       delete root.setSize;
     };
     root.dataset.resizableInitialized = 'true';

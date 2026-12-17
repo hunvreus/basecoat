@@ -366,6 +366,47 @@ async function menubar(page) {
   }
 }
 
+async function scrollableMenus(page) {
+  const items = Array.from({ length: 16 }, (_, i) => `<div role="menuitem">Action ${i}</div>`).join('');
+  await load(page, `<div class="menubar" role="menubar"><div role="none">
+      <button role="menuitem" aria-controls="file-list">File</button>
+      <div data-popover role="menu" id="file-list" style="max-height:100px">${items}</div>
+    </div></div>
+    <div class="dropdown-menu"><button>Actions</button>
+      <div data-popover style="max-height:100px"><div role="menu">${items}</div></div>
+    </div>
+    <div class="context-menu"><div tabindex="0">Area</div>
+      <div role="menu" popover="manual" hidden style="max-height:100px">${items}</div>
+    </div>`, 'menubar', 'dropdown-menu', 'context-menu');
+
+  async function checkSelection(label) {
+    const active = await page.getByRole('menu').evaluate(menu => {
+      const panel = menu.closest('[data-popover]') || menu;
+      const item = document.getElementById(menu.getAttribute('aria-activedescendant'));
+      const bounds = panel.getBoundingClientRect();
+      const rect = item.getBoundingClientRect();
+      return {
+        label: item.textContent,
+        focused: document.activeElement === menu,
+        visible: rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1,
+      };
+    });
+    assert.deepEqual(active, { label, focused: true, visible: true });
+  }
+
+  for (const selector of ['.menubar button', '.dropdown-menu button', '.context-menu > :first-child']) {
+    const trigger = page.locator(selector);
+    const context = selector.startsWith('.context-menu');
+    await trigger.press(context ? 'Shift+F10' : 'ArrowUp');
+    if (context) await page.keyboard.press('End');
+    await checkSelection('Action 15');
+    await page.keyboard.press('Escape');
+    await trigger.press(context ? 'Shift+F10' : 'ArrowDown');
+    await checkSelection('Action 0');
+    await page.keyboard.press('Escape');
+  }
+}
+
 async function resizableFirstPaint(page) {
   await load(page, `<div class="resizable" dir="rtl" style="width:401px;height:201px;--resizable-size:20">
     <div></div><div role="separator"></div>
@@ -418,6 +459,29 @@ async function resizable(page) {
   await root.evaluate(el => {
     for (const panel of [el.firstElementChild, el.lastElementChild]) panel.replaceWith(panel.cloneNode(true));
   });
+  await handle.press('ArrowRight');
+  assert.equal(await value(), 15);
+
+  // Exercise keyboard and drag behavior below with a freshly inserted separator.
+  await handle.evaluate(el => {
+    el.outerHTML = '<div role="separator" aria-label="Files" aria-controls="files" aria-valuemin="20"></div>';
+  });
+  assert.equal(await value(), 20);
+  assert.equal(await handle.getAttribute('tabindex'), '0');
+  await handle.evaluate(el => {
+    el.setAttribute('aria-valuemin', '0');
+    el.parentElement.refresh();
+  });
+  await handle.press('ArrowRight');
+  assert.equal(await value(), 25);
+  await root.evaluate(el => {
+    el.children[1].outerHTML = '<div role="separator" aria-label="Files" aria-controls="files" aria-valuenow="20"></div>';
+    el.setSize(75);
+  });
+  assert.equal(await value(), 75);
+  await handle.evaluate(el => el.replaceWith(el.cloneNode(true)));
+  await handle.press('ArrowLeft');
+  assert.equal(await value(), 70);
   for (const orientation of ['vertical', 'horizontal']) {
     await handle.evaluate((el, orientation) => el.setAttribute('aria-orientation', orientation), orientation);
     for (const dir of ['ltr', 'rtl']) {
@@ -1369,7 +1433,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, carousel, sidebar, tooltip]) {
+    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, scrollableMenus, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, carousel, sidebar, tooltip]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }
