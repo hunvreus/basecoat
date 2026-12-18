@@ -1300,12 +1300,19 @@ async function sidebar(page) {
             <li>
               <div class="dropdown-menu">
                 <button type="button" id="nav-menu-trigger" data-keep-mobile-sidebar-open aria-haspopup="menu" aria-controls="nav-menu" aria-expanded="false">Account</button>
-                <div data-popover id="nav-menu" aria-hidden="true"><div role="menu"><div role="menuitem" id="nav-menu-item">Profile</div></div></div>
+                <div data-popover id="nav-menu" aria-hidden="true">
+                  <div role="menu">
+                    <div role="menuitem" id="nav-menu-item">Profile</div>
+                    <hr role="separator">
+                    <div role="menuitem">Sign out</div>
+                  </div>
+                </div>
               </div>
             </li>
             <li><a id="nav-last" href="#last">Last</a></li>
             <li><button type="button" id="nav-untabbable" tabindex="-1">Untabbable</button></li>
           </ul>
+          <hr role="separator" id="nav-separator">
         </section>
       </nav>
     </aside>
@@ -1372,9 +1379,18 @@ async function sidebar(page) {
     await page.keyboard.press('Tab');
     assert.equal(await activeId(), 'nav-menu-trigger');
 
-    // Escape closes an open nested dropdown inside the mobile sidebar without closing the sidebar.
     await page.locator('#nav-menu-trigger').click();
     assert.equal(await expanded(page.locator('#nav-menu-trigger')), 'true');
+    // Only the sidebar's own separator should be inset (#254).
+    assert.equal(await page.locator('#nav-separator').evaluate(hr => getComputedStyle(hr).marginInline), '8px');
+    const gaps = await page.locator('#nav-menu').evaluate(panel => {
+      const menu = panel.getBoundingClientRect();
+      const separator = panel.querySelector('hr').getBoundingClientRect();
+      return [separator.left - menu.left, menu.right - separator.right];
+    });
+    assert.ok(gaps.every(gap => Math.abs(gap) < 1), `Unexpected dropdown separator gaps: ${gaps}`);
+
+    // Escape closes an open nested dropdown inside the mobile sidebar without closing the sidebar.
     await page.keyboard.press('Escape');
     assert.equal(await expanded(page.locator('#nav-menu-trigger')), 'false');
     assert.equal(await aside.getAttribute('aria-hidden'), 'false');

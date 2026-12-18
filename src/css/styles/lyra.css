@@ -1310,7 +1310,7 @@
     @apply gap-0;
   }
 
-  .sidebar > nav [role=separator] {
+  :where(.sidebar > nav) [role=separator] {
     @apply border-sidebar-border mx-2;
   }
 
