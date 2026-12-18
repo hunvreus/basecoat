@@ -1299,7 +1299,7 @@
     @apply gap-2 [--radius:var(--radius-xl)];
   }
 
-  .sidebar > nav [role=separator] {
+  :where(.sidebar > nav) [role=separator] {
     @apply border-sidebar-border mx-2;
   }
 
