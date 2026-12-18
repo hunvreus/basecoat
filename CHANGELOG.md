@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.4.8] - 2026-12-18
+
 ### Fixed
 
 - Dropdown Menu separators now reach both edges of the menu inside a Sidebar. Thanks to [@rools](https://github.com/hunvreus/basecoat/issues/254).
