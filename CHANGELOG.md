@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.9] - 2026-12-20
+
+### Fixed
+
+- Searching in a popup Combobox now preserves the selected label and form value until you choose another option. Thanks to [@alexander-posztos](https://github.com/hunvreus/basecoat/issues/256).
+
 ## [1.4.8] - 2026-12-18
 
 ### Fixed

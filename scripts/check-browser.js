@@ -685,17 +685,41 @@ async function combobox(page) {
   assert.equal(await page.locator('.combobox input[type=hidden]').inputValue(), '');
 
   // Popup combobox: clicking the trigger must focus the search input inside [data-popover] immediately.
-  await load(page, `<div class="combobox"><button type="button" aria-haspopup="listbox" aria-expanded="false"><span data-value data-placeholder="Choose fruit">Choose fruit</span></button>
+  await load(page, `<form><div class="combobox"><button type="button" aria-haspopup="listbox" aria-expanded="false"><span data-value data-placeholder="Choose fruit">Choose fruit</span></button>
     <div data-popover aria-hidden="true"><input type="text" role="combobox" aria-expanded="false"><div role="listbox">
-    <div role="option" data-value="a">Apple</div><div role="option" data-value="b">Berry</div></div></div><input type="hidden"></div>`, 'combobox');
+    <div role="option" data-value="a">Apple</div><div role="option" data-value="b">Berry</div></div></div><input type="hidden" name="fruit"></div></form>
+    <button id="outside" style="position:fixed;bottom:0">Outside</button>`, 'combobox');
   const popup = page.locator('.combobox [data-popover]');
   await popup.waitFor({ state: 'hidden' });
-  await page.locator('.combobox > button').click();
+  const trigger = page.locator('.combobox > button');
+  await trigger.click();
   const popupInput = page.locator('.combobox [data-popover] input[role="combobox"]');
   assert.equal(await popupInput.evaluate(el => document.activeElement === el), true);
   await page.keyboard.type('Ber');
   assert.equal(await popupInput.inputValue(), 'Ber');
   assert.equal(await page.locator('.combobox [role="option"]:not([aria-hidden="true"])').count(), 1);
+  await page.getByRole('option', { name: 'Berry' }).click();
+
+  // A popup search filters the list without editing the committed value (#256).
+  const submittedFruit = () => page.locator('form').evaluate(form => new FormData(form).get('fruit'));
+  for (const dismiss of ['escape', 'outside']) {
+    await trigger.click();
+    await popupInput.fill('x');
+    assert.equal(await trigger.textContent(), 'Berry');
+    assert.equal(await submittedFruit(), 'b');
+    if (dismiss === 'escape') await popupInput.press('Escape');
+    else await page.locator('#outside').click();
+    assert.equal(await expanded(trigger), 'false');
+    assert.equal(await trigger.textContent(), 'Berry');
+    assert.equal(await submittedFruit(), 'b');
+  }
+  await trigger.click();
+  assert.equal(await popupInput.inputValue(), '');
+  assert.equal(await page.getByRole('option', { selected: true }).textContent(), 'Berry');
+  await popupInput.fill('App');
+  await page.getByRole('option', { name: 'Apple' }).click();
+  assert.equal(await trigger.textContent(), 'Apple');
+  assert.equal(await submittedFruit(), 'a');
 }
 
 async function multipleSelection(page) {

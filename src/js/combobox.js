@@ -475,7 +475,7 @@ import { ensureId } from './internal/ensure-id.js';
         }
       }
       filterOptions(state);
-      if (!state.isMultiple) {
+      if (!state.isMultiple && !state.valueTarget) {
         state.hiddenInput.value = '';
         state.selected.clear();
         syncSelectedOptions(state);
