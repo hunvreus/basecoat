@@ -85,6 +85,8 @@ Using CDN or bundler imports? See the [Installation page](/installation).
   </Step>
   <Step title="Include JavaScript">
 
+Skip this step for [navigation links](#navigation-links).
+
 Copy or serve the full Basecoat JavaScript bundle.
 
 ```html
@@ -150,6 +152,17 @@ Using CDN or bundler imports? See the [Installation page](/installation).
 | `tabs.refresh()` | Method | Call after adding, removing or replacing the tablist or its tabs. Keeps the selected tab if it is still available. |
 
 ## Examples
+
+### Navigation links
+
+Use a `<nav class="tabs">` with links to navigate between pages. Set `aria-current="page"` on the current page or `aria-current="true"` on the active section. Links keep their native keyboard behavior and work without JavaScript.
+
+<Preview>
+<nav class="tabs" aria-label="Related components">
+  <a href="/components/tabs/" aria-current="page">Tabs</a>
+  <a href="/components/sidebar/">Sidebar</a>
+</nav>
+</Preview>
 
 ### Line
 

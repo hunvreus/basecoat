@@ -1,0 +1,97 @@
+<section id="ai-chat" aria-label="Chat" class="relative flex h-200 w-full flex-col gap-4 text-sm">
+  <header class="flex items-start justify-between gap-4 p-4 pb-0 sm:p-8 sm:pb-4">
+    <div class="grid gap-1">
+      <h2 class="text-base font-medium">New Thread</h2>
+      <p class="text-muted-foreground">Ask the agent to change your code.</p>
+    </div>
+    <button type="button" class="btn" data-size="icon" data-variant="outline" aria-label="Reset conversation" data-tooltip="Reset" data-align="end">{{rotate-cw}}</button>
+  </header>
+  <section class="empty flex-1">
+    <header>
+      <figure>{{message-circle-dashed}}</figure>
+      <h3>What should we build?</h3>
+      <p>The agent can read your code, run commands and make changes. Press send to start.</p>
+    </header>
+  </section>
+  <div class="relative min-h-0 flex-1" hidden>
+    <div class="flex h-full flex-col gap-6 overflow-y-auto overscroll-contain px-4 sm:px-8" role="log" aria-label="Messages" tabindex="0"></div>
+    <button type="button" class="btn absolute bottom-3 start-1/2 -translate-x-1/2 rtl:translate-x-1/2" data-variant="outline" data-size="icon" aria-label="Scroll to latest message" hidden>{{arrow-down}}</button>
+  </div>
+  <form class="p-4 pt-0 sm:p-8 sm:pt-0">
+    <div class="input-group" data-orientation="vertical">
+      <textarea class="min-h-14 max-h-40" name="message" aria-label="Message" placeholder="Ask the agent..." rows="2" required>Add a dark mode toggle to the settings page.</textarea>
+      <footer data-align="block-end">
+        <div class="dropdown-menu">
+          <button class="btn" data-size="icon" data-variant="outline" type="button" id="context-trigger" aria-label="Add context" aria-haspopup="menu" aria-controls="context-options" aria-expanded="false">{{plus}}</button>
+          <div data-popover data-side="top" aria-hidden="true">
+            <div role="menu" id="context-options" aria-labelledby="context-trigger">
+              <div role="menuitem">{{paperclip}} Add Photos &amp; Files</div>
+              <hr role="separator" />
+              <div role="menuitem">{{telescope}} Deep Research</div>
+              <div role="menuitem">{{globe}} Web Search</div>
+            </div>
+          </div>
+        </div>
+        <input type="file" name="context" hidden multiple />
+        <span class="min-w-0 truncate" role="status"></span>
+        <button type="submit" class="btn ms-auto rounded-full" data-size="icon" aria-label="Send">{{arrow-up}}</button>
+        <button type="button" class="btn ms-auto rounded-full" data-size="icon" aria-label="Stop" hidden>{{square}}</button>
+      </footer>
+    </div>
+  </form>
+  <template>
+    <div class="flex shrink-0 flex-col gap-6 last:min-h-[calc(100%-4rem)]">
+      <div class="message" data-align="end">
+        <div>
+          <span class="sr-only">You</span>
+          <div class="bubble" data-variant="muted"><p></p></div>
+        </div>
+      </div>
+      <div class="message">
+        <div class="gap-3">
+          <span class="sr-only">Assistant</span>
+          <ol class="trace" role="list" aria-label="Activity">
+            <li>
+              <details open>
+                <summary class="trace-line">{{loader-circle}}<span>Thinking</span></summary>
+                <div></div>
+              </details>
+            </li>
+            <li hidden>
+              <details>
+                <summary class="trace-line">{{terminal}}<span></span></summary>
+                <div class="code-block" data-size="sm">
+                  <pre data-wrap class="max-h-64"><code></code></pre>
+                </div>
+              </details>
+            </li>
+          </ol>
+          <div class="grid min-w-0 gap-4 [&_:is(p,li)_code]:rounded [&_:is(p,li)_code]:bg-muted [&_:is(p,li)_code]:px-1 [&_:is(p,li)_code]:py-0.5 [&_:is(p,li)_code]:text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </template>
+  <template>
+    <p>The Basecoat runtime already loads in <code>templates/layout.html</code>, so the button can call <code>theme.toggle()</code>.</p>
+    <p><strong>Changes</strong></p>
+    <ul class="list-disc space-y-1 ps-5">
+      <li>Added a <code>button</code> next to the Appearance heading.</li>
+      <li>Wired its <code>click</code> handler in <code>settings.js</code>.</li>
+    </ul>
+    {{code:js:window.basecoat.theme.toggle()}}
+  </template>
+  <template>
+    <p>The layout defaulted to <code>light</code>. I changed the fallback to use the system preference when there’s no saved <code>themeMode</code>.</p>
+    {{code:js:const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches}}
+    <p>The layout applies the theme <strong>before the first paint</strong>. A saved choice still takes priority.</p>
+  </template>
+  <template>
+    <p>The build passes, so it is ready to ship.</p>
+    <ul class="list-disc space-y-1 ps-5">
+      <li>Compiled in <strong>4.2s</strong>.</li>
+      <li>No lint or type errors.</li>
+      <li>Generated all <strong>12</strong> static pages.</li>
+    </ul>
+  </template>
+  <template>{{circle-check}}</template>
+</section>

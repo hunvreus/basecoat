@@ -60,6 +60,10 @@ export default defineConfig({
       site: {
         title: 'Basecoat',
         markdownExamples: {
+          ...Object.fromEntries(
+            JSON.parse(readFileSync(new URL('./src/docs/docs.json', import.meta.url), 'utf8')).menu
+              .find(group => group.label === 'AI Elements').items.map(slug => [slug, ['AiExample']]),
+          ),
           'kitchen-sink': ['KitchenExample', 'CalendarDependency', 'ChartExample', 'CodeBlockExample', 'DataTableExample', 'MessageScrollerExample', 'QuestionnaireExample'],
           'components/code-block': ['CodeBlockExample'],
           'components/data-table': ['DataTableExample'],

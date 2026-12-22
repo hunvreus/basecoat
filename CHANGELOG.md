@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
+### Added
+
+- Added native navigation links to Tabs with `<nav class="tabs">` and `aria-current`.
+- Added 21 free AI Elements guides with 32 copyable examples to the docs, including chat, prompt input, tool approval, citations and test results.
+
 ## [1.4.9] - 2026-12-20
 
 ### Fixed

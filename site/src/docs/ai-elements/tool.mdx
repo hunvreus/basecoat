@@ -1,0 +1,33 @@
+---
+description: "Inspect the arguments and result of a tool call."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Tool
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Trace](/components/trace/), [Code Block](/components/code-block/), [Message](/components/message/), [Bubble](/components/bubble/), [Button](/components/button/), [Sheet](/components/sheet/) and [Item](/components/item/).
+</Callout>
+
+<AiExample name="tool" />
+
+## Usage
+
+Render input and output as text. Keep errors beside the request that caused them. Ask for approval before running actions that require permission.
+
+## Examples
+
+### States
+
+<AiExample name="tool-states" />
+
+### Output in a sheet
+
+<AiExample name="tool-sheet" />
+
+### Approval
+
+See [Confirmation](/ai-elements/confirmation/) for the full approval flow. No command runs in this demo.
+
+<AiExample name="confirmation" />

@@ -1,0 +1,40 @@
+---
+import { Preview } from 'reallysimpledocs/components';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { highlight } from './highlight.js';
+import { turn } from '../examples/ai-elements/turns.js';
+import { composer } from '../examples/ai-elements/composer.js';
+
+const { name } = Astro.props;
+const examples = import.meta.glob('../examples/ai-elements/*.{html,js}', { eager: true, query: '?raw', import: 'default' });
+const read = file => examples[`../examples/ai-elements/${file}`]?.trim();
+const resolve = createRequire(import.meta.url).resolve;
+const icon = (_, name) => readFileSync(resolve('lucide-static/icons/' + name + '.svg'), 'utf8')
+  .replace(/^[\s\S]*?<svg\s+class="[^"]+"/, '<svg aria-hidden="true"').trim().replace(/\s+/g, ' ').replace(' >', '>');
+const example = turn(name, read) ?? composer(name, read) ?? { html: read(name + '.html'), script: read(name + '.js') };
+let markup = example.html;
+for (const [token, lang, code] of markup.matchAll(/\{\{code:(\w+):(.+?)\}\}/g)) {
+  const highlighted = await highlight(code, lang);
+  markup = markup.replace(token, () => `<div class="code-block min-w-0" dir="ltr">
+      <header>
+        <span>${lang}</span>
+        <div>
+          <button type="button" class="btn" data-variant="ghost" data-size="icon-xs" data-copy aria-label="Copy code">{{copy}}{{check}}</button>
+        </div>
+      </header>
+      <pre data-line-numbers class="scrollbar" tabindex="0" role="region" aria-label="${lang}"><code>${highlighted}</code></pre>
+    </div>`);
+}
+const html = markup.replace(/\{\{([a-z0-9-]+)\}\}/g, icon);
+const script = example.script?.replaceAll('EXAMPLE_ID', 'ai-' + name);
+const source = script ? html + '\n<script type="module">\n' + script + '\n</' + 'script>' : html;
+---
+{Astro.locals.markdownExamples ? <template data-md-example="AiExample" data-source={encodeURIComponent(source)}></template> : (
+  <Preview code={source} class={name === 'chat' ? 'w-full [[data-not-typeset]:has(>&)]:p-0' : 'w-full'}>
+    <div class="contents" hx-boost="false">
+      <Fragment set:html={html} />
+      {script && <script type="module" is:inline set:html={script}></script>}
+    </div>
+  </Preview>
+)}

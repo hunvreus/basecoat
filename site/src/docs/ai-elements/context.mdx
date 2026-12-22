@@ -1,0 +1,33 @@
+---
+description: "Break down token usage against the current model’s limit."
+---
+
+# Context
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Hover Card](/components/hover-card/), [Progress](/components/progress/) and [Button](/components/button/).
+</Callout>
+
+<Preview class="w-full py-12">
+<div class="hover-card mx-auto w-fit">
+  <button type="button" class="btn" data-size="sm" data-variant="outline" aria-describedby="token-usage">8% context</button>
+  <div data-popover id="token-usage" class="grid w-64 max-w-[85vw] gap-3 text-sm">
+    <div class="flex items-center justify-between gap-3"><strong class="font-medium">Context</strong><span class="text-muted-foreground">10.7k / 128k</span></div>
+    <div class="progress" role="progressbar" aria-label="Context used" aria-valuenow="8" aria-valuemin="0" aria-valuemax="100">
+      <span style="width: 8%"></span>
+    </div>
+    <dl class="grid grid-cols-2 gap-1 tabular-nums">
+      <dt class="text-muted-foreground">Input</dt>
+      <dd class="text-end">8.4k</dd>
+      <dt class="text-muted-foreground">Output</dt>
+      <dd class="text-end">1.3k</dd>
+      <dt class="text-muted-foreground">Reasoning</dt>
+      <dd class="text-end">980</dd>
+    </dl>
+  </div>
+</div>
+</Preview>
+
+## Usage
+
+Hover over the button or focus it to see the token breakdown. Use the same percentage for the progress bar width and `aria-valuenow`. Count reasoning tokens separately only if the provider excludes them from output.

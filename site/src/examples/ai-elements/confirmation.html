@@ -1,0 +1,30 @@
+<div id="ai-confirmation" class="mx-auto flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+  <div class="message" data-align="end" hidden>
+    <div>
+      <div class="bubble" data-variant="muted"><p>Clean up the build folder.</p></div>
+    </div>
+  </div>
+  <div class="message" hidden>
+    <div class="gap-4">
+      <details>
+        <summary class="trace-line">{{circle-check}}<span>Thought</span></summary>
+        <div>The build output lives in dist. Deleting it cannot be undone, so I should ask before I run the command.</div>
+      </details>
+      <form class="item" data-variant="outline" data-size="sm" hidden>
+        <figure>{{terminal}}</figure>
+        <section>
+          <h3>Run rm -rf dist?</h3>
+          <p>The command runs in this project.</p>
+        </section>
+        <div class="flex gap-2">
+          <button class="btn" data-size="sm" data-variant="outline" name="decision" value="deny">Deny</button>
+          <button class="btn" data-size="sm" name="decision" value="allow">Approve</button>
+        </div>
+      </form>
+      <p class="trace-line" hidden>{{terminal}}<span></span></p>
+      <output aria-live="polite"></output>
+    </div>
+  </div>
+  <template>{{loader-circle}}{{circle-check}}</template>
+  <button type="button" class="btn mt-auto self-start" data-size="sm" data-variant="outline">Send message</button>
+</div>

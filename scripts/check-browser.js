@@ -1447,6 +1447,62 @@ async function sidebar(page) {
   }
 }
 
+async function tabs(page) {
+  await load(page, `<nav class="tabs" aria-label="Sections">
+    <a href="#first" aria-current="page">First</a>
+    <a href="#second">Second</a>
+    <a href="#empty" aria-current="">Empty</a>
+    <a href="#inactive" aria-current="false">Inactive</a>
+  </nav>
+  <nav class="tabs" data-variant="line" aria-label="Line">
+    <a href="#first" aria-current="true">First</a>
+    <a href="#empty" aria-current="">Empty</a>
+  </nav>
+  <div class="tabs">
+    <nav role="tablist" aria-label="Panels">
+      <button role="tab" aria-controls="first" aria-selected="true">First</button>
+      <button role="tab" aria-controls="second">Second</button>
+    </nav>
+    <div role="tabpanel" id="first">One</div>
+    <div role="tabpanel" id="second" hidden>Two</div>
+  </div>`, 'tabs');
+  const links = page.getByRole('navigation', { name: 'Sections' }).getByRole('link');
+  assert.equal(await page.locator('nav.tabs[data-tabs-initialized]').count(), 0);
+  const background = link => link.evaluate(el => getComputedStyle(el).backgroundColor);
+  const inactive = await background(links.nth(1));
+  assert.notEqual(await background(links.first()), inactive);
+  assert.equal(await background(links.nth(2)), inactive);
+  assert.equal(await background(links.nth(3)), inactive);
+  const line = page.getByRole('navigation', { name: 'Line' });
+  assert.deepEqual(await line.getByRole('link').evaluateAll(items =>
+    items.map(item => getComputedStyle(item, '::after').opacity)), ['1', '0']);
+  await links.first().focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await links.first().evaluate(el => el === document.activeElement), true);
+  await tabToLink(page);
+  assert.equal(await links.nth(1).evaluate(el => el === document.activeElement), true);
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/#second$/);
+  await page.getByRole('tab').first().press('ArrowRight');
+  assert.equal(await page.getByRole('tabpanel').innerText(), 'Two');
+
+  await load(page, `<div class="tabs">
+    <div class="overflow-x-auto">
+      <nav role="tablist" aria-label="Panels">
+        <button role="tab" aria-controls="first" aria-selected="true">First</button>
+        <button role="tab" aria-controls="second">Second</button>
+      </nav>
+    </div>
+    <div role="tabpanel" id="first">One</div>
+    <div role="tabpanel" id="second" hidden>Two</div>
+  </div>`, 'tabs');
+  assert.equal(await page.locator('.tabs').evaluate(el => getComputedStyle(el).display), 'flex');
+  await page.getByRole('tab').last().click();
+  assert.equal(await page.getByRole('tabpanel').innerText(), 'Two');
+  await page.getByRole('tab').last().press('ArrowLeft');
+  assert.equal(await page.getByRole('tabpanel').innerText(), 'One');
+}
+
 async function tooltip(page) {
   await load(page, '<button aria-label="Appearance" data-tooltip="Toggle dark mode" data-side="bottom" data-align="end" style="margin:80px">☀</button>');
   const trigger = page.getByRole('button', { name: 'Appearance' });
@@ -1478,7 +1534,7 @@ for (const engine of [chromium, firefox, webkit]) {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, scrollableMenus, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, carousel, sidebar, tooltip]) {
+    for (const check of [dropdown, contextMenu, contextMenuPosition, menubar, menubarInDisabledFieldset, scrollableMenus, resizableFirstPaint, resizable, combinedControls, combobox, multipleSelection, navigation, nestedEscape, hoverCard, drawerKeyboard, otp, otpReset, conditionalStyles, commandAndUnavailableItems, hiddenCommandOptions, commandEmptyState, formReset, standaloneCalendar, unavailableSavedDate, calendarAndDatePicker, carousel, sidebar, tabs, tooltip]) {
       await check(page);
       console.log(`${engine.name()}: ${check.name} passed`);
     }

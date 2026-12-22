@@ -1,0 +1,25 @@
+---
+description: "Locate the application code behind a failed tool call."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Stack Trace
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Trace](/components/trace/), [Code Block](/components/code-block/), [Message](/components/message/), [Bubble](/components/bubble/) and [Button](/components/button/).
+</Callout>
+
+<AiExample name="stack-trace" />
+
+## Usage
+
+Show application frames first and group framework frames in a collapsed `details` element. Redact secrets and machine-specific paths before displaying errors.
+
+## Examples
+
+### Frame links
+
+Replace the example fragment links with links to your source viewer.
+
+<AiExample name="stack-trace-frames" />

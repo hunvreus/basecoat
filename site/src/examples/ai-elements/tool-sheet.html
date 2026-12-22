@@ -1,0 +1,30 @@
+<div id="ai-tool-sheet" class="mx-auto flex min-h-72 w-full max-w-sm flex-col gap-4 py-6 text-sm">
+  <div class="message" data-align="end" hidden>
+    <div>
+      <div class="bubble" data-variant="muted"><p>Which UI library does this app use?</p></div>
+    </div>
+  </div>
+  <button type="button" class="trace-line" aria-haspopup="dialog" hidden>{{file-text}}<span>Read package.json</span>{{chevron-right}}</button>
+  <dialog class="sheet" data-side="right" aria-labelledby="file-title">
+    <div>
+      <header>
+        <h2 id="file-title" class="font-mono">package.json</h2>
+        <p>9 lines</p>
+      </header>
+      <div class="code-block mx-6 mb-6 w-auto">
+        <pre data-line-numbers tabindex="0" role="region" aria-label="File content"><code><span>{</span>
+<span>  "name": "acme-chat",</span>
+<span>  "private": true,</span>
+<span>  "dependencies": {</span>
+<span>    "basecoat-css": "^1.4.9",</span>
+<span>    "ai": "^7.0.0",</span>
+<span>    "tailwindcss": "^4.0.0"</span>
+<span>  }</span>
+<span>}</span></code></pre>
+      </div>
+      <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close" onclick="this.closest('dialog').close()">{{x}}</button>
+    </div>
+  </dialog>
+  <p aria-live="polite" hidden>It uses Basecoat with Tailwind CSS 4.</p>
+  <button type="button" class="btn mt-auto self-start" data-size="sm" data-variant="outline">Send message</button>
+</div>

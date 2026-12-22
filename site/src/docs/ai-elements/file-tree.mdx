@@ -1,0 +1,17 @@
+---
+description: "Browse changed files and inspect a selected path."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# File Tree
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines native folder disclosures with [Button](/components/button/) for file selection.
+</Callout>
+
+<AiExample name="file-tree" />
+
+## Usage
+
+Nest `details` elements for folders and use each `summary` for the folder name. Mark the selected file with `aria-current`. Tab through visible entries and press Enter to select a file.

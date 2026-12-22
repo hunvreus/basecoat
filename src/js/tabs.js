@@ -75,6 +75,6 @@
   };
 
   if (window.basecoat) {
-    window.basecoat.register('tabs', '.tabs:not([data-tabs-initialized])', initTabs);
+    window.basecoat.register('tabs', '.tabs:not([data-tabs-initialized]):has([role="tablist"])', initTabs);
   }
 })();

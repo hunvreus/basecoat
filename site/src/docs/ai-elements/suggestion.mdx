@@ -1,0 +1,17 @@
+---
+description: "Offer short prompts that start a conversation with one click."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Suggestion
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Button](/components/button/), [Input Group](/components/input-group/), [Attachment](/components/attachment/), [Message](/components/message/) and [Bubble](/components/bubble/).
+</Callout>
+
+<AiExample name="suggestion" />
+
+## Usage
+
+Place a horizontally scrollable row of suggestions above the [Prompt Input](/ai-elements/prompt-input/). Selecting a suggestion submits it immediately. Typed prompts use the same form. Responses come from a local set of examples.

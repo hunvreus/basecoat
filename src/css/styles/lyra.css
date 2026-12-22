@@ -121,19 +121,22 @@
 
 
   /* Tabs */
-  .tabs {
+  .tabs:has([role='tablist']) {
     @apply gap-2;
   }
 
-  .tabs > [role='tablist'] {
+  .tabs > [role='tablist'],
+  nav.tabs {
     @apply rounded-none p-[3px] h-8;
   }
 
-  .tabs > [role='tablist']:not([data-variant='line']) {
+  .tabs > [role='tablist']:not([data-variant='line']),
+  nav.tabs:not([data-variant='line']) {
     @apply bg-muted;
   }
 
-  .tabs > [role='tablist'][data-variant='line'] {
+  .tabs > [role='tablist'][data-variant='line'],
+  nav.tabs[data-variant='line'] {
     @apply gap-1 rounded-none bg-transparent;
   }
 
@@ -141,7 +144,8 @@
     @apply h-fit ;
   }
 
-  .tabs > [role='tablist'] > [role='tab'] {
+  .tabs > [role='tablist'] > [role='tab'],
+  nav.tabs > a {
     @apply text-foreground/60 hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring dark:text-muted-foreground dark:hover:text-foreground gap-1.5 rounded-none border border-transparent px-1.5 py-0.5 text-xs font-medium [&_svg:not([class*='size-'])]:size-4 focus-visible:ring-[3px] focus-visible:outline-1;
     @apply after:absolute after:bg-foreground after:opacity-0 after:transition-opacity;
   }
@@ -150,7 +154,8 @@
     @apply w-full justify-start py-[calc(--spacing(1.25))];
   }
 
-  .tabs > [role='tablist'][data-variant='line'][aria-orientation='horizontal'] > [role='tab'] {
+  .tabs > [role='tablist'][data-variant='line'][aria-orientation='horizontal'] > [role='tab'],
+  nav.tabs[data-variant='line'] > a {
     @apply bg-transparent shadow-none after:inset-x-0 after:bottom-[-5px] after:h-0.5;
   }
 
@@ -158,19 +163,23 @@
     @apply bg-transparent shadow-none after:inset-y-0 after:end-[-4px] after:w-0.5;
   }
 
-  .tabs > [role='tablist']:not([data-variant='line']) > [role='tab'][aria-selected='true'] {
+  .tabs > [role='tablist']:not([data-variant='line']) > [role='tab'][aria-selected='true'],
+  nav.tabs:not([data-variant='line']) > a[aria-current]:not([aria-current=''], [aria-current='false' i]) {
     @apply bg-background text-foreground dark:border-input dark:bg-input/30 dark:text-foreground shadow-sm;
   }
 
-  .tabs > [role='tablist'][data-variant='line'] > [role='tab'][aria-selected='true'] {
+  .tabs > [role='tablist'][data-variant='line'] > [role='tab'][aria-selected='true'],
+  nav.tabs[data-variant='line'] > a[aria-current]:not([aria-current=''], [aria-current='false' i]) {
     @apply bg-transparent text-foreground shadow-none dark:border-transparent dark:bg-transparent dark:text-foreground after:opacity-100;
   }
 
-  .tabs > [role='tablist'] > [role='tab']:has(> svg:first-child) {
+  .tabs > [role='tablist'] > [role='tab']:has(> svg:first-child),
+  nav.tabs > a:has(> svg:first-child) {
     @apply ps-1;
   }
 
-  .tabs > [role='tablist'] > [role='tab']:has(> svg:last-child) {
+  .tabs > [role='tablist'] > [role='tab']:has(> svg:last-child),
+  nav.tabs > a:has(> svg:last-child) {
     @apply pe-1;
   }
 

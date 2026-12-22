@@ -1,0 +1,24 @@
+const turn = document.getElementById('EXAMPLE_ID');
+const open = turn.querySelector('.trace-line');
+const send = turn.lastElementChild;
+const answer = send.previousElementSibling;
+open.onclick = () => turn.querySelector('dialog').showModal();
+send.onclick = async () => {
+  const reset = !turn.firstElementChild.hidden;
+  turn.firstElementChild.hidden = open.hidden = reset;
+  answer.hidden = true;
+  send.textContent = reset ? 'Send message' : 'Reset';
+  if (reset) return;
+  send.hidden = true;
+  open.disabled = true;
+  const title = open.querySelector('span');
+  title.textContent = 'Reading package.json';
+  title.classList.add('shimmer');
+  await new Promise(resolve => setTimeout(resolve, 900));
+  if (!turn.isConnected) return;
+  open.disabled = false;
+  title.textContent = 'Read package.json';
+  title.classList.remove('shimmer');
+  answer.hidden = send.hidden = false;
+  open.focus({ preventScroll: true });
+};

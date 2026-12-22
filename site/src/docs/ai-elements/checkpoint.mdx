@@ -1,0 +1,17 @@
+---
+description: "Return to a saved point in a conversation."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Checkpoint
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Marker](/components/marker/), [Message](/components/message/), [Bubble](/components/bubble/) and [Button](/components/button/).
+</Callout>
+
+<AiExample name="checkpoint" />
+
+## Usage
+
+Place the marker between turns. **Restore** returns to the saved turn and **Continue** replays the follow-up. In your app, save the message ID and remove later turns when the user restores the checkpoint.

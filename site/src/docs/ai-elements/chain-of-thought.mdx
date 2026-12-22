@@ -1,0 +1,17 @@
+---
+description: "Group the steps behind an answer under a short summary."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Chain of Thought
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Trace](/components/trace/), [Code Block](/components/code-block/), [Message](/components/message/), [Bubble](/components/bubble/), [Button](/components/button/) and [Badge](/components/badge/).
+</Callout>
+
+<AiExample name="chain-of-thought" />
+
+## Usage
+
+Group observable steps in a native `details` element. Put the step count in `summary` and keep the final answer outside so it stays visible when the group is collapsed.

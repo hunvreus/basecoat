@@ -1,0 +1,23 @@
+---
+description: "Follow a command from invocation to exit status."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Terminal
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Trace](/components/trace/), [Code Block](/components/code-block/), [Message](/components/message/), [Bubble](/components/bubble/) and [Button](/components/button/).
+</Callout>
+
+<AiExample name="terminal" />
+
+## Usage
+
+Put each command in a `summary` and its output in the corresponding `details` element. Replay appends sample lines as plain text. No commands run in the browser.
+
+## Examples
+
+### Exit code
+
+<AiExample name="terminal-error" />

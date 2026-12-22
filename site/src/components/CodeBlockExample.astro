@@ -1,6 +1,6 @@
 ---
 import { Preview } from 'reallysimpledocs/components';
-import { codeToHtml } from 'shiki';
+import { highlight } from './highlight.js';
 import Copy from 'lucide-static/icons/copy.svg?raw';
 import Check from 'lucide-static/icons/check.svg?raw';
 import ChevronDown from 'lucide-static/icons/chevron-down.svg?raw';
@@ -13,18 +13,7 @@ const { code, title, lang, numbered = false, lineClasses = {}, sizes = [undefine
 const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 let content = escape(code);
 if (lang) {
-  const highlighted = await codeToHtml(code, {
-    lang,
-    themes: { light: 'github-light', dark: 'github-dark' },
-    defaultColor: 'light-dark()',
-    transformers: [{
-      line(node, index) {
-        delete node.properties.class;
-        if (lineClasses[index]) node.properties.class = lineClasses[index];
-      },
-    }],
-  });
-  content = highlighted.match(/<code>([\s\S]*)<\/code>/)[1];
+  content = await highlight(code, lang, lineClasses);
 } else if (numbered || Object.keys(lineClasses).length) {
   content = code.split('\n').map((line, i) => `<span${lineClasses[i + 1] ? ` class="${escape(lineClasses[i + 1])}"` : ''}>${escape(line)}</span>`).join('\n');
 }

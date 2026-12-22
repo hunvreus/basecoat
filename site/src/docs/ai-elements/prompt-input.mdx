@@ -1,0 +1,17 @@
+---
+description: "Write a message, attach files and select a model before sending."
+---
+
+import AiExample from "../../components/AiExample.astro"
+
+# Prompt Input
+
+<Callout title="No dedicated component" icon="circle-alert">
+  This example combines [Input Group](/components/input-group/), [Attachment](/components/attachment/), [Dropdown Menu](/components/dropdown-menu/) and [Button](/components/button/).
+</Callout>
+
+<AiExample name="prompt-input" />
+
+## Usage
+
+Load the Dropdown Menu script. Give the textarea and file input names so both are included in `FormData`. Attach files in batches and remove individual files before sending. Enter submits and Shift+Enter adds a line break. This demo clears the draft locally without uploading it.

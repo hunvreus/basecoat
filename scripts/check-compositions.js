@@ -173,8 +173,8 @@ async function scrollers(page) {
 }
 
 async function copiedExamples(page) {
-  const snippets = async slug => (await (await page.request.get(url + '/components/' + slug + '.md')).text())
-    .split(/^```html\s*$/m).slice(1).map(block => block.split(/^```\s*$/m)[0]);
+  const snippets = async slug => (await (await page.request.get(url + '/' + slug + '.md')).text())
+    .matchAll(/^(`{3,})html\s*$([\s\S]*?)^\1\s*$/gm).map(match => match[2]).toArray();
   // Serve the copied HTML as a fresh document with the deferred scripts from Installation.
   const scripts = {
     flatpickr: 'site/node_modules/flatpickr/dist/flatpickr.min.js',
@@ -192,19 +192,36 @@ async function copiedExamples(page) {
     await page.goto(url + '/__example/');
   }
   try {
-    const calendar = (await snippets('calendar')).find(s => s.includes('id="calendar-range-demo"'));
+    const calendar = (await snippets('components/calendar')).find(s => s.includes('id="calendar-range-demo"'));
     await page.goto(url + '/components/calendar/');
     const code = await page.locator('pre').filter({ hasText: 'id="calendar-range-demo"' }).textContent();
     assert.equal(code.trim(), calendar.trim(), 'Calendar Code tab matches its Markdown export');
     await load(code, 'flatpickr', 'basecoat', 'picker');
     assert.equal(await page.locator('#calendar-range-demo > input').evaluate(input => input._flatpickr.config.mode), 'range');
-    const charts = (await snippets('chart')).filter(s => s.includes('<canvas id="chart-example-'));
+    const charts = (await snippets('components/chart')).filter(s => s.includes('<canvas id="chart-example-'));
     assert.equal(charts.length, 7);
     await load(charts.join('\n'), 'chartjs', 'basecoat', 'chart');
     assert.deepEqual(await page.locator('canvas').evaluateAll(nodes => nodes.map(node => {
       const chart = Chart.getChart(node);
       return chart.data.datasets[0].data.length && chart.config.type;
     })), ['line', 'bar', 'line', 'line', 'bar', 'doughnut', 'radar']);
+
+    // A Code Block initialized before the message script already owns an output.
+    const [message] = await snippets('ai-elements/message');
+    const [markup, script] = message.split('<script type="module">');
+    await load(markup);
+    await page.addScriptTag({ path: scripts.basecoat });
+    await page.addScriptTag({ path: 'dist/js/code-block.js' });
+    await page.evaluate(() => {
+      window.basecoat.initAll();
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+    });
+    const codeStatus = page.locator('.code-block output');
+    await codeStatus.waitFor({ state: 'attached' });
+    await page.addScriptTag({ type: 'module', content: script.split('</script>')[0] });
+    await page.getByRole('button', { name: 'Copy reply' }).click();
+    assert.equal(await page.locator('footer output').textContent(), 'Copied');
+    assert.equal(await codeStatus.textContent(), '');
   } finally { await page.unroute('**/__example/**'); }
 
   await page.goto(url + '/components/input-otp/');
@@ -244,6 +261,109 @@ async function datePickerHistory(page) {
   assert.equal(await trigger.innerText(), placeholder);
 }
 
+async function aiElements(page) {
+  await page.goto(url + '/ai-elements/prompt-input/');
+  const form = page.locator('#ai-prompt-input');
+  const field = form.locator('textarea');
+  await form.locator('.dropdown-menu > button').first().click();
+  await form.getByText('Claude Haiku 4.5', { exact: true }).click();
+  await form.locator('.dropdown-menu > button').last().click();
+  await form.getByText('High', { exact: true }).click();
+  const selected = form.locator('[role=menuitemradio][aria-checked=true]');
+  assert.deepEqual((await selected.allTextContents()).map(text => text.trim()), ['Claude Haiku 4.5', 'High']);
+  for (const name of ['first.txt', 'second.txt']) {
+    await form.locator('[type=file]').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('Hi') });
+  }
+  const remove = form.getByRole('button', { name: 'Remove first.txt' });
+  assert.ok(await remove.evaluate(button => button.getBoundingClientRect().left >=
+    button.closest('li').querySelector('section').getBoundingClientRect().right));
+  await remove.click();
+  await field.fill('Hi');
+  await field.press('Shift+Enter');
+  await form.evaluate(el => {
+    el.addEventListener('submit', () => {
+      window.submittedPrompt = Array.from(new FormData(el), ([key, value]) => [key, value.name || value]);
+    }, { capture: true, once: true });
+  });
+  await field.press('Enter');
+  const values = await page.evaluate(() => window.submittedPrompt);
+  assert.equal(values.length, 4);
+  assert.deepEqual(Object.fromEntries(values), {
+    files: 'second.txt', prompt: 'Hi\n', model: 'Claude Haiku 4.5', effort: 'High',
+  });
+  assert.equal(await field.inputValue(), '');
+  assert.equal(await form.locator('li.attachment').count(), 0);
+  assert.ok(await field.evaluate(el => el === document.activeElement));
+
+  await page.goto(url + '/ai-elements/chat/');
+  const chat = page.locator('#ai-chat');
+  const prompt = chat.locator('textarea');
+  const initial = await prompt.inputValue();
+  await prompt.press('Enter');
+  const command = chat.getByText('Ran rg -l basecoat.min.js templates', { exact: true });
+  await command.waitFor();
+  await chat.getByRole('button', { name: 'Stop', exact: true }).click();
+  assert.ok(await command.isVisible());
+  assert.equal(await prompt.inputValue(), initial);
+  assert.match(await chat.getByRole('log').innerText(), /Stopped/);
+  await chat.getByRole('button', { name: 'Reset conversation' }).click();
+  await chat.locator('.empty').waitFor();
+  assert.equal(await prompt.inputValue(), initial);
+
+  const log = chat.getByRole('log');
+  const snippets = [
+    'window.basecoat.theme.toggle()',
+    'const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches',
+  ];
+  for (const [index, snippet] of snippets.entries()) {
+    await prompt.press('Enter');
+    const block = log.locator('.code-block:has(header)').nth(index);
+    await block.waitFor();
+    assert.equal(await block.locator('header span').first().innerText(), 'js');
+    const code = block.locator('pre[data-line-numbers] code');
+    assert.equal(await code.textContent(), snippet);
+    const colors = await code.locator('span[style]').evaluateAll(tokens =>
+      new Set(tokens.map(token => getComputedStyle(token).color)).size);
+    assert.ok(colors > 1, 'Chat JavaScript should have distinct syntax colors');
+    await block.locator('button[data-copy]').click();
+    await block.locator('output').filter({ hasText: /Copied|Could not copy/ }).waitFor({ state: 'attached' });
+    await chat.locator('[role=log][aria-busy=false]').waitFor();
+  }
+  assert.equal(await log.getByText('Changes', { exact: true }).count(), 1);
+  assert.equal(await log.locator('ul > li > code').count(), 3);
+  await prompt.press('Enter');
+  await log.getByText('12', { exact: true }).waitFor();
+  const offset = await log.evaluate(el => el.lastElementChild.getBoundingClientRect().top - el.getBoundingClientRect().top);
+  assert.ok(Math.abs(offset - 64) < 2, 'Keep the current question anchored below the preceding turn');
+  assert.equal(await log.locator('.code-block:has(header)').count(), 2);
+
+  await page.goto(url + '/ai-elements/chain-of-thought/');
+  const research = page.locator('#ai-chain-of-thought');
+  const replayResearch = research.getByRole('button', { name: 'Replay' });
+  await replayResearch.click();
+  await research.getByText('Researching', { exact: true }).waitFor();
+  await replayResearch.waitFor();
+  await research.getByText('Researched in 3 steps').click();
+  assert.equal(await research.locator('details[open]').count(), 2);
+
+  await page.goto(url + '/ai-elements/queue/');
+  const queue = page.locator('#ai-queue');
+  const completed = queue.locator('details').last();
+  await completed.locator('summary').click();
+  await queue.getByRole('button', { name: 'Replay' }).click();
+  await queue.getByText('4 to do').waitFor();
+  await queue.getByText('4 completed').waitFor();
+  assert.equal(await completed.evaluate(el => el.open), false);
+
+  await page.goto(url + '/ai-elements/test-results/');
+  const results = page.locator('#ai-test-results');
+  const replay = results.getByRole('button', { name: 'Replay' });
+  await replay.click();
+  await results.getByText('Running pnpm test checkout').waitFor();
+  await replay.waitFor();
+  await results.getByText('Expected 2 charge attempts', { exact: false }).waitFor();
+}
+
 const engines = { chromium, firefox, webkit };
 for (const name of (process.env.BROWSERS || 'chromium,firefox,webkit').split(',')) {
   const browser = await engines[name].launch();
@@ -252,7 +372,7 @@ for (const name of (process.env.BROWSERS || 'chromium,firefox,webkit').split(','
     page.setDefaultTimeout(9000);
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    for (const test of [copiedExamples, datePickerHistory, questionnaires, scrollers]) {
+    for (const test of [copiedExamples, datePickerHistory, questionnaires, aiElements, scrollers]) {
       await test(page);
       assert.deepEqual(errors, []);
       console.log(name, test.name, 'passed');

@@ -1,0 +1,14 @@
+const details = activity.querySelector('details');
+const title = details.querySelector('summary span');
+const paragraphs = details.querySelectorAll('p');
+for (const paragraph of paragraphs) paragraph.hidden = true;
+details.open = true;
+title.textContent = 'Thinking';
+title.classList.add('shimmer');
+let toggled = false;
+details.querySelector('summary').onclick = () => toggled = true;
+for (const paragraph of paragraphs) await stream(paragraph);
+title.classList.remove('shimmer');
+title.textContent = 'Thought for 5s';
+details.querySelector('summary').onclick = null;
+if (!toggled) details.open = false;

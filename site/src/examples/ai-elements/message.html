@@ -1,0 +1,29 @@
+<div id="ai-message" class="mx-auto flex w-full max-w-md flex-col gap-8 py-6 text-sm">
+  <div class="message" data-align="end">
+    <div class="gap-2">
+      <div class="bubble" data-variant="muted">
+        <p>How do I add a settings dialog? It should open from the gear icon in the header.</p>
+      </div>
+      <footer>
+        <button class="btn" type="button" data-size="icon-sm" data-variant="ghost" aria-label="Copy question" data-tooltip="Copy">{{copy}}</button>
+        <button class="btn" type="button" data-size="icon-sm" data-variant="ghost" aria-label="Edit" data-tooltip="Edit">{{pencil}}</button>
+      </footer>
+    </div>
+  </div>
+  <div class="message">
+    <div class="gap-2">
+      <div class="grid gap-4 [&_p_code]:rounded [&_p_code]:bg-muted [&_p_code]:px-1 [&_p_code]:text-xs">
+        <p>Open the dialog from the gear button in <code>header.html</code>.</p>
+        {{code:bash:npm install basecoat-css}}
+        <p>Call <code>showModal()</code> from the button and put the settings form in a <code>dialog</code> element. Focus moves into the dialog when it opens, and <strong>Esc</strong> closes it.</p>
+      </div>
+      <footer class="px-0">
+        <button class="btn" type="button" data-size="icon-sm" data-variant="ghost" aria-label="Copy reply" data-tooltip="Copy">{{copy}}<span hidden>{{check}}</span></button>
+        <button class="btn aria-pressed:[&_svg]:fill-current" type="button" data-size="icon-sm" data-variant="ghost" aria-label="Good response" data-tooltip="Good response" aria-pressed="false">{{thumbs-up}}</button>
+        <button class="btn aria-pressed:[&_svg]:fill-current" type="button" data-size="icon-sm" data-variant="ghost" aria-label="Bad response" data-tooltip="Bad response" aria-pressed="false">{{thumbs-down}}</button>
+        <button class="btn" type="button" data-size="icon-sm" data-variant="ghost" aria-label="Retry" data-tooltip="Retry">{{refresh-ccw}}</button>
+        <output class="sr-only"></output>
+      </footer>
+    </div>
+  </div>
+</div>
