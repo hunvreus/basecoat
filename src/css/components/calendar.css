@@ -48,7 +48,6 @@
     }
   }
   .calendar .cur-year { width: 4.2ch; appearance: textfield; }
-  .calendar .cur-year:read-write { width: 3.5em; }
   .calendar .cur-year::-webkit-inner-spin-button { appearance: none; }
   .calendar :is(.flatpickr-prev-month, .flatpickr-next-month) {
     @apply absolute top-0 grid place-items-center;

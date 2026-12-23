@@ -1793,10 +1793,6 @@
 
   /* Calendar */
   .calendar { @apply p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] bg-background text-foreground text-sm; }
-  .calendar :is(.flatpickr-current-month > select, .cur-year:read-write) {
-    @apply h-8 shadow-xs border-input focus-visible:ring-3 focus-visible:ring-ring/50;
-  }
-  .calendar .flatpickr-current-month > select { @apply ps-2; }
 
   /* Questionnaire */
   .questionnaire { @apply gap-6; }

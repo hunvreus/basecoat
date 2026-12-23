@@ -1098,6 +1098,15 @@ async function standaloneCalendar(page) {
   await page.getByRole('button', { name: 'January 12, 2026', exact: true }).click();
   assert.equal(await page.evaluate(() => new FormData(document.querySelector('form')).get('date')), '2026-01-12');
   const month = page.locator('.calendar select');
+  const year = page.locator('.calendar .cur-year');
+  assert.equal(await year.isEditable(), true);
+  for (const control of [month, year]) {
+    const style = await control.evaluate(el => {
+      const s = getComputedStyle(el);
+      return [s.borderTopWidth, s.backgroundColor, s.boxShadow, s.paddingInlineStart];
+    });
+    assert.deepEqual(style, ['0px', 'rgba(0, 0, 0, 0)', 'none', '0px']);
+  }
   for (const dir of ['ltr', 'rtl']) {
     const [appearance, image, position] = await month.evaluate((el, dir) => {
       el.closest('.calendar').dir = dir;
@@ -1107,8 +1116,6 @@ async function standaloneCalendar(page) {
     assert.equal(appearance, 'none');
     assert.match(image, /image\/svg/);
     assert.equal(position.includes('100%') || position.startsWith('right'), dir === 'ltr');
-    const year = page.locator('.calendar .cur-year');
-    assert.equal(await year.isEditable(), true);
     assert.equal(await month.evaluate(el => el.offsetHeight), await year.evaluate(el => el.offsetHeight));
   }
   await month.selectOption('1');

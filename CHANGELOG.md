@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-23
+
+### Fixed
+
+- Restored borderless month and year controls in Calendar and Date Picker while keeping the muted month chevron and keyboard focus indicators.
+
 ## [1.5.1] - 2026-12-23
 
 ### Fixed
