@@ -1792,6 +1792,10 @@
 
   /* Calendar */
   .calendar { @apply p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(6)] bg-background text-foreground text-sm; }
+  .calendar :is(.flatpickr-current-month > select, .cur-year:read-write) {
+    @apply h-7 bg-input/20 dark:bg-input/30 border-input focus-visible:ring-2 focus-visible:ring-ring/30;
+  }
+  .calendar .flatpickr-current-month > select { @apply ps-2; }
 
   /* Questionnaire */
   .questionnaire { @apply gap-4; }

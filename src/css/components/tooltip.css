@@ -4,7 +4,7 @@
     @apply relative;
 
     &:before {
-      @apply absolute block z-[60] w-fit max-w-xs origin-(--transform-origin) scale-95 truncate invisible opacity-0 transition-all motion-reduce:transition-none pointer-events-none;
+      @apply absolute block z-[60] w-fit max-w-xs scale-95 truncate invisible opacity-0 transition-all motion-reduce:transition-none pointer-events-none;
       /* Placement uses Tailwind before: utilities, which read --tw-content. */
       @apply content-[attr(data-tooltip)];
       @supports (content: attr(data-tooltip) / "") {
@@ -19,11 +19,11 @@
 
     &:not([data-side]),
     &[data-side='top'] {
-      @apply before:bottom-full before:mb-1.5 before:translate-y-2 hover:before:translate-y-0 focus-visible:before:translate-y-0;
+      @apply before:bottom-full before:origin-bottom before:mb-1.5 before:translate-y-2 hover:before:translate-y-0 focus-visible:before:translate-y-0;
     }
 
     &[data-side='bottom'] {
-      @apply before:top-full before:mt-1.5 before:-translate-y-2 hover:before:translate-y-0 focus-visible:before:translate-y-0;
+      @apply before:top-full before:origin-top before:mt-1.5 before:-translate-y-2 hover:before:translate-y-0 focus-visible:before:translate-y-0;
     }
 
     &:not([data-side]),
@@ -42,27 +42,27 @@
     }
 
     &[data-side='left'] {
-      @apply before:right-full before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
+      @apply before:right-full before:origin-right before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='right'] {
-      @apply before:left-full before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
+      @apply before:left-full before:origin-left before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='inline-start'] {
-      @apply before:right-full before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
+      @apply before:right-full before:origin-right before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='inline-start']:dir(rtl) {
-      @apply before:right-auto before:left-full before:mr-0 before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
+      @apply before:right-auto before:left-full before:origin-left before:mr-0 before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='inline-end'] {
-      @apply before:left-full before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
+      @apply before:left-full before:origin-left before:ml-1.5 before:-translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='inline-end']:dir(rtl) {
-      @apply before:left-auto before:right-full before:ml-0 before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
+      @apply before:left-auto before:right-full before:origin-right before:ml-0 before:mr-1.5 before:translate-x-2 hover:before:translate-x-0 focus-visible:before:translate-x-0;
     }
 
     &[data-side='left'],

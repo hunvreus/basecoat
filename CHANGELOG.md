@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-23
+
+### Fixed
+
+- Calendar and Date Picker now share style-specific month and year controls, a muted dropdown chevron and consistent spacing above weekdays.
+- Tooltips now scale from the edge facing their trigger, including in right-to-left layouts.
+- Restored rounded corners in the docs previews for Calendar days and navigation buttons in Maia and Luma, and for Drawer panels in Rhea.
+
 ## [1.5.0] - 2026-12-22
 
 ### Added

@@ -153,6 +153,20 @@ function checkSite() {
   }
   const llms = path.join(dist, 'llms.txt');
   if (!fs.existsSync(llms)) return;
+  // A reference-only Tailwind theme can leave raw radius variables unresolved in previews.
+  const styles = path.join(root, 'site/src/docs/assets/styles');
+  for (const entry of fs.globSync('style-*.css', { cwd: styles })) {
+    const bundles = fs.globSync(`_astro/${path.basename(entry, '.css')}.*.css`, { cwd: dist });
+    if (!bundles.length) errors.push(`Missing docs bundle for ${entry}`);
+    for (const file of bundles) {
+      const css = fs.readFileSync(path.join(dist, file), 'utf8');
+      const declared = new Set([...css.matchAll(/(--radius-[\w-]+)\s*:/g)].map(m => m[1]));
+      const used = new Set([...css.matchAll(/var\(\s*(--radius-[\w-]+)\s*\)/g)].map(m => m[1]));
+      for (const token of used) {
+        if (!declared.has(token)) errors.push(`${file} uses undefined ${token}`);
+      }
+    }
+  }
   const index = fs.readFileSync(llms, 'utf8');
   const links = [...index.matchAll(/^- \[[^\]]*\]\(([^)]+)\)/gm)].map((m) => m[1]);
   if (links.length === 0) errors.push('site/dist/llms.txt has no links');

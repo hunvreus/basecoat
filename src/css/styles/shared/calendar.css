@@ -2,11 +2,23 @@
   :is(.card, [data-popover]) .calendar { @apply bg-transparent; }
   .calendar .multiMonth { @apply gap-x-4; }
   .calendar .multiMonth:has(.dayContainer:nth-child(2):last-child) .flatpickr-month ~ .flatpickr-month { @apply max-md:mt-4; }
-  .calendar .flatpickr-current-month { @apply text-sm font-medium; }
-  .calendar :is(.flatpickr-prev-month, .flatpickr-next-month) button { @apply rounded-(--cell-radius) hover:bg-accent; }
-  .calendar .flatpickr-weekday { @apply mt-2 h-5 text-muted-foreground text-[0.8rem] font-normal; }
+  .calendar .flatpickr-current-month { @apply gap-1 text-sm font-medium; }
+  .calendar .flatpickr-current-month:has(> select) { @apply gap-1.5; }
+  .calendar :is(.flatpickr-current-month > select, .cur-year:read-write) {
+    @apply rounded-(--cell-radius) border focus-visible:border-ring focus-visible:outline-hidden;
+  }
+  .calendar .cur-year:read-write { @apply text-center; }
+  @media (forced-colors: none) {
+    .calendar .flatpickr-current-month > select {
+      @apply pe-6 bg-[image:var(--chevron-down-icon)] bg-size-[0.875rem] bg-position-[right_0.375rem_center];
+      &:dir(rtl) { @apply bg-position-[left_0.375rem_center]; }
+    }
+  }
+  .calendar :is(.flatpickr-prev-month, .flatpickr-next-month) button { @apply rounded-(--cell-radius) hover:bg-accent hover:text-accent-foreground; }
+  .calendar .flatpickr-weekday { @apply mt-4 h-5 text-muted-foreground text-[0.8rem] font-normal; }
   .calendar .flatpickr-day { @apply mt-2 rounded-(--cell-radius) text-sm; }
   .calendar :is(.prevMonthDay, .nextMonthDay), .calendar .flatpickr-weeks { @apply text-muted-foreground; }
+  .calendar .flatpickr-weeks .flatpickr-day { @apply text-[0.8rem] cursor-default; }
   .calendar .today { @apply bg-muted; }
   .calendar .selected::before { @apply bg-muted; }
   .calendar .flatpickr-day.inRange { @apply rounded-none bg-muted; }
@@ -15,5 +27,5 @@
   .calendar .dayContainer :where(.flatpickr-day:not([aria-disabled="true"])):hover { @apply bg-accent text-accent-foreground; }
   .calendar .flatpickr-day.selected, .calendar .flatpickr-day.selected:hover { @apply bg-primary text-primary-foreground; }
   .calendar .flatpickr-day[aria-disabled="true"] { @apply text-muted-foreground line-through opacity-50; }
-  .calendar :is(button, select, input, .flatpickr-day):focus-visible { @apply outline-2 outline-ring -outline-offset-2; }
+  .calendar :is(button, .flatpickr-day):focus-visible { @apply outline-2 outline-ring -outline-offset-2; }
 }

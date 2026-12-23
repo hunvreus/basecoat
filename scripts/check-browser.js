@@ -1091,12 +1091,29 @@ async function formReset(page) {
 }
 
 async function standaloneCalendar(page) {
-  await load(page, '<form><div class="calendar"><input hidden name="date" value="2026-01-01"></div></form>');
+  await load(page, '<form><div class="calendar"><input hidden name="date" value="2026-01-01" data-month-selector-type="dropdown"></div></form>');
   await page.addScriptTag({ path: fileURLToPath(import.meta.resolve('flatpickr/dist/flatpickr.min.js')) });
   await page.addScriptTag({ path: asset('js/date-picker.min.js') });
   await page.evaluate(() => basecoat.initAll());
   await page.getByRole('button', { name: 'January 12, 2026', exact: true }).click();
   assert.equal(await page.evaluate(() => new FormData(document.querySelector('form')).get('date')), '2026-01-12');
+  const month = page.locator('.calendar select');
+  for (const dir of ['ltr', 'rtl']) {
+    const [appearance, image, position] = await month.evaluate((el, dir) => {
+      el.closest('.calendar').dir = dir;
+      const style = getComputedStyle(el);
+      return [style.appearance, style.backgroundImage, style.backgroundPositionX];
+    }, dir);
+    assert.equal(appearance, 'none');
+    assert.match(image, /image\/svg/);
+    assert.equal(position.includes('100%') || position.startsWith('right'), dir === 'ltr');
+    const year = page.locator('.calendar .cur-year');
+    assert.equal(await year.isEditable(), true);
+    assert.equal(await month.evaluate(el => el.offsetHeight), await year.evaluate(el => el.offsetHeight));
+  }
+  await month.selectOption('1');
+  await page.getByRole('button', { name: 'February 12, 2026', exact: true }).click();
+  assert.equal(await page.evaluate(() => new FormData(document.querySelector('form')).get('date')), '2026-02-12');
 }
 
 async function unavailableSavedDate(page) {
@@ -1526,6 +1543,28 @@ async function tooltip(page) {
   await trigger.blur();
   await trigger.hover();
   await checkLabel();
+
+  // The tooltip scales from the edge facing its trigger, including logical sides in RTL.
+  for (const dir of ['ltr', 'rtl']) {
+    const rtl = dir === 'rtl';
+    for (const [side, edge] of Object.entries({
+      default: 'bottom', top: 'bottom', bottom: 'top', left: 'right', right: 'left',
+      'inline-start': rtl ? 'left' : 'right', 'inline-end': rtl ? 'right' : 'left',
+    })) {
+      const distance = await trigger.evaluate((el, { dir, side, edge }) => {
+        el.dir = dir;
+        if (side === 'default') delete el.dataset.side;
+        else el.dataset.side = side;
+        const s = getComputedStyle(el, '::before');
+        const [x, y] = s.transformOrigin.split(' ').map(parseFloat);
+        const width = parseFloat(s.width);
+        const height = parseFloat(s.height);
+        if (!(width > 0 && height > 0)) throw new Error('Tooltip has no size');
+        return { top: y, bottom: height - y, left: x, right: width - x }[edge];
+      }, { dir, side, edge });
+      assert.ok(Math.abs(distance) < 1, `${dir} ${side} tooltip should scale from its ${edge} edge`);
+    }
+  }
 }
 
 for (const engine of [chromium, firefox, webkit]) {
