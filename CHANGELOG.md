@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.5.3] - 2027-01-01
+
+### Fixed
+
+- Pressing Enter in the popup Combobox search field no longer submits the enclosing form when no option is highlighted.
+
 ## [1.5.2] - 2026-12-23
 
 ### Fixed

@@ -383,8 +383,8 @@ import { ensureId } from './internal/ensure-id.js';
     if (state.popover.getAttribute('aria-hidden') === 'true') return;
 
     if (event.key === 'Enter') {
+      if (state.activeIndex > -1 || state.popover.contains(state.input)) event.preventDefault();
       if (state.activeIndex > -1) {
-        event.preventDefault();
         const option = state.options[state.activeIndex];
         state.isMultiple ? root.toggle(getValue(option)) : root.select(getValue(option));
       }

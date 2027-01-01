@@ -656,11 +656,13 @@ async function combinedControls(page) {
 }
 
 async function combobox(page) {
-  await load(page, `<div class="combobox"><div class="input-group">
-    <input role="combobox" aria-expanded="false"><button aria-haspopup="listbox">Toggle</button></div>
+  const form = '<form onsubmit="event.preventDefault(); this.dataset.submitted = true">';
+  const submitted = () => page.locator('form').getAttribute('data-submitted');
+  await load(page, `${form}<div class="combobox"><div class="input-group">
+    <input role="combobox" aria-expanded="false"><button type="button" aria-haspopup="listbox">Toggle</button></div>
     <div data-popover aria-hidden="true"><div role="listbox"><div role="group"><span>Fruit</span>
     <div role="option" data-value="a">Apple</div><div role="option" data-value="b">Berry</div></div></div></div><input type="hidden"></div>
-    <input id="outside">`, 'combobox');
+    </form><input id="outside">`, 'combobox');
   const input = page.getByRole('combobox');
   await input.click();
   await page.getByText('Fruit', { exact: true }).click();
@@ -684,8 +686,11 @@ async function combobox(page) {
   assert.equal(await page.locator('.combobox [role="option"]:not([aria-hidden="true"])').count(), 1);
   assert.equal(await page.locator('.combobox input[type=hidden]').inputValue(), '');
 
+  await input.press('Enter');
+  assert.equal(await submitted(), 'true');
+
   // Popup combobox: clicking the trigger must focus the search input inside [data-popover] immediately.
-  await load(page, `<form><div class="combobox"><button type="button" aria-haspopup="listbox" aria-expanded="false"><span data-value data-placeholder="Choose fruit">Choose fruit</span></button>
+  await load(page, `${form}<div class="combobox"><button type="button" aria-haspopup="listbox" aria-expanded="false"><span data-value data-placeholder="Choose fruit">Choose fruit</span></button>
     <div data-popover aria-hidden="true"><input type="text" role="combobox" aria-expanded="false"><div role="listbox">
     <div role="option" data-value="a">Apple</div><div role="option" data-value="b">Berry</div></div></div><input type="hidden" name="fruit"></div></form>
     <button id="outside" style="position:fixed;bottom:0">Outside</button>`, 'combobox');
@@ -698,13 +703,24 @@ async function combobox(page) {
   await page.keyboard.type('Ber');
   assert.equal(await popupInput.inputValue(), 'Ber');
   assert.equal(await page.locator('.combobox [role="option"]:not([aria-hidden="true"])').count(), 1);
-  await page.getByRole('option', { name: 'Berry' }).click();
+  // The popup search must never submit its enclosing form (#257).
+  await popupInput.press('Enter');
+  assert.equal(await submitted(), null);
+  assert.equal(await expanded(trigger), 'true');
+  await popupInput.press('ArrowDown');
+  await popupInput.press('Enter');
+  assert.equal(await submitted(), null);
+  assert.equal(await trigger.textContent(), 'Berry');
 
   // A popup search filters the list without editing the committed value (#256).
   const submittedFruit = () => page.locator('form').evaluate(form => new FormData(form).get('fruit'));
+  await page.locator('.combobox').evaluate(root => { root.dataset.autoHighlight = 'true'; });
   for (const dismiss of ['escape', 'outside']) {
     await trigger.click();
     await popupInput.fill('x');
+    await popupInput.press('Enter');
+    assert.equal(await submitted(), null);
+    assert.equal(await expanded(trigger), 'true');
     assert.equal(await trigger.textContent(), 'Berry');
     assert.equal(await submittedFruit(), 'b');
     if (dismiss === 'escape') await popupInput.press('Escape');
